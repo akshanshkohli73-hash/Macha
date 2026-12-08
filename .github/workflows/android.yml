@@ -174,8 +174,34 @@ jobs:
             adb shell dumpsys audio > evidence/dumpsys-audio.txt || true
             adb shell dumpsys notification --noredact > evidence/dumpsys-notification.txt 2>/dev/null || adb shell dumpsys notification > evidence/dumpsys-notification.txt || true
             adb shell 'ls -la /sdcard/Android/data/com.luna.app/files/evidence' > evidence/evidence-listing.txt 2>&1 || true
+            adb logcat -d -v threadtime > evidence/logcat.txt 2>&1 || true
+            adb shell dumpsys media_session > /dev/null 2>&1 || true
             adb pull /sdcard/Android/data/com.luna.app/files/evidence evidence/screens || true
             exit ${TEST_EXIT:-0}
+
+      - name: Report instrumented test results
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = glob.glob('**/build/outputs/androidTest-results/**/*.xml', recursive=True)
+          total = failed = 0
+          for f in files:
+              r = ET.parse(f).getroot()
+              for case in r.iter('testcase'):
+                  total += 1
+                  for kind in ('failure', 'error'):
+                      el = case.find(kind)
+                      if el is not None:
+                          failed += 1
+                          msg = (el.get('message') or '') + '\n' + (el.text or '')
+                          msg = msg.strip().replace('%', '%25').replace('\r', '').replace('\n', '%0A')[:1500]
+                          print(f"::error title={case.get('classname')}.{case.get('name')}::{msg}")
+          print(f"::notice title=Instrumented tests::executed {total} test cases in {len(files)} result file(s); failed {failed}")
+          if total == 0:
+              print("::error title=Instrumented tests::no instrumented test results were produced")
+          PY
+          ls -la evidence 2>/dev/null || true
 
       - name: Upload device-test evidence
         if: always()
