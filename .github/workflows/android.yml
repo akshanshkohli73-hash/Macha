@@ -48,8 +48,16 @@ jobs:
           ./gradlew --no-daemon --stacktrace :app:assembleDebug > gradle-build.log 2>&1
           code=$?
           cat gradle-build.log
-          # Surface the actual compiler/Gradle errors as annotations (readable through the API).
-          grep -E "^e: |What went wrong|^> |Could not |FAILURE" gradle-build.log | head -60 | while IFS= read -r line; do echo "::error title=Gradle::${line//$'\r'/}"; done
+          # Surface compiler and Gradle failure text as annotations (readable through the API).
+          # Annotation messages are capped, so extract only the relevant part and escape newlines.
+          {
+            grep -E "^e: |^w: .*error" gradle-build.log | head -40
+            sed -n '/What went wrong/,$p' gradle-build.log | head -40
+          } > gradle-errors.txt
+          if [ -s gradle-errors.txt ]; then
+            payload=$(head -c 3500 gradle-errors.txt | sed 's/%/%25/g; s/\r/%0D/g; s/$/%0A/' | tr -d '\n')
+            echo "::error title=Gradle failure::$payload"
+          fi
           exit $code
 
       - name: Unit tests (all modules)
