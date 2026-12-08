@@ -11,6 +11,26 @@ Ten milestones, each independently buildable and testable. The `main` branch sta
 
 ---
 
+## Status (as of this commit)
+
+| Milestone | Status | What is true today |
+|---|---|---|
+| M1 Research & comparison | ✅ Done | Analysis documents in `docs/`, from source reads of the three repositories. |
+| M2 Identity & architecture | ✅ Done | `ARCHITECTURE.md`, `TECH_STACK.md`, `DESIGN_SYSTEM.md`, `COMPLIANCE.md`. |
+| M3 Init & design system | 🟡 Mostly done | Gradle config, CI, design-system tokens and components written. Not compiled with Gradle. |
+| M4 Core playback | 🟡 Partly done | Service, controller, queue persistence, audio focus written. Not run on a device. Gapless is ExoPlayer default; crossfade, speed UI and the stream cache are not built. |
+| M5 Navigation, home, search | ⬜ Not started | `:core:recommendations` engine exists with tests but has no UI. No navigation, home or search. |
+| M6 Full-screen & mini player | 🟡 Mini player only | Mini player with play/pause/next. No full-screen player, queue sheet or shared-element transition. |
+| M7 Lyrics & audio lab | 🟡 Logic only | LRC parser, lyrics repository, EQ and processor exist with tests. No lyrics or EQ UI. |
+| M8 Library, playlists, offline | 🟡 Partly done | Room schema, DAOs, repository, MediaStore scan written. No playlist UI, import/export, downloads or deleted-file reconciliation. |
+| M9 Customisation & integrations | ⬜ Not started | Theme config model exists. No settings screen. |
+| M10 Testing & release | ⬜ Not started | Only pure-JVM tests have been run (see `docs/VERIFICATION.md`). |
+
+Every row marked "written" means the code exists in the repository. Only the pure-JVM logic has been
+executed (see `docs/VERIFICATION.md`).
+
+## Milestone plan (reference)
+
 ## M1 — Repository research & comparative analysis ✅
 - Comparative analysis, feature matrix, technical research (this `docs/` set).
 - **Tests performed:** N/A (documentation). Repos cloned & source-inspected.
