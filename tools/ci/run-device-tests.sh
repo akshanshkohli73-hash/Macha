@@ -41,9 +41,18 @@ fi
 mkdir -p evidence
 # Only modules that have androidTest sources. (core:data has none; its empty connected run is reported
 # by AGP as a failure, so it is excluded explicitly.)
-./gradlew --no-daemon --stacktrace --continue :app:connectedDebugAndroidTest :core:design-system:connectedDebugAndroidTest > gradle-device.log 2>&1
+# 1) Fresh-install precondition test: POST_NOTIFICATIONS must still be ungranted when it starts.
+./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.NotificationPermissionTest > gradle-device-first.log 2>&1
+FIRST_EXIT=$?
+cat gradle-device-first.log >> device-stage.log
+
+# 2) Everything else, with the notification test excluded (it would see the permission already granted).
+./gradlew --no-daemon --stacktrace --continue :app:connectedDebugAndroidTest :core:design-system:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.notClass=com.luna.app.NotificationPermissionTest > gradle-device.log 2>&1
 TEST_EXIT=$?
 cat gradle-device.log >> device-stage.log
+if [ "$FIRST_EXIT" -ne 0 ]; then TEST_EXIT=$FIRST_EXIT; fi
 
 if [ "$TEST_EXIT" -ne 0 ]; then
   if grep -q "What went wrong" gradle-device.log; then
@@ -54,6 +63,11 @@ if [ "$TEST_EXIT" -ne 0 ]; then
   payload=$(sed 's/%/%25/g; s/\r//g; s/$/%0A/' gradle-device-error.txt | tr -d '\n' | head -c 3500)
   echo "::error title=Device test Gradle failure::${payload}"
 fi
+  grep -E " FAILED|Exception|Error:|crash|Instrumentation run failed" gradle-device.log gradle-device-first.log 2>/dev/null | head -40 > gradle-failed-lines.txt || true
+  if [ -s gradle-failed-lines.txt ]; then
+    payload=$(sed 's/%/%25/g; s/\r//g; s/$/%0A/' gradle-failed-lines.txt | tr -d '\n' | head -c 3500)
+    echo "::error title=Device test failing lines::${payload}"
+  fi
 
 adb shell dumpsys media_session > evidence/dumpsys-media_session.txt 2>&1 || true
 adb shell dumpsys audio > evidence/dumpsys-audio.txt 2>&1 || true
@@ -61,7 +75,7 @@ adb shell dumpsys notification --noredact > evidence/dumpsys-notification.txt 2>
 adb logcat -d -v threadtime > evidence/logcat.txt 2>&1 || true
 # Crashes are the most common reason an instrumented class disappears from the results.
 # Publish the fatal exception blocks (the logcat file itself is not readable from outside CI).
-grep -A12 -E "FATAL EXCEPTION|Instrumentation run failed|has died" evidence/logcat.txt | head -90 > crash-summary.txt || true
+grep -A12 "FATAL EXCEPTION" evidence/logcat.txt | head -90 > crash-summary.txt || true
 if [ -s crash-summary.txt ]; then
   payload=$(sed 's/%/%25/g; s/\r//g; s/$/%0A/' crash-summary.txt | tr -d '\n' | head -c 3500)
   echo "::error title=Device crash (logcat)::${payload}"

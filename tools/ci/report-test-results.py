@@ -20,7 +20,7 @@ def failure_text(el) -> str:
 
 
 files = sorted(glob.glob("**/build/outputs/androidTest-results/**/*.xml", recursive=True))
-total = failed = 0
+total = failed = skipped = 0
 for path in files:
     root = ET.parse(path).getroot()
     suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
@@ -37,6 +37,9 @@ for path in files:
             if bad is not None:
                 failed += 1
                 print(f"::error title=FAILED {label}::{failure_text(bad)}")
+            elif case.find("skipped") is not None:
+                skipped += 1
+                print(f"::notice title=SKIPPED {label}::not run on this device (assumption not met)")
             else:
                 print(f"::notice title=PASSED {label}::{case.get('time', '?')}s")
         if int(suite.get("errors", 0)) or int(suite.get("failures", 0)):
@@ -46,7 +49,7 @@ for path in files:
             if el is not None:
                 print(f"::error title=Suite {name}::{failure_text(el)}")
 
-print(f"::notice title=Instrumented tests::executed {total} test cases in {len(files)} result file(s); failed {failed}")
+print(f"::notice title=Instrumented tests::executed {total} test cases ({skipped} skipped) in {len(files)} result file(s); failed {failed}")
 if total == 0:
     print("::error title=Instrumented tests::no instrumented test cases were executed")
     sys.exit(1)

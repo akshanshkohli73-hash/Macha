@@ -19,8 +19,8 @@ import org.junit.runner.RunWith
 /**
  * Regression test for a real defect: the app declared POST_NOTIFICATIONS but never requested it, so
  * on API 33+ the media notification (and with it the lock-screen controls) was hidden. The shared
- * test setup grants every permission up front, which hid the defect in CI. This test revokes the
- * notification permission and checks that Library asks for it and records the answer.
+ * test setup grants every permission up front, which hid the defect in CI. This test checks that
+ * Library asks for the notification permission on a fresh install and records the answer.
  */
 @RunWith(AndroidJUnit4::class)
 class NotificationPermissionTest {
@@ -32,10 +32,12 @@ class NotificationPermissionTest {
     fun libraryRequestsNotificationPermissionWhenMissing() {
         assumeTrue("POST_NOTIFICATIONS exists only from API 33", Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
 
-        val ui = instrumentation.uiAutomation
-        ui.grantRuntimePermission(context.packageName, audioPermission())
-        ui.revokeRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        // Revoking the permission here would kill this test's own process (tests run inside the app
+        // process), which aborts the whole instrumentation run. So this test runs once, first, on a
+        // fresh install, and asserts that the notification permission has not been granted yet.
+        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, audioPermission())
         assertEquals(
+            "Run this test on a fresh install: POST_NOTIFICATIONS must not be granted yet",
             PackageManager.PERMISSION_DENIED,
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS),
         )

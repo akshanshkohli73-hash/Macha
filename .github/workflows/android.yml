@@ -16,6 +16,8 @@ jobs:
     name: Build, lint and unit tests (JDK 17, SDK 35)
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write   # needed only to publish the rolling debug pre-release on branch pushes
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -71,6 +73,30 @@ jobs:
       - name: Lint summary (always runs; reports issues)
         if: always()
         run: python3 tools/ci/report-lint.py
+
+      - name: APK provenance (read from the built APK)
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          ls -la "$APK"
+          AAPT="$(ls -d "$ANDROID_SDK_ROOT"/build-tools/35.0.0)/aapt"
+          "$AAPT" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion|native-code|application-label:" | head -10 > apk-badging.txt
+          cat apk-badging.txt
+          echo "::notice title=APK provenance::$(sha256sum "$APK" | cut -d' ' -f1) size=$(stat -c%s "$APK") bytes; commit=${GITHUB_SHA}; $(head -1 apk-badging.txt)"
+
+      - name: Publish rolling debug pre-release (branch pushes only)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="debug-${GITHUB_REF_NAME//\//-}"
+          cp app/build/outputs/apk/debug/app-debug.apk luna-debug-latest.apk
+          NOTES="Debug build of \`${GITHUB_REF_NAME}\` at commit ${GITHUB_SHA}. Signed with the Android debug key, for testing only. Not a release. The file name is always luna-debug-latest.apk; this release is replaced on every push to the branch."
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --notes "$NOTES" --target "$GITHUB_SHA"
+          else
+            gh release create "$TAG" --prerelease --title "Luna debug build (${GITHUB_REF_NAME})" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+          gh release upload "$TAG" luna-debug-latest.apk --clobber
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
