@@ -173,22 +173,30 @@ jobs:
         run: |
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
-          files = glob.glob('**/build/outputs/androidTest-results/**/*.xml', recursive=True)
+          files = sorted(glob.glob('**/build/outputs/androidTest-results/**/*.xml', recursive=True))
           total = failed = 0
           for f in files:
               r = ET.parse(f).getroot()
-              for case in r.iter('testcase'):
-                  total += 1
-                  for kind in ('failure', 'error'):
-                      el = case.find(kind)
+              suites = [r] if r.tag == 'testsuite' else list(r.iter('testsuite'))
+              for suite in suites:
+                  name = suite.get('name', '?')
+                  print(f"::notice title=Suite {name}::{suite.get('tests','0')} tests, {suite.get('failures','0')} failures, {suite.get('errors','0')} errors ({f})")
+                  if int(suite.get('errors', 0)) or int(suite.get('failures', 0)):
+                      el = suite.find('failure') if suite.find('failure') is not None else suite.find('error')
                       if el is not None:
-                          failed += 1
-                          msg = (el.get('message') or '') + '\n' + (el.text or '')
-                          msg = msg.strip().replace('%', '%25').replace('\r', '').replace('\n', '%0A')[:1500]
-                          print(f"::error title={case.get('classname')}.{case.get('name')}::{msg}")
+                          msg = ((el.get('message') or '') + '\n' + (el.text or '')).strip().replace('%', '%25').replace('\r', '').replace('\n', '%0A')[:1500]
+                          print(f"::error title=Suite {name}::{msg}")
+                  for case in suite.iter('testcase'):
+                      total += 1
+                      for kind in ('failure', 'error'):
+                          el = case.find(kind)
+                          if el is not None:
+                              failed += 1
+                              msg = ((el.get('message') or '') + '\n' + (el.text or '')).strip().replace('%', '%25').replace('\r', '').replace('\n', '%0A')[:1500]
+                              print(f"::error title={case.get('classname')}.{case.get('name')}::{msg}")
           print(f"::notice title=Instrumented tests::executed {total} test cases in {len(files)} result file(s); failed {failed}")
           if total == 0:
-              print("::error title=Instrumented tests::no instrumented test results were produced")
+              print("::error title=Instrumented tests::no instrumented test cases were executed")
           PY
           ls -la evidence 2>/dev/null || true
 
