@@ -14,7 +14,9 @@ def escape(text: str, limit: int = 1500) -> str:
 
 
 def failure_text(el) -> str:
-    return escape((el.get("message") or "") + "\n" + (el.text or ""))
+    text = escape((el.get("message") or "") + "\n" + (el.text or ""))
+    # An empty annotation is silently dropped by GitHub, which hid failures before. Always say something.
+    return text or f"(no message in the report; failure type: {el.get('type', 'unknown')})"
 
 
 files = sorted(glob.glob("**/build/outputs/androidTest-results/**/*.xml", recursive=True))

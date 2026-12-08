@@ -59,6 +59,13 @@ adb shell dumpsys media_session > evidence/dumpsys-media_session.txt 2>&1 || tru
 adb shell dumpsys audio > evidence/dumpsys-audio.txt 2>&1 || true
 adb shell dumpsys notification --noredact > evidence/dumpsys-notification.txt 2>&1 || true
 adb logcat -d -v threadtime > evidence/logcat.txt 2>&1 || true
+# Crashes are the most common reason an instrumented class disappears from the results.
+# Publish the fatal exception blocks (the logcat file itself is not readable from outside CI).
+grep -A12 -E "FATAL EXCEPTION|Instrumentation run failed|has died" evidence/logcat.txt | head -90 > crash-summary.txt || true
+if [ -s crash-summary.txt ]; then
+  payload=$(sed 's/%/%25/g; s/\r//g; s/$/%0A/' crash-summary.txt | tr -d '\n' | head -c 3500)
+  echo "::error title=Device crash (logcat)::${payload}"
+fi
 adb shell 'ls -la /sdcard/Android/data/com.luna.app/files/evidence' > evidence/evidence-listing.txt 2>&1 || true
 adb pull /sdcard/Android/data/com.luna.app/files/evidence evidence/screens > /dev/null 2>&1 || true
 
