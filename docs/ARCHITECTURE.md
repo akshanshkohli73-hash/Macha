@@ -1,17 +1,17 @@
-# Macha — Product Identity & Architecture
+# Luna — Product Identity & Architecture
 
 ## Part A — Product Identity (Phase 3)
 
 | Element | Decision |
 |---------|----------|
-| **Name** | **Macha** |
+| **Name** | **Luna** |
 | **Tagline** | "Every sound, one soul." |
 | **Category** | Offline-first, privacy-respecting Android music player with an optional, clearly-documented streaming boundary. |
-| **Design language** | **Macha Fluid** — a Material-3 foundation expressed through a distinct spacing scale, translucent layered surfaces, artwork-driven dynamic color, glassmorphic player, and a bespoke motion spec. |
+| **Design language** | **Luna Fluid** — a Material-3 foundation expressed through a distinct spacing scale, translucent layered surfaces, artwork-driven dynamic color, glassmorphic player, and a bespoke motion spec. |
 | **Wordmark / icon** | A continuous, looping soundwave that resolves into an "M" — a single, ownable mark (vector asset in `app/src/main/ic_launcher`). |
 | **Navigation** | Persistent bottom navigation (Home · Search · Library) + an always-present **mini-player** that expands via a shared-element transition into a **full-screen player**. Settings reachable from the app bar. No drawer-with-everything. |
 | **Differentiators** | (1) Unified, tested audio-DSP core. (2) Multi-provider synced lyrics with word-by-word karaoke. (3) On-device recommendations & stats — zero cloud profiling. (4) Honest audio-quality reporting (no fabricated lossless badges). (5) Pluggable `MusicSource` so the app is never locked to one catalog. |
-| **Why not a clone** | Macha borrows *ideas and architecture patterns* from VIVI/Echo/Mochy but is an independent implementation with its own name, navigation, design tokens, and module graph. It does not reproduce any reference interface. |
+| **Why not a clone** | Luna borrows *ideas and architecture patterns* from VIVI/Echo/Mochy but is an independent implementation with its own name, navigation, design tokens, and module graph. It does not reproduce any reference interface. |
 
 ---
 
@@ -86,7 +86,7 @@ Manual offset (tap-to-sync) and auto-offset calibration adjust the displayed tim
 - Android 12+ uses system dynamic color; older devices and fallback use `materialKolor` to derive
   a palette from a fixed seed. In the player, the **album art palette** (AndroidX `Palette`) seeds a
   scoped dynamic theme so the whole surface morphs to the artwork — VIVI's idea, applied within the
-  Macha Fluid token system.
+  Luna Fluid token system.
 
 ### B.7 Persistence
 

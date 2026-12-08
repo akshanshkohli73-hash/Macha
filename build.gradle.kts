@@ -1,4 +1,4 @@
-// Root build configuration for Macha.
+// Root build configuration for Luna.
 // Plugin versions are centralized in gradle/libs.versions.toml.
 plugins {
     alias(libs.plugins.android.application) apply false

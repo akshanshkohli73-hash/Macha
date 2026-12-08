@@ -1,11 +1,14 @@
-# Macha
+# Luna
 
 **Every sound, one soul.**
 
-Macha is an independently designed, offline-first Android music player. It is a clean-room
+Luna is an independently designed, offline-first Android music player. It is a clean-room
 implementation informed by three GPL-3.0 open-source projects (Vivi Music, Echo Music, Mochy Music);
 it does not copy their code or interfaces. See [`NOTICE.md`](./NOTICE.md) for attribution.
 
+> **Naming.** The product is **Luna**. The GitHub repository, its URL and the working branch still use
+> the earlier codename *Macha*; those identifiers are fixed for this repository and are not product names.
+>
 > **Status: early development (v0.1.0, pre-alpha).** The app shell runs the pieces listed under
 > *What works today*. Most of the planned product is **not built yet**. Nothing here has been run on
 > a device. See [`docs/VERIFICATION.md`](./docs/VERIFICATION.md) for exactly what has and has not
@@ -35,9 +38,9 @@ playlists, downloads, theming settings. The roadmap is in
 | Module | Kind | Purpose |
 |---|---|---|
 | `:app` | Android app | Activity, Compose shell, library screen, mini player |
-| `:core:common` | JVM | `MachaResult`, `MachaError`, dispatchers |
+| `:core:common` | JVM | `LunaResult`, `LunaError`, dispatchers |
 | `:core:domain` | JVM | Models (`Song`, `Album`, `Playlist`, `NowPlaying`), `MusicSource`, `LibraryRepository` |
-| `:core:design-system` | Android | "Macha Fluid" theme tokens and shared components |
+| `:core:design-system` | Android | "Luna Fluid" theme tokens and shared components |
 | `:core:data` | Android | Room database, DAOs, MediaStore scanner, Hilt bindings |
 | `:core:playback` | Android | Media3 service, controller facade, queue persistence, sleep timer |
 | `:core:dsp-core` | JVM | RBJ biquad filters, parametric EQ model, AutoEQ-style parser |
@@ -79,10 +82,10 @@ User-Agent from `core/lyrics/build.gradle.kts`. Remote lyrics are off unless the
 
 ## Legal
 
-- Macha is licensed under **GPL-3.0-or-later** (see [`LICENSE`](./LICENSE)).
-- Macha does not bypass authentication, DRM or subscription restrictions, and it does not
+- Luna is licensed under **GPL-3.0-or-later** (see [`LICENSE`](./LICENSE)).
+- Luna does not bypass authentication, DRM or subscription restrictions, and it does not
   redistribute copyrighted music. It plays files the user already has on the device.
-- Audio quality is reported from the format ExoPlayer actually decodes. Macha does not label
+- Audio quality is reported from the format ExoPlayer actually decodes. Luna does not label
   audio as lossless or hi-res unless the source reports it.
 - Third-party components and attribution: [`NOTICE.md`](./NOTICE.md). Compliance notes:
   [`docs/COMPLIANCE.md`](./docs/COMPLIANCE.md).

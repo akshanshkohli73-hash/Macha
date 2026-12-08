@@ -1,4 +1,4 @@
-# Implementation Roadmap — Macha
+# Implementation Roadmap — Luna
 
 Ten milestones, each independently buildable and testable. The `main` branch stays green.
 
@@ -92,7 +92,7 @@ executed (see `docs/VERIFICATION.md`).
 |-----------|-------------|
 | M4 playback | VIVI's `MediaLibraryService`+cache+audio-focus; Echo's transport/DSP separation |
 | M5 discovery | VIVI home + Echo Music Flow + Echo Brain (on-device) |
-| M6 player | Echo Liquid Glass + VIVI animated artwork (Macha Fluid reinterpretation) |
+| M6 player | Echo Liquid Glass + VIVI animated artwork (Luna Fluid reinterpretation) |
 | M7 lyrics | VIVI multi-provider + Echo karaoke rendering + Mochy embedded/floating |
 | M7 DSP | **Echo `dsp-core`/`audio-dsp`** (adopted + extended) |
 | M8 offline | Mochy download/storage + VIVI cache |

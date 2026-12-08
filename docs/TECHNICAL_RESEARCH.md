@@ -1,7 +1,7 @@
-# Technical Research — Macha
+# Technical Research — Luna
 
 Deep-dive engineering notes gathered by inspecting the source of VIVI, Echo, and Mochy. Each
-section states **what was found**, **how it works**, **quality**, and **Macha's adopted approach**.
+section states **what was found**, **how it works**, **quality**, and **Luna's adopted approach**.
 
 ---
 
@@ -24,7 +24,7 @@ section states **what was found**, **how it works**, **quality**, and **Macha's 
 - VIVI's service is the most *feature-complete* transport. Echo's is the most *maintainable*.
 - Mochy's AIDL split is powerful but adds complexity/bind lifecycle risk.
 
-### Macha approach — **BEST (VIVI) + IMPROVE**
+### Luna approach — **BEST (VIVI) + IMPROVE**
 Adopt the `MediaLibraryService` + `ExoPlayer` + `SimpleCache` + `OkHttp`/`ResolvingDataSource`
 pattern. Keep the service **transport-only** (no DSP logic inline — that lives in `:audio-dsp`).
 Wire audio focus, loudness enhancer, speed/pitch, silence skip, and analytics listeners.
@@ -54,7 +54,7 @@ Crossfade is implemented at the sink level in phase 6 (see §5).
 - Echo wins on **testability, clarity, and Kotlin-only portability**. Native (Mochy) wins on
   fidelity but loses on auditability and build cost.
 
-### Macha approach — **BEST (Echo) + IMPROVE**
+### Luna approach — **BEST (Echo) + IMPROVE**
 Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration, then extend:
 - AutoEQ profile import (parser already supports it).
 - Presets repository (`EQProfileRepository`).
@@ -79,7 +79,7 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
 ### Quality
 - VIVI = best *coverage*; Echo = best *rendering*; Mochy = best *integration* (embedded + floating).
 
-### Macha approach — **COMBINE**
+### Luna approach — **COMBINE**
 - A pure `:lyrics-core` module: **LRC parser** (handles `[mm:ss.xx]` and enhanced
   `[mm:ss.xx] <word times>` word-level tags), timing model, and a **karaoke highlighter** (pure,
   unit-tested).
@@ -100,7 +100,7 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
 ### Quality
 - Echo's *on-device* recommendation approach is the privacy-respecting model to copy.
 
-### Macha approach — **IMPROVE**
+### Luna approach — **IMPROVE**
 - Personalized home: Recently Played, Frequent, Recommended (computed on-device from Room history),
   Moods/Genres, Search History. No cloud profiling. Recommendation engine is a pure, testable
   module (`recommendations`) using play-count + recency weighting.
@@ -114,7 +114,7 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
   seamless mode when the source exposes continuous samples.
 - Native (Mochy) crossfade had known bugs with reverb (per their roadmap).
 
-### Macha approach — **IMPROVE / OPTIONAL**
+### Luna approach — **IMPROVE / OPTIONAL**
 - Crossfade implemented with **two `ExoPlayer` instances** + a crossfade `AudioProcessor` on the
   sink, or Media3's experimental gapless/crossfade when stable. Exposed as a setting (off / 1–12 s).
 - Gapless enabled when the source format supports it; otherwise nearest-neighbor. Honest about
@@ -134,7 +134,7 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
 - Mochy's sandboxing is robust but heavy (signing, pack runtime). For v1 the *concept* matters most:
   a clean `MusicSource` provider interface.
 
-### Macha approach — **COMBINE (concept)**
+### Luna approach — **COMBINE (concept)**
 - Define `MusicSource` (search, getStreamUrl, getAlbum, getArtist, getPlaylist). Ship **local
   MediaStore source** by default. Provide **one** optional stream source behind the interface,
   enabled via a config flag, with **no bundled credentials and no access-control bypass**. Document
@@ -152,8 +152,8 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
 - **VIVI** = Material You color morphing to album art, animated canvas.
 - **Mochy** = heavy blur customization, density, gesture, monochrome.
 
-### Macha approach — **IMPROVE (own identity)**
-- **"Macha Fluid"** design language: Material-3 foundation, but a *distinct* spacing scale, corner
+### Luna approach — **IMPROVE (own identity)**
+- **"Luna Fluid"** design language: Material-3 foundation, but a *distinct* spacing scale, corner
   system (12/16/24 dp), translucent layered surfaces, artwork-driven dynamic palette, glassmorphic
   player/mini-player, and a bespoke motion spec. Full tokens in [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md).
 
@@ -166,7 +166,7 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
   carry permissive-but-varied licenses (BSD/LGPL/GPL) and supply-chain weight.
 - VIVI/Echo bundle `cpp/vibrafp` (their own DSP) + prebuilt `jniLibs` (Echo).
 
-### Macha approach — **DEFER native**
+### Luna approach — **DEFER native**
 - v1 is **100% Kotlin + Compose + Media3** (Media3 already decodes FLAC/MP3/AAC via bundled
   codecs). Native DSP/EEL2 is a documented later enhancement. This keeps the build reproducible,
   auditable, and license-clean. See [`COMPLIANCE.md`](./COMPLIANCE.md).
@@ -179,7 +179,7 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
 - **Echo** is the only one with a real pure-core test suite (`dsp-core`, `audio-dsp` tests).
 - VIVI/Mochy have CI (build/lint) but few isolated unit tests for the hard logic.
 
-### Macha approach — **IMPROVE (Echo)**
+### Luna approach — **IMPROVE (Echo)**
 - Every pure module (`dsp-core`, `lyrics-core`, `recommendations`, `queue`, `database` mappers)
   ships JUnit tests. Instrumented (Espresso/Macrobenchmark) tests are added in phase 10. CI runs
   lint + `testDebugUnitTest` + `assemble` on every PR.
@@ -194,7 +194,7 @@ Port Echo's `dsp-core` design (pure, tested) and `audio-dsp` Media3 integration,
   prompts.
 - VIVI handles `AudioDeviceCallback` and connectivity changes; Mochy handles import archival.
 
-### Macha approach
+### Luna approach
 - Centralize lifecycle in the `MediaLibraryService`; cache via `SimpleCache` with a size cap and
   `CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR`; request `POST_NOTIFICATIONS` and ignore-battery
   prompts via a single, well-tested onboarding flow.

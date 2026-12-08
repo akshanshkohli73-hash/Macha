@@ -43,7 +43,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: macha-debug-apk
+          name: luna-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
   instrumented-test:

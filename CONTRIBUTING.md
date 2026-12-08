@@ -1,6 +1,6 @@
-# Contributing to Macha
+# Contributing to Luna
 
-Thanks for helping. Macha is GPL-3.0-or-later. By contributing you agree your change is released
+Thanks for helping. Luna is GPL-3.0-or-later. By contributing you agree your change is released
 under the same licence.
 
 ## Ground rules
@@ -33,5 +33,5 @@ Tests should be deterministic. Pure logic gets JVM unit tests. Anything that nee
 
 ## Reporting issues
 
-Include Android version, device model, Macha version, steps to reproduce, and (for playback
+Include Android version, device model, Luna version, steps to reproduce, and (for playback
 problems) the audio format shown in the app.

@@ -1,4 +1,4 @@
-# Technology Stack — Macha
+# Technology Stack — Luna
 
 ## Platform decision
 **Android-native (Kotlin + Jetpack Compose)** is the primary direction. All three references are

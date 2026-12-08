@@ -42,7 +42,7 @@ the authoritative run and has **not** happened yet.
   Room, Hilt and Coil code), `:core:lyrics` (Android parts).
 - Android instrumented test `ComponentsSmokeTest`.
 - The Media3 `DefaultAudioSink.Builder().setAudioProcessorChain(...)` call in
-  `MachaRenderersFactory` and the `Tracks.Group` API use: written against Media3 1.4.1 from memory.
+  `LunaRenderersFactory` and the `Tracks.Group` API use: written against Media3 1.4.1 from memory.
   Confirm against the artifact before relying on them.
 - Room DAO queries and migrations (schema version 1, no migrations yet).
 - `MediaStoreScanner`; `LrcLibProvider` HTTP path and `LrcLibProviderTest` (JSON mapping). The test

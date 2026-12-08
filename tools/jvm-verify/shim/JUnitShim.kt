@@ -1,5 +1,5 @@
 // Minimal stand-in for org.junit.Test / org.junit.Assert, used ONLY because the sandbox cannot
-// download JUnit. It mirrors the signatures the Macha pure-JVM tests use. Results from this shim
+// download JUnit. It mirrors the signatures the Luna pure-JVM tests use. Results from this shim
 // are NOT equivalent to a real JUnit run; they only validate test logic.
 package org.junit
 

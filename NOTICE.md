@@ -1,11 +1,11 @@
-# NOTICE — Macha
+# NOTICE — Luna
 
-Macha is licensed under the GNU General Public License v3.0 or later (see `LICENSE`).
+Luna is licensed under the GNU General Public License v3.0 or later (see `LICENSE`).
 
 ## Reference projects (research only; no code copied)
 
-Macha's comparative analysis studied the following GPL-3.0 projects. Their source was read to
-understand architecture and trade-offs. Macha's implementation is independent and written from
+Luna's comparative analysis studied the following GPL-3.0 projects. Their source was read to
+understand architecture and trade-offs. Luna's implementation is independent and written from
 scratch. Where an idea was adopted, it is credited in `docs/FEATURE_MATRIX.md`.
 
 - **Vivi Music** — https://github.com/vivizzz007/vivi-music — GPL-3.0

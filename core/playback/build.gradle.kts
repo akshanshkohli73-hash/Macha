@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.macha.core.playback"
+    namespace = "com.luna.core.playback"
     compileSdk = 34
 
     defaultConfig {

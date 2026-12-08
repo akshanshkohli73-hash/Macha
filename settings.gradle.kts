@@ -16,7 +16,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Macha"
+rootProject.name = "Luna"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 

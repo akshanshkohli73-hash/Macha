@@ -7,14 +7,14 @@ plugins {
 }
 
 android {
-    namespace = "com.macha.core.lyrics"
+    namespace = "com.luna.core.lyrics"
     compileSdk = 34
 
     defaultConfig {
         minSdk = 24
         // Overridable per build type / flavour; see docs/COMPLIANCE.md before changing.
         buildConfigField("String", "LYRICS_API_BASE", "\"https://lrclib.net\"")
-        buildConfigField("String", "LYRICS_USER_AGENT", "\"Macha/0.1 (https://github.com/akshanshkohli73-hash/Macha)\"")
+        buildConfigField("String", "LYRICS_USER_AGENT", "\"Luna/0.1 (https://github.com/akshanshkohli73-hash/Macha)\"")
     }
 
     buildFeatures {

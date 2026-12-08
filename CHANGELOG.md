@@ -1,10 +1,15 @@
 # Changelog
 
-All notable changes to Macha are recorded here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Macha uses semantic versioning once it
+All notable changes to Luna are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Luna uses semantic versioning once it
 reaches 1.0.
 
 ## [Unreleased]
+
+### Changed
+- Product renamed from the working name *Macha* to **Luna**: packages (`com.luna.*`), classes,
+  resources, the Room database file (`luna.db`), and the custom media-session commands. The GitHub
+  repository, its URL and the branch name are unchanged.
 
 ### Added
 - Repository foundation: GPL-3.0 licence, README, NOTICE, CONTRIBUTING, this changelog, `.gitignore`.
@@ -13,7 +18,7 @@ reaches 1.0.
 - Gradle version catalog, root build, module graph (11 modules), and CI workflow.
 - `:core:common`, `:core:domain`, `:core:dsp-core`, `:core:lyrics-core`, `:core:recommendations`:
   pure JVM modules with unit tests.
-- `:core:design-system`: "Macha Fluid" theme (Material 3 dynamic colour on Android 12+, violet
+- `:core:design-system`: "Luna Fluid" theme (Material 3 dynamic colour on Android 12+, violet
   fallback), spacing, radii, type ramp, motion constants, shared components.
 - `:core:data`: Room schema (songs, albums, artists, playlists, play history, queue, lyrics, EQ
   profiles), DAOs, `LibraryRepositoryImpl`, MediaStore scanner.

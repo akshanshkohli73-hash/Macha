@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.macha.core.audiodsp"
+    namespace = "com.luna.core.audiodsp"
     compileSdk = 34
 
     defaultConfig {

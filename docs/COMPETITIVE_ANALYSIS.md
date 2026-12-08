@@ -1,7 +1,7 @@
-# Competitive Analysis — Macha (Unified Music Application)
+# Competitive Analysis — Luna (Unified Music Application)
 
 > **Purpose.** This document records the in-depth comparative analysis of three open-source
-> Android music applications that form the research baseline for **Macha**. It is the first
+> Android music applications that form the research baseline for **Luna**. It is the first
 > deliverable of the build mission and precedes any product/implementation decision.
 >
 > **Methodology.** Each repository was cloned and inspected at the source level: build
@@ -90,7 +90,7 @@ Full detail is in [`FEATURE_MATRIX.md`](./FEATURE_MATRIX.md). The headline adopt
 | Playback engine (Media3 service, cache, audio focus) | VIVI pattern + Echo robustness | Unified `MediaLibraryService` + `SimpleCache` + `AudioFocus` + `LoudnessEnhancer` |
 | DSP / Equalizer | **Echo** (`dsp-core` + `audio-dsp`) | Adopt pure-core + tests; add AutoEQ import, reverb, stereo widen, bass boost |
 | Lyrics (synced + word-by-word) | VIVI (provider breadth) + Echo (rendering) | Multiple providers + local LRC parser + karaoke word highlight + manual offset |
-| Design system | **Echo** (Liquid Glass, translucent layering) | Macha "Fluid" system: distinct spacing, M-seed palette, own motion spec |
+| Design system | **Echo** (Liquid Glass, translucent layering) | Luna "Fluid" system: distinct spacing, M-seed palette, own motion spec |
 | Discovery / Home | VIVI + Echo (Music Flow) | Personalized home, recently played, recommendations from local history |
 | Cross-device | **Echo** (Echo Connect) | DEFER to a later phase (Wi-Fi/mDNS) — document protocol |
 | Source modularity | **Mochy** (pack system) | ADOPT the *concept* (pluggable `MusicSource` interface) but ship only local + one stream source behind a clean provider boundary |
@@ -102,17 +102,17 @@ Full detail is in [`FEATURE_MATRIX.md`](./FEATURE_MATRIX.md). The headline adopt
 
 ## 4. Risk & Compliance Notes (detail in [`COMPLIANCE.md`](./COMPLIANCE.md))
 
-- **All three reference projects are GPL-3.0.** Macha is built as an **independent
+- **All three reference projects are GPL-3.0.** Luna is built as an **independent
   implementation** (no copied source), so it is not a derivative in the code sense; nonetheless we
-  license Macha under **GPL-3.0-or-later** to stay consistent with the ecosystem and to honour the
+  license Luna under **GPL-3.0-or-later** to stay consistent with the ecosystem and to honour the
   copyleft spirit. We do **not** relicense or strip notices.
 - **No music source is bundled by default that requires credentials or bypasses access controls.**
-  Macha ships an **offline-first local library** and a clearly-documented, optional streaming
+  Luna ships an **offline-first local library** and a clearly-documented, optional streaming
   provider boundary. We never implement DRM bypass, login scraping, or subscription circumvention.
 - **We never advertise lossless/Hi-Res unless a configured source genuinely provides it.** The
   app reports the *actual* stream bitrate/codec from Media3 `Format` metadata — no fabricated badges.
 - **Native dependencies (libusb, JamesDSP, FLAC)** carry their own licenses and supply-chain
-  weight; Macha defers them and documents their evaluation.
+  weight; Luna defers them and documents their evaluation.
 
 ---
 
@@ -125,6 +125,6 @@ The "best of all three" is not a single app — it is a **synthesis**:
 - Mochy's *interoperability ambition* (pluggable sources, Android Auto, floating lyrics) — adopted
   as concepts and scoped responsibly.
 
-Macha takes Echo's layered architecture as the skeleton, VIVI's streaming/lyrics maturity as the
+Luna takes Echo's layered architecture as the skeleton, VIVI's streaming/lyrics maturity as the
 feature reference, and Mochy's pluggability as the extensibility target — then wraps them in a
-distinct, premium **Macha Fluid** design identity.
+distinct, premium **Luna Fluid** design identity.

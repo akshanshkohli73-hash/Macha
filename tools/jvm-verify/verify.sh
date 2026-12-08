@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compiles and runs the PURE-JVM Macha modules without Gradle or Android SDK.
+# Compiles and runs the PURE-JVM Luna modules without Gradle or Android SDK.
 #
 # Use it when you cannot run Gradle (e.g. an offline sandbox). It is NOT a substitute for
 # `gradle test` in CI: it only covers modules with no Android dependency, and it runs tests against
@@ -17,8 +17,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${OUT:-$ROOT/build/jvm-verify}"
 MODULES="core/common core/domain core/dsp-core core/lyrics-core core/recommendations"
 # Pure files from Android modules that have no Android imports.
-EXTRA_MAIN="core/audio-dsp/src/main/kotlin/com/macha/core/audiodsp/EqComposer.kt core/playback/src/main/kotlin/com/macha/core/playback/SleepTimer.kt"
-EXTRA_TEST="core/audio-dsp/src/test/kotlin/com/macha/core/audiodsp/EqComposerTest.kt core/playback/src/test/kotlin/com/macha/core/playback/SleepTimerTest.kt"
+EXTRA_MAIN="core/audio-dsp/src/main/kotlin/com/luna/core/audiodsp/EqComposer.kt core/playback/src/main/kotlin/com/luna/core/playback/SleepTimer.kt"
+EXTRA_TEST="core/audio-dsp/src/test/kotlin/com/luna/core/audiodsp/EqComposerTest.kt core/playback/src/test/kotlin/com/luna/core/playback/SleepTimerTest.kt"
 
 rm -rf "$OUT" && mkdir -p "$OUT/main" "$OUT/shim" "$OUT/test"
 CP_ALL=$(ls "$KOTLINC_LIB"/*.jar | tr '\n' ':')

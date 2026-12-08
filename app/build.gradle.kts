@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.macha.app"
+    namespace = "com.luna.app"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.macha.app"
+        applicationId = "com.luna.app"
         minSdk = 24
         targetSdk = 34
         versionCode = 1

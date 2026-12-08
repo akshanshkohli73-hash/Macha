@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.macha.core.designsystem"
+    namespace = "com.luna.core.designsystem"
     compileSdk = 34
 
     defaultConfig {

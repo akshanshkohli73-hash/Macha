@@ -1,4 +1,4 @@
-# Design System — "Macha Fluid"
+# Design System — "Luna Fluid"
 
 > Built **before** screens, per the design-quality mandate. All tokens live in
 > `:core:design-system` as Compose values so every screen shares one source of truth.
@@ -16,7 +16,7 @@
   `outline`, …) generated from a **seed**.
 - **Dynamic seed**: Android 12+ → system dynamic color; else `materialKolor` from a fixed brand seed;
   **in-player** → `Palette` from the current album art scopes a temporary theme.
-- Brand seed (default, pre-Android 12): `#6C5CE7` (Macha violet) → harmonized ramp.
+- Brand seed (default, pre-Android 12): `#6C5CE7` (Luna violet) → harmonized ramp.
 - **Semantic accents** (configurable in settings): violet (default), teal, amber, rose, blue.
 - All surfaces define light + dark variants; dark is the *primary* mode (music apps are used in the
   dark), light is a first-class equal.
@@ -26,7 +26,7 @@
   **high-legibility** (18–20 sp on players). One display family + one text family (variable font
   where available). No more than 4 weights in active use.
 
-## 4. Spacing & layout (the Macha scale)
+## 4. Spacing & layout (the Luna scale)
 `xs=4 · s=8 · m=12 · l=16 · xl=24 · 2xl=32 · 3xl=48`. Baseline grid 4 dp. Content max-width on
 tablet via `NavigationSuiteScaffold`. Lists use consistent 16 dp leading padding; cards 16 dp internal.
 
@@ -45,13 +45,13 @@ Unified radii: **`radiusSm=12`**, **`radiusMd=16`**, **`radiusLg=24`**. Player &
 - Respect `Settings.Global.ANIMATOR_DURATION_SCALE == 0` (disable all motion).
 
 ## 8. Iconography
-- Material Symbols / `material-icons-extended` + a small set of bespoke Macha vector drawables
+- Material Symbols / `material-icons-extended` + a small set of bespoke Luna vector drawables
   (logo, equalizer, lyrics). Consistent 24 dp grid, 2 px stroke. `contentDescription` on every icon.
 
 ## 9. Components (shared library in `:core:design-system`)
-- `MachaCard` (translucent, radiusLg), `MachaTopBar`, `MachaFloatingTabBar`, `MachaSegmented`,
-  `MachaSwitch`, `MachaSlider`, `MachaEmptyState`, `MachaLoadingShimmer`, `MachaArtwork`
-  (rounded + palette extraction), `MachaMiniPlayer`, `MachaSheet`.
+- `LunaCard` (translucent, radiusLg), `LunaTopBar`, `LunaFloatingTabBar`, `LunaSegmented`,
+  `LunaSwitch`, `LunaSlider`, `LunaEmptyState`, `LunaLoadingShimmer`, `LunaArtwork`
+  (rounded + palette extraction), `LunaMiniPlayer`, `LunaSheet`.
 
 ## 10. Accessibility
 - Minimum 48 dp touch targets; visible focus rings; TalkBack custom actions on the player pager

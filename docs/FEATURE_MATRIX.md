@@ -1,4 +1,4 @@
-# Feature Matrix — Macha
+# Feature Matrix — Luna
 
 Legend: ✅ implemented in reference · 🟡 partial / different approach · ➖ absent · ⛔ rejected
 
@@ -6,7 +6,7 @@ Decision codes (per the product decision framework):
 **BEST** = adopt strongest impl · **COMBINE** = merge ideas · **IMPROVE** = build better ·
 **OPTIONAL** = configurable · **DEFER** = later phase · **REJECT** = avoid.
 
-| # | Category | VIVI (A) | Echo (B) | Mochy (C) | Macha decision | Notes |
+| # | Category | VIVI (A) | Echo (B) | Mochy (C) | Luna decision | Notes |
 |---|----------|----------|----------|-----------|----------------|-------|
 | 1 | **Streaming catalog** | ✅ YT Music (innertube) | ✅ YT Music + Jellyfin/Navidrome | ✅ YT/Spotify/Apple/Navidrome/JioSaavn (packs) | COMBINE → pluggable `MusicSource` | Ship local-first; one optional stream provider behind interface |
 | 2 | **Offline / downloads** | ✅ cache + download | ✅ offline downloads | ✅ downloads + storage mgmt | BEST (C) + IMPROVE | Download manager w/ progress, quality settings, storage mgmt |
@@ -18,7 +18,7 @@ Decision codes (per the product decision framework):
 | 8 | **Playlists** | ✅ | ✅ | ✅ | IMPROVE | CRUD, reorder (reorderable), import/export, smart playlists |
 | 9 | **Queue management** | ✅ | ✅ | ✅ | IMPROVE | Up-next, history, shuffle order, persistence |
 | 10 | **Mini player** | ✅ | ✅ (incl. floating) | ✅ | IMPROVE | Persistent mini + optional floating + lock-screen |
-| 11 | **Full-screen player** | ✅ | ✅ Liquid Glass | ✅ | IMPROVE (B design) | Macha Fluid player w/ shared-element transition |
+| 11 | **Full-screen player** | ✅ | ✅ Liquid Glass | ✅ | IMPROVE (B design) | Luna Fluid player w/ shared-element transition |
 | 12 | **Background playback** | ✅ | ✅ | ✅ | BEST (A) | `MediaLibraryService` + foreground notification |
 | 13 | **Notification / lock-screen** | ✅ Media3 | ✅ Media3 | ✅ Media3 | BEST | `MediaSession` + `DefaultMediaNotificationProvider` |
 | 14 | **Audio focus** | ✅ | ✅ | ✅ | BEST | `AudioManager` focus + duck/duck-pause handling |
