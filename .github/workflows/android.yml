@@ -154,19 +154,15 @@ jobs:
 
       - name: Run device tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TONES_DIR: ${{ runner.temp }}/tones
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: |
-            set -x
-            adb wait-for-device
-            adb shell mkdir -p /sdcard/Music
-            adb push "$RUNNER_TEMP/tones/." /sdcard/Music/
-            adb shell getprop ro.build.version.sdk
-            bash tools/ci/run-device-tests.sh
+          script: bash tools/ci/run-device-tests.sh
 
       - name: Report instrumented test results
         if: always()
