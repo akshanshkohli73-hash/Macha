@@ -6,10 +6,9 @@ plugins {
 android {
 
     lint {
-        // Media3 marks AudioProcessor, DefaultAudioSink and related APIs with @UnstableApi; they are the
-        // supported extension points for this module. Opt-in is declared per file (@file:OptIn), but this
-        // lint version does not honor file-level opt-ins, so the check is disabled here, and only here.
-        disable += "UnsafeOptInUsageError"
+        // Media3 APIs used here are @UnstableApi (AudioProcessor, DefaultAudioSink). The only lint
+        // suppression is the UnstableApi opt-in message, in lint.xml next to this file. See docs/VERIFICATION.md.
+        lintConfig = file("lint.xml")
     }
     namespace = "com.luna.core.audiodsp"
     compileSdk = 35

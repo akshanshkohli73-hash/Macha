@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Narrow suppression: only the opt-in message that names Media3's @UnstableApi marker. Any other
+     UnsafeOptInUsageError (another opt-in marker) still fails the build. -->
+<lint>
+    <issue id="UnsafeOptInUsageError">
+        <ignore regexp="androidx\.media3\.common\.util\.UnstableApi" />
+    </issue>
+</lint>

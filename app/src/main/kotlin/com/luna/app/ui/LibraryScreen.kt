@@ -61,15 +61,26 @@ fun LibraryScreen(
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasPermission = granted
-        if (granted) viewModel.scanDevice()
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { results ->
+        hasPermission = context.checkSelfPermission(audioPermission()) == PackageManager.PERMISSION_GRANTED
+        // Only an answer about audio access starts a scan; a notification-only answer does not.
+        if (results[audioPermission()] == true) viewModel.scanDevice()
     }
 
     // Scan automatically only when access is already granted and nothing is indexed yet.
     LaunchedEffect(hasPermission) {
         if (hasPermission && songs.isEmpty()) viewModel.scanDevice()
+    }
+
+    // Users who granted audio access before notifications existed (or who installed an update)
+    // still need the notification permission for the media notification and lock-screen controls.
+    // Asked once per time audio access becomes available; a denial is not asked again in this session.
+    LaunchedEffect(hasPermission) {
+        val notifications = notificationPermission()
+        val needsNotifications = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(notifications) != PackageManager.PERMISSION_GRANTED
+        if (hasPermission && needsNotifications) permissionLauncher.launch(arrayOf(notifications))
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -86,7 +97,7 @@ fun LibraryScreen(
                     title = "Allow access to your music",
                     message = "Luna reads audio files already on this device. Nothing is uploaded.",
                 )
-                Button(onClick = { permissionLauncher.launch(audioPermission()) }) {
+                Button(onClick = { permissionLauncher.launch(requiredRuntimePermissions(Build.VERSION.SDK_INT).toTypedArray()) }) {
                     Text("Grant access")
                 }
             }

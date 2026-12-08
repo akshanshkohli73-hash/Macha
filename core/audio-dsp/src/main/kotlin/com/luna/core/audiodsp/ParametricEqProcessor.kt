@@ -56,7 +56,8 @@ class ParametricEqProcessor : BaseAudioProcessor() {
         val remaining = inputBuffer.remaining()
         if (remaining == 0) return
 
-        val out = replaceOutputBuffer(remaining).order(ByteOrder.nativeOrder())
+        // Little-endian, as DefaultAudioSink requires for the AudioTrack input.
+        val out = replaceOutputBuffer(remaining).order(ByteOrder.LITTLE_ENDIAN)
         if (!isEqActive()) {
             out.put(inputBuffer)
             out.flip()

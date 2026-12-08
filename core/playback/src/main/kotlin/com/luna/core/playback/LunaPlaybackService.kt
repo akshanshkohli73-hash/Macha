@@ -49,7 +49,10 @@ class LunaPlaybackService : MediaSessionService() {
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
             val id = mediaItem?.mediaId ?: return
-            if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+            // Count a play only when playback was requested. Restoring a saved queue loads its items
+            // with playWhenReady = false; those loads must not count as plays.
+            val playRequested = player?.playWhenReady == true
+            if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT && playRequested) {
                 scope.launch { library.incrementPlayCount(id) }
             }
             persistNow()

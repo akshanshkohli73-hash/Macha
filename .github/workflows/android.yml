@@ -63,33 +63,14 @@ jobs:
       - name: Unit tests (all modules)
         run: |
           ./gradlew --no-daemon testDebugUnitTest test
-          # Prove tests actually ran: count result files and totals per module.
-          python3 - <<'PY'
-          import glob, xml.etree.ElementTree as ET
-          total = fail = err = skip = 0
-          for f in glob.glob('**/build/test-results/**/TEST-*.xml', recursive=True):
-              r = ET.parse(f).getroot()
-              total += int(r.get('tests', 0)); fail += int(r.get('failures', 0))
-              err += int(r.get('errors', 0)); skip += int(r.get('skipped', 0))
-          print(f"Unit tests executed: {total}, failures: {fail}, errors: {err}, skipped: {skip}")
-          if total == 0 or fail or err:
-              raise SystemExit(1)
-          PY
+          python3 tools/ci/report-unit-tests.py
 
       - name: Lint (debug)
-        run: |
-          set +e
-          ./gradlew --no-daemon lintDebug > gradle-lint.log 2>&1
-          code=$?
-          tail -40 gradle-lint.log
-          # Lint XML per module; list every Error/Fatal issue so failures are readable via the API.
-          find . -path '*/build/reports/lint-results-debug.xml' -print0 | xargs -0 grep -h -o '<issue [^>]*severity="\(Error\|Fatal\)"[^>]*>' 2>/dev/null | head -30 > lint-errors.txt
-          if [ -s lint-errors.txt ]; then
-            payload=$(sed 's/%/%25/g; s/\r/%0D/g; s/$/%0A/' lint-errors.txt | tr -d '\n' | head -c 3500)
-            echo "::error title=Lint errors::$payload"
-          fi
-          sed -n '/What went wrong/,$p' gradle-lint.log | head -20 | sed 's/%/%25/g; s/$/%0A/' | tr -d '\n' | sed 's/^/::error title=Lint gradle::/' | head -c 2000; echo
-          exit $code
+        run: ./gradlew --no-daemon lintDebug > gradle-lint.log 2>&1 || { tail -60 gradle-lint.log; exit 1; }
+
+      - name: Lint summary (always runs; reports issues)
+        if: always()
+        run: python3 tools/ci/report-lint.py
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
