@@ -85,4 +85,13 @@ class BiquadFilterTest {
         val after = measurePeak(f, 1000.0, 48000)
         assertTrue("after gain update center is boosted", after > 1.3)
     }
+
+    @Test
+    fun `low-shelf leaves high frequencies near unity`() {
+        // Above the shelf transition the response must return to unity gain.
+        val sampleRate = 48000
+        val f = BiquadFilter(FilterType.LOW_SHELF, frequencyHz = 100.0, gainDb = 6.0, q = 0.7, sampleRateHz = sampleRate)
+        val high = measurePeak(f, 12000.0, sampleRate)
+        assertTrue("high freq should be ~unity, was $high", abs(high - 1.0) < 0.05)
+    }
 }

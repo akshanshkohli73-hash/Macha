@@ -101,7 +101,8 @@ class BiquadFilter(
                 na2 = 1.0 - alpha / A
             }
             FilterType.LOW_SHELF -> {
-                val alpha = sw / 2.0 * sqrt((A + 1.0 / A) * 2.0)
+                // RBJ shelf alpha with shelf slope S = 1: sin(w0)/2 * sqrt((A + 1/A)(1/S - 1) + 2) = sin(w0)/sqrt(2)
+                val alpha = sw / sqrt(2.0)
                 val saa = 2.0 * sqrt(A) * alpha
                 na0 = (A + 1) + (A - 1) * cw + saa
                 nb0 = A * ((A + 1) - (A - 1) * cw + saa)
@@ -111,7 +112,8 @@ class BiquadFilter(
                 na2 = (A + 1) + (A - 1) * cw - saa
             }
             FilterType.HIGH_SHELF -> {
-                val alpha = sw / 2.0 * sqrt((A + 1.0 / A) * 2.0)
+                // RBJ shelf alpha with shelf slope S = 1: sin(w0)/2 * sqrt((A + 1/A)(1/S - 1) + 2) = sin(w0)/sqrt(2)
+                val alpha = sw / sqrt(2.0)
                 val saa = 2.0 * sqrt(A) * alpha
                 na0 = (A + 1) - (A - 1) * cw + saa
                 nb0 = A * ((A + 1) + (A - 1) * cw + saa)
