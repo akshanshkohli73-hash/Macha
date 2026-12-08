@@ -56,3 +56,4 @@ ehthumbs.db
 # Local evidence and APK copies (large binaries; kept out of Git)
 artifacts/
 evidence/
+__pycache__/
