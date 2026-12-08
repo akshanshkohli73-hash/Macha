@@ -43,7 +43,14 @@ jobs:
         uses: gradle/actions/wrapper-validation@v4
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: |
+          set +e
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug > gradle-build.log 2>&1
+          code=$?
+          cat gradle-build.log
+          # Surface the actual compiler/Gradle errors as annotations (readable through the API).
+          grep -E "^e: |What went wrong|^> |Could not |FAILURE" gradle-build.log | head -60 | while IFS= read -r line; do echo "::error title=Gradle::${line//$'\r'/}"; done
+          exit $code
 
       - name: Unit tests (all modules)
         run: ./gradlew --no-daemon testDebugUnitTest test
