@@ -1,0 +1,54 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local configuration (SDK, keys, secrets)
+local.properties
+gradle.properties.local
+keystore/
+*.jks
+*.keystore
+
+# Log/OS files
+*.log
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+
+# Android Studio / IntelliJ
+*.ipr
+*.iws
+misc.xml
+deploymentTargetDropDown.xml
+render.external.libraries/
+.idea/caches/
+.idea/modules.xml
+.idea/workspace.xml
+
+# Kotlin/Compose
+.kotlin/
+
+# CI / coverage
+coverage/
+**/BuildConfig.java
+
+# OS-specific
+ehthumbs.db
