@@ -1,3 +1,4 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
 package com.luna.core.audiodsp
 
 import androidx.media3.common.C
