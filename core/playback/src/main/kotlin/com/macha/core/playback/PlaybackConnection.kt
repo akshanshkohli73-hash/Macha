@@ -1,0 +1,217 @@
+package com.macha.core.playback
+
+import android.content.ComponentName
+import android.content.Context
+import androidx.core.content.ContextCompat
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.Tracks
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionToken
+import com.macha.core.domain.model.NowPlaying
+import com.macha.core.domain.model.RepeatMode
+import com.macha.core.domain.model.Song
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** The format ExoPlayer actually decodes. Fields are null when the container does not report them. */
+data class ActualAudioFormat(
+    val mimeType: String?,
+    val sampleRateHz: Int?,
+    val bitrateKbps: Int?,
+    val channelCount: Int?,
+)
+
+data class PlaybackUiState(
+    val nowPlaying: NowPlaying = NowPlaying(),
+    val audioFormat: ActualAudioFormat? = null,
+    val speed: Float = 1f,
+    val sleepTimerRemainingMs: Long? = null,
+)
+
+/**
+ * UI-side handle to the playback service. All commands go through a [MediaController], so the
+ * UI never owns the player. Commands issued before the controller connects are queued and run
+ * once it is ready.
+ */
+@Singleton
+class PlaybackConnection @Inject constructor(
+    @ApplicationContext private val context: Context,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val pending = ArrayDeque<(MediaController) -> Unit>()
+    private var future: com.google.common.util.concurrent.ListenableFuture<MediaController>? = null
+    private var controller: MediaController? = null
+    private var tickerJob: kotlinx.coroutines.Job? = null
+
+    private val _state = MutableStateFlow(PlaybackUiState())
+    val state: StateFlow<PlaybackUiState> = _state.asStateFlow()
+
+    fun connect() {
+        if (future != null) return
+        val token = SessionToken(context, ComponentName(context, MachaPlaybackService::class.java))
+        val f = MediaController.Builder(context, token).buildAsync()
+        future = f
+        f.addListener({
+            val c = f.get()
+            controller = c
+            c.addListener(listener)
+            refresh(c)
+            startTicker()
+            while (pending.isNotEmpty()) pending.removeFirst()(c)
+        }, ContextCompat.getMainExecutor(context))
+    }
+
+    fun play(songs: List<Song>, startIndex: Int = 0) = withController { c ->
+        if (songs.isEmpty()) return@withController
+        c.setMediaItems(songs.map(MediaMapping::toMediaItem), startIndex.coerceIn(0, songs.lastIndex), 0L)
+        c.prepare()
+        c.play()
+    }
+
+    fun togglePlayPause() = withController { c ->
+        if (c.isPlaying) c.pause() else if (c.playbackState == Player.STATE_IDLE) c.prepare().also { c.play() } else c.play()
+    }
+
+    fun next() = withController { it.seekToNextMediaItem() }
+    fun previous() = withController { it.seekToPreviousMediaItem() }
+    fun seekTo(positionMs: Long) = withController { it.seekTo(positionMs.coerceAtLeast(0L)) }
+    fun seekToQueueItem(index: Int) = withController { it.seekTo(index, 0L) }
+
+    fun setShuffle(enabled: Boolean) = withController { it.shuffleModeEnabled = enabled }
+
+    fun setRepeat(mode: RepeatMode) = withController {
+        it.repeatMode = when (mode) {
+            RepeatMode.OFF -> Player.REPEAT_MODE_OFF
+            RepeatMode.ALL -> Player.REPEAT_MODE_ALL
+            RepeatMode.ONE -> Player.REPEAT_MODE_ONE
+        }
+    }
+
+    fun setSpeed(speed: Float) = withController {
+        val s = speed.coerceIn(MIN_SPEED, MAX_SPEED)
+        it.playbackParameters = androidx.media3.common.PlaybackParameters(s)
+    }
+
+    fun addToQueue(song: Song) = withController { it.addMediaItem(MediaMapping.toMediaItem(song)) }
+
+    fun playNext(song: Song) = withController {
+        val at = (it.currentMediaItemIndex + 1).coerceAtMost(it.mediaItemCount)
+        it.addMediaItem(at, MediaMapping.toMediaItem(song))
+    }
+
+    fun removeFromQueue(index: Int) = withController { c ->
+        if (index in 0 until c.mediaItemCount) c.removeMediaItem(index)
+    }
+
+    fun moveInQueue(from: Int, to: Int) = withController { c ->
+        if (from in 0 until c.mediaItemCount && to in 0 until c.mediaItemCount && from != to) {
+            c.moveMediaItem(from, to)
+        }
+    }
+
+    /** minutes <= 0 cancels the sleep timer. */
+    fun setSleepTimer(minutes: Int) = withController { c ->
+        c.sendCustomCommand(
+            MachaPlaybackService.SET_SLEEP_TIMER,
+            android.os.Bundle().apply { putInt(MachaPlaybackService.ARG_MINUTES, minutes) },
+        )
+    }
+
+    private fun withController(block: (MediaController) -> Unit) {
+        val c = controller
+        if (c != null) block(c) else {
+            connect()
+            pending.addLast(block)
+        }
+    }
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            refresh(player as MediaController)
+        }
+
+        override fun onTracksChanged(tracks: Tracks) {
+            _state.value = _state.value.copy(audioFormat = tracks.selectedAudioFormat())
+        }
+
+        override fun onCustomCommand(
+            controller: MediaController,
+            command: SessionCommand,
+            args: android.os.Bundle,
+        ): com.google.common.util.concurrent.ListenableFuture<androidx.media3.session.SessionResult>? {
+            if (command.customAction == MachaPlaybackService.SLEEP_STATE_ACTION) {
+                val remaining = args.getLong(MachaPlaybackService.ARG_REMAINING_MS, -1L)
+                _state.value = _state.value.copy(sleepTimerRemainingMs = if (remaining < 0) null else remaining)
+            }
+            return null
+        }
+    }
+
+    private fun startTicker() {
+        if (tickerJob?.isActive == true) return
+        tickerJob = scope.launch {
+            while (isActive) {
+                controller?.let { if (it.isPlaying) refresh(it) }
+                delay(500)
+            }
+        }
+    }
+
+    private fun refresh(c: MediaController) {
+        val queue = (0 until c.mediaItemCount).map { MediaMapping.toSong(c.getMediaItemAt(it)) }
+        val index = c.currentMediaItemIndex
+        val current: MediaItem? = if (index >= 0) c.currentMediaItem else null
+        val repeat = when (c.repeatMode) {
+            Player.REPEAT_MODE_ONE -> RepeatMode.ONE
+            Player.REPEAT_MODE_ALL -> RepeatMode.ALL
+            else -> RepeatMode.OFF
+        }
+        val nowPlaying = NowPlaying(
+            song = current?.let(MediaMapping::toSong),
+            isPlaying = c.isPlaying,
+            positionMs = c.currentPosition.coerceAtLeast(0L),
+            durationMs = c.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0L,
+            repeatMode = repeat,
+            shuffle = c.shuffleModeEnabled,
+            queue = queue,
+            queueIndex = index,
+        )
+        _state.value = _state.value.copy(nowPlaying = nowPlaying, speed = c.playbackParameters.speed)
+    }
+
+    private fun Tracks.selectedAudioFormat(): ActualAudioFormat? {
+        for (group in groups) {
+            if (group.type != C.TRACK_TYPE_AUDIO) continue
+            for (i in 0 until group.length) {
+                if (!group.isTrackSelected(i)) continue
+                val f: Format = group.getTrackFormat(i)
+                return ActualAudioFormat(
+                    mimeType = f.sampleMimeType,
+                    sampleRateHz = f.sampleRate.takeIf { it != Format.NO_VALUE },
+                    bitrateKbps = f.bitrate.takeIf { it != Format.NO_VALUE }?.let { it / 1000 },
+                    channelCount = f.channelCount.takeIf { it != Format.NO_VALUE },
+                )
+            }
+        }
+        return null
+    }
+
+    companion object {
+        const val MIN_SPEED = 0.5f
+        const val MAX_SPEED = 2.0f
+    }
+}

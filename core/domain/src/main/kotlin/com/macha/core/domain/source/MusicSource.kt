@@ -9,7 +9,7 @@ import com.macha.core.domain.model.Song
 /**
  * Pluggable music provider boundary (the "Mochy pack" concept, re-implemented cleanly).
  *
- * v1 ships [com.macha.core.data.local.LocalMusicSource]. An optional streaming source can be added
+ * v1 local-library source is planned for Milestone 8 (MediaStore scanner). An optional streaming source can be added
  * behind this interface **without forking the core** and **only** using supported, permitted APIs —
  * never bypassing auth, DRM, or access controls (see docs/COMPLIANCE.md).
  */
