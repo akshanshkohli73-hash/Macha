@@ -52,3 +52,7 @@ coverage/
 
 # OS-specific
 ehthumbs.db
+
+# Local evidence and APK copies (large binaries; kept out of Git)
+artifacts/
+evidence/

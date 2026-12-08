@@ -1,0 +1,220 @@
+package com.luna.app
+
+import android.content.ComponentName
+import android.media.AudioManager
+import androidx.media3.common.C
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.luna.core.common.result.LunaResult
+import com.luna.core.data.local.MusicDatabase
+import com.luna.core.data.repository.LibraryRepositoryImpl
+import com.luna.core.data.scan.MediaStoreScanner
+import com.luna.core.domain.model.Song
+import com.luna.core.playback.LunaPlaybackService
+import com.luna.core.playback.MediaMapping
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.BeforeClass
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.concurrent.TimeUnit
+
+/**
+ * Real playback on a device or emulator: the app's MediaSessionService, its ExoPlayer, its
+ * notification and the platform audio stack. The media is two generated sine-tone WAV files pushed
+ * to /sdcard/Music by the CI script (no copyrighted audio is used).
+ *
+ * What these tests can and cannot prove is documented in docs/VERIFICATION.md. In short: they show
+ * the decoder, output stream and session are active; they do not listen to the audio.
+ */
+@RunWith(AndroidJUnit4::class)
+class PlaybackDeviceTest {
+
+    private val instrumentation = DeviceTestSupport.instrumentation
+    private val context = DeviceTestSupport.context
+    private lateinit var db: MusicDatabase
+    private lateinit var controller: MediaController
+    private lateinit var tones: List<Song>
+
+    companion object {
+        @JvmStatic
+        @BeforeClass
+        fun grantAccess() = DeviceTestSupport.grantAppPermissions()
+    }
+
+    @Before
+    fun setUp() {
+        val found = DeviceTestSupport.awaitToneFilesInMediaStore(expected = 2)
+        assertEquals("Tone files must be indexed by MediaStore (pushed to /sdcard/Music)", 2, found)
+
+        db = Room.inMemoryDatabaseBuilder(context, MusicDatabase::class.java).build()
+        val scanned = runBlocking {
+            MediaStoreScanner(context, db.songDao(), db.albumDao(), db.artistDao()).scan()
+        }
+        assertTrue("MediaStore scan should succeed: $scanned", scanned is LunaResult.Success)
+        tones = runBlocking {
+            LibraryRepositoryImpl(db.songDao(), db.albumDao(), db.artistDao(), db.playlistDao(), db.playHistoryDao())
+                .songs().first()
+        }.filter { it.title.startsWith(DeviceTestSupport.TONE_PREFIX) }.sortedBy { it.title }
+        assertEquals("Two tone songs should be in the library", 2, tones.size)
+
+        controller = connect()
+    }
+
+    @After
+    fun tearDown() {
+        onMain { controller.release() }
+        db.close()
+    }
+
+    @Test
+    fun scanIndexesBothToneFilesWithDurationAndUri() {
+        tones.forEach {
+            assertTrue("duration should be ~20 s, was ${it.durationMs}", it.durationMs in 19_000..21_000)
+            assertTrue("uri should be a content URI: ${it.uri}", it.uri.startsWith("content://"))
+            assertEquals("local", it.source)
+        }
+    }
+
+    @Test
+    fun playbackStartsAndPositionAdvancesWithDecodedAudioFormat() {
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+        assertEquals(null, onMain { controller.playerError })
+
+        val before = onMain { controller.currentPosition }
+        Thread.sleep(2_000)
+        val after = onMain { controller.currentPosition }
+        assertTrue("position must advance while playing: $before -> $after", after - before >= 1_500)
+
+        val format = onMain { audioFormatOf(controller) }
+        checkNotNull(format) { "ExoPlayer must report a decoded audio track" }
+        assertTrue("decoded MIME should be audio/*: ${format!!.sampleMimeType}", format.sampleMimeType?.startsWith("audio/") == true)
+        assertEquals(44_100, format.sampleRate)
+        assertEquals(1, format.channelCount)
+
+        val audio = context.getSystemService(AudioManager::class.java)
+        waitFor("platform music stream to report active playback") { audio.isMusicActive }
+        DeviceTestSupport.screenshot("01-playing")
+    }
+
+    @Test
+    fun mediaSessionNotificationIsPostedAndShowsTransportControls() {
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+        waitFor("media-session notification to be posted") { DeviceTestSupport.mediaNotification() != null }
+
+        val notification = checkNotNull(DeviceTestSupport.mediaNotification()) { "media notification missing" }
+        val titles = notification.actions.map { it.title?.toString().orEmpty() }
+        assertTrue("notification should offer Pause while playing: $titles", titles.any { it.equals("Pause", true) })
+        DeviceTestSupport.screenshot("02-notification-playing")
+    }
+
+    @Test
+    fun notificationPauseAndPlayActionsControlPlayback() {
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+        waitFor("notification") { DeviceTestSupport.mediaNotification() != null }
+
+        pressNotificationAction("Pause")
+        waitFor("pause via notification action") { !isPlaying }
+        waitFor("notification to switch to Play") {
+            DeviceTestSupport.mediaNotification()?.actions?.any { it.title?.toString().equals("Play", true) } == true
+        }
+
+        pressNotificationAction("Play")
+        waitFor("resume via notification action") { isPlaying }
+    }
+
+    @Test
+    fun playbackContinuesWhenAppIsSentToBackground() {
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+
+        val before = onMain { controller.currentPosition }
+        androidx.test.uiautomator.UiDevice.getInstance(instrumentation).pressHome()
+        Thread.sleep(6_000)
+
+        assertTrue("playback must continue in the background", onMain { isPlaying })
+        val after = onMain { controller.currentPosition }
+        assertTrue("position must keep advancing in background: $before -> $after", after - before >= 4_000)
+        assertTrue("media notification must remain while backgrounded", DeviceTestSupport.mediaNotification() != null)
+        DeviceTestSupport.screenshot("03-background")
+    }
+
+    @Test
+    fun pauseResumeNextAndPreviousWorkOnTwoTrackQueue() {
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+
+        onMain { controller.pause() }
+        waitFor("pause") { !isPlaying }
+        onMain { controller.play() }
+        waitFor("resume") { isPlaying }
+
+        onMain { controller.seekToNextMediaItem() }
+        waitFor("next track") { currentIndex == 1 }
+        waitFor("second track playing") { isPlaying }
+
+        onMain { controller.seekToPreviousMediaItem() }
+        waitFor("previous track") { currentIndex == 0 }
+        waitFor("first track playing again") { isPlaying }
+    }
+
+    // --- helpers -----------------------------------------------------------------------------
+
+    private fun connect(): MediaController {
+        val token = SessionToken(context, ComponentName(context, LunaPlaybackService::class.java))
+        val future = onMain { MediaController.Builder(context, token).buildAsync() }
+        return future.get(20, TimeUnit.SECONDS)
+    }
+
+    private fun play(songs: List<Song>, startIndex: Int) = onMain {
+        controller.setMediaItems(songs.map(MediaMapping::toMediaItem), startIndex, 0L)
+        controller.prepare()
+        controller.play()
+    }
+
+    private fun pressNotificationAction(title: String) {
+        val notification = checkNotNull(DeviceTestSupport.mediaNotification()) { "notification must exist" }
+        val action = notification.actions.firstOrNull { it.title?.toString().equals(title, true) }
+        checkNotNull(action) { "notification must expose $title: ${notification.actions.map { it.title }}" }
+        action.actionIntent.send()
+    }
+
+    private fun audioFormatOf(c: MediaController): androidx.media3.common.Format? {
+        for (group in c.currentTracks.groups) {
+            if (group.type != C.TRACK_TYPE_AUDIO) continue
+            for (i in 0 until group.length) {
+                if (group.isTrackSelected(i)) return group.getTrackFormat(i)
+            }
+        }
+        return null
+    }
+
+    /** Runs [block] on the main thread: Media3 controllers must only be touched there. */
+    private fun <T> onMain(block: () -> T): T {
+        var outcome: Result<T>? = null
+        instrumentation.runOnMainSync { outcome = runCatching(block) }
+        return outcome!!.getOrThrow()
+    }
+
+    /** Polls [condition] on the test thread. Conditions must read controller state via [onMain]. */
+    private fun waitFor(what: String, timeoutMs: Long = 15_000, condition: () -> Boolean) {
+        val deadline = android.os.SystemClock.uptimeMillis() + timeoutMs
+        while (android.os.SystemClock.uptimeMillis() < deadline) {
+            if (condition()) return
+            Thread.sleep(200)
+        }
+        throw AssertionError("Timed out after ${timeoutMs}ms waiting for: $what")
+    }
+
+    private val isPlaying: Boolean get() = onMain { isPlaying }
+    private val currentIndex: Int get() = onMain { controller.currentMediaItemIndex }
+}

@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.luna.core.lyrics"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         minSdk = 24

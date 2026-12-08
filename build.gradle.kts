@@ -10,10 +10,4 @@ plugins {
     alias(libs.plugins.serialization) apply false
 }
 
-// Shared configuration applied to every module.
-subprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
+// Repositories are declared once in settings.gradle.kts (RepositoriesMode.FAIL_ON_PROJECT_REPOS).

@@ -63,12 +63,14 @@ class PlaybackConnection @Inject constructor(
     fun connect() {
         if (future != null) return
         val token = SessionToken(context, ComponentName(context, LunaPlaybackService::class.java))
-        val f = MediaController.Builder(context, token).buildAsync()
+        val f = MediaController.Builder(context, token)
+            .setListener(controllerListener)
+            .buildAsync()
         future = f
         f.addListener({
             val c = f.get()
             controller = c
-            c.addListener(listener)
+            c.addListener(playerListener)
             refresh(c)
             startTicker()
             while (pending.isNotEmpty()) pending.removeFirst()(c)
@@ -139,25 +141,31 @@ class PlaybackConnection @Inject constructor(
         }
     }
 
-    private val listener = object : Player.Listener {
+    /** Player-state updates for the controller-side snapshot. */
+    private val playerListener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
-            refresh(player as MediaController)
+            (player as? MediaController)?.let { refresh(it) }
         }
 
         override fun onTracksChanged(tracks: Tracks) {
             _state.value = _state.value.copy(audioFormat = tracks.selectedAudioFormat())
         }
+    }
 
+    /** Controller-level callbacks, including custom commands broadcast by the session. */
+    private val controllerListener = object : MediaController.Listener {
         override fun onCustomCommand(
             controller: MediaController,
             command: SessionCommand,
             args: android.os.Bundle,
-        ): com.google.common.util.concurrent.ListenableFuture<androidx.media3.session.SessionResult>? {
+        ): com.google.common.util.concurrent.ListenableFuture<androidx.media3.session.SessionResult> {
             if (command.customAction == LunaPlaybackService.SLEEP_STATE_ACTION) {
                 val remaining = args.getLong(LunaPlaybackService.ARG_REMAINING_MS, -1L)
                 _state.value = _state.value.copy(sleepTimerRemainingMs = if (remaining < 0) null else remaining)
             }
-            return null
+            return com.google.common.util.concurrent.Futures.immediateFuture(
+                androidx.media3.session.SessionResult(androidx.media3.session.SessionResult.RESULT_SUCCESS),
+            )
         }
     }
 

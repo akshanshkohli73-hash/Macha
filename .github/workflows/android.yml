@@ -2,15 +2,20 @@ name: Android CI
 
 on:
   push:
-    branches: [ "main", "develop" ]
+    branches: [ "main", "develop", "arena/**" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
-    name: Build & Unit Test
+    name: Build, lint and unit tests (JDK 17, SDK 35)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,57 +23,127 @@ jobs:
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: 17
+          distribution: temurin
+          java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK 35
         uses: android-actions/setup-android@v3
 
-      - name: Install Gradle (wrapper jar is not committed; CI uses a managed Gradle)
+      - name: Install SDK platform 35 and build tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
           cache-cleanup: on-success
 
-      - name: Lint
-        run: gradle lintDebug --no-daemon
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
 
-      - name: Unit tests (pure JVM modules + Android unit tests)
-        run: gradle testDebugUnitTest test --no-daemon
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
 
-      - name: Assemble debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Unit tests (all modules)
+        run: ./gradlew --no-daemon testDebugUnitTest test
 
-      - name: Upload APK
-        if: success()
+      - name: Lint (debug)
+        run: ./gradlew --no-daemon lintDebug
+
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: luna-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload unit-test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-and-lint-reports
+          path: |
+            **/build/reports/tests/**
+            **/build/reports/lint-results-debug.html
+          if-no-files-found: warn
 
   instrumented-test:
-    name: Instrumented Tests (emulator)
+    name: Device tests (API ${{ matrix.api-level }} emulator)
+    needs: build-and-test
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
+      fail-fast: false
       matrix:
         api-level: [ 30, 34 ]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: 17
-      - uses: android-actions/setup-android@v3
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK 35
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK platform 35 and build tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
       - name: Enable KVM
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run instrumented tests
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
+
+      - name: Build instrumented-test APKs
+        run: ./gradlew --no-daemon :app:assembleDebugAndroidTest :core:design-system:assembleDebugAndroidTest
+
+      - name: Generate synthetic test tones (not copyrighted audio)
+        run: python3 tools/testdata/make_tones.py "$RUNNER_TEMP/tones"
+
+      - name: Run device tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
-          script: gradle connectedDebugAndroidTest --no-daemon
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -x
+            adb wait-for-device
+            adb shell mkdir -p /sdcard/Music
+            adb push "$RUNNER_TEMP/tones/." /sdcard/Music/
+            adb shell getprop ro.build.version.sdk
+            # Playback and app tests; output goes to the Gradle log and test reports.
+            ./gradlew --no-daemon connectedDebugAndroidTest || TEST_EXIT=$?
+            # Evidence collection: runs even when tests fail.
+            mkdir -p evidence
+            adb shell dumpsys media_session > evidence/dumpsys-media_session.txt || true
+            adb shell dumpsys audio > evidence/dumpsys-audio.txt || true
+            adb shell dumpsys notification --noredact > evidence/dumpsys-notification.txt 2>/dev/null || adb shell dumpsys notification > evidence/dumpsys-notification.txt || true
+            adb shell 'ls -la /sdcard/Android/data/com.luna.app/files/evidence' > evidence/evidence-listing.txt 2>&1 || true
+            adb pull /sdcard/Android/data/com.luna.app/files/evidence evidence/screens || true
+            exit ${TEST_EXIT:-0}
+
+      - name: Upload device-test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-test-evidence-api${{ matrix.api-level }}
+          path: |
+            evidence/**
+            **/build/outputs/androidTest-results/**
+            **/build/reports/androidTests/**
+          if-no-files-found: warn
