@@ -48,7 +48,20 @@ class NotificationPermissionTest {
                 Until.findObject(By.res("com.android.permissioncontroller", "permission_allow_button")),
                 20_000,
             ) ?: device.wait(Until.findObject(By.text("Allow")), 5_000)
-            checkNotNull(allow) { "The system notification permission dialog did not appear" }
+            if (allow == null) {
+                // Record what is actually on screen, so a CI failure says what happened instead of "not found".
+                val device2 = UiDevice.getInstance(instrumentation)
+                val buttons = device2.findObjects(By.clazz("android.widget.Button"))
+                    .mapNotNull { it.text }
+                    .joinToString(prefix = "[", postfix = "]")
+                val packageName = device2.currentPackageName
+                val notificationState = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                throw AssertionError(
+                    "The system notification permission dialog did not appear. " +
+                        "foreground=$packageName buttons=$buttons " +
+                        "POST_NOTIFICATIONS=$notificationState (0 = granted, -1 = denied)",
+                )
+            }
             allow.click()
 
             val deadline = SystemClock.uptimeMillis() + 10_000

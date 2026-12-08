@@ -47,7 +47,7 @@ jobs:
       - name: Build debug APK
         run: |
           set +e
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug > gradle-build.log 2>&1
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:compileDebugAndroidTestKotlin > gradle-build.log 2>&1
           code=$?
           cat gradle-build.log
           # Surface compiler and Gradle failure text as annotations (readable through the API).
