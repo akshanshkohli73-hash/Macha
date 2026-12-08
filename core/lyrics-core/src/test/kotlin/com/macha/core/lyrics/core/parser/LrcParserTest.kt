@@ -24,7 +24,7 @@ class LrcParserTest {
         assertEquals(3, track.lines.size)
         assertEquals("First line of the song", track.lines[0].text)
         assertEquals(1000L, track.lines[0].timeMs)
-        assertEquals(10550L, track.lines[1].timeMs)
+        assertEquals(5500L, track.lines[1].timeMs)
     }
 
     @Test

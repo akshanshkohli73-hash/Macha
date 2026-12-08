@@ -12,8 +12,8 @@ enum class FilterType {
     companion object {
         fun fromAutoEqName(name: String): FilterType? = when (name.trim().uppercase()) {
             "PK", "PEAKING", "PEAK" -> PEAKING
-            "LSC", "LOWSHELF", "LOW_SHELF" -> LOW_SHELF
-            "HSC", "HIGHSHELF", "HIGH_SHELF" -> HIGH_SHELF
+            "LSC", "LHS", "LS", "LOWSHELF", "LOW_SHELF" -> LOW_SHELF
+            "HSC", "HHS", "HS", "HIGHSHELF", "HIGH_SHELF" -> HIGH_SHELF
             "LP", "LOWPASS", "LOW_PASS" -> LOW_PASS
             "HP", "HIGHPASS", "HIGH_PASS" -> HIGH_PASS
             "BP", "BANDPASS", "BAND_PASS" -> BAND_PASS

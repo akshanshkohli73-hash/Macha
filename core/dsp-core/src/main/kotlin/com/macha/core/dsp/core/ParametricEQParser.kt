@@ -25,8 +25,7 @@ object ParametricEQParser {
         val bands = mutableListOf<EqBand>()
 
         for (rawLine in text.lineSequence()) {
-            val line = rawLine.takeWhile { it != '#' && it != '/' || rawLine.startsWith("//") }
-                .substringBefore("//").trim()
+            val line = rawLine.substringBefore('#').substringBefore("//").trim()
             if (line.isEmpty()) continue
 
             PREAMP.find(line)?.let { preamp = it.groupValues[1].toDoubleOrNull() ?: preamp }

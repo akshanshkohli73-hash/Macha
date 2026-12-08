@@ -168,8 +168,9 @@ class BiquadFilter(
         x1 = x0
         y2 = y1
         y1 = y0
-        // Soft clip to avoid runaway in edge cases.
-        return if (y0 > 1.0) 1.0f else if (y0 < -1.0) -1.0f else y0.toFloat()
+        // No clamping here: boosts may exceed full scale. Output clipping is the caller's job
+        // (ParametricEqProcessor clamps to the PCM range), so filter state stays exact.
+        return y0.toFloat()
     }
 
     /** Process an entire buffer in place (mono). */

@@ -1,6 +1,7 @@
 package com.macha.core.recommendations
 
 import com.macha.core.domain.model.Song
+import kotlin.math.pow
 
 /**
  * On-device recommendation engine. Computes suggestions purely from the user's local listening

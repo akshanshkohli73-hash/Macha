@@ -35,6 +35,8 @@ class BiquadFilterTest {
         val atCenter = measurePeak(f, 1000.0, 48000)
         val offBand = measurePeak(BiquadFilter(FilterType.PEAKING, 1000.0, 6.0, 2.0, 48000), 200.0, 48000)
         assertTrue("center should be boosted (>1.4 ~ +3dB after settling)", atCenter > 1.4)
+        // +6 dB is an amplitude factor of 10^(6/20) ≈ 1.9953 at the centre frequency.
+        assertEquals("centre gain must match +6 dB", 1.9953, atCenter, 0.02)
         assertTrue("off-band should be near unity", abs(offBand - 1.0) < 0.05)
     }
 
