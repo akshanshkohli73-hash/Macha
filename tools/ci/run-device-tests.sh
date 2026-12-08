@@ -41,11 +41,15 @@ fi
 mkdir -p evidence
 # Only modules that have androidTest sources. (core:data has none; its empty connected run is reported
 # by AGP as a failure, so it is excluded explicitly.)
+
 # 1) Fresh-install precondition test: POST_NOTIFICATIONS must still be ungranted when it starts.
 ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.NotificationPermissionTest > gradle-device-first.log 2>&1
 FIRST_EXIT=$?
 cat gradle-device-first.log >> device-stage.log
+# Stage 2 overwrites the build results directory, so keep stage 1's XML aside for the report.
+rm -rf first-install-results && mkdir -p first-install-results
+find . -path '*/build/outputs/androidTest-results/*' -name '*.xml' -exec cp {} first-install-results/ \; 2>/dev/null || true
 
 # 2) Everything else, with the notification test excluded (it would see the permission already granted).
 ./gradlew --no-daemon --stacktrace --continue :app:connectedDebugAndroidTest :core:design-system:connectedDebugAndroidTest \
@@ -62,12 +66,12 @@ if [ "$TEST_EXIT" -ne 0 ]; then
   fi
   payload=$(sed 's/%/%25/g; s/\r//g; s/$/%0A/' gradle-device-error.txt | tr -d '\n' | head -c 3500)
   echo "::error title=Device test Gradle failure::${payload}"
-fi
   grep -E " FAILED|Exception|Error:|crash|Instrumentation run failed" gradle-device.log gradle-device-first.log 2>/dev/null | head -40 > gradle-failed-lines.txt || true
   if [ -s gradle-failed-lines.txt ]; then
     payload=$(sed 's/%/%25/g; s/\r//g; s/$/%0A/' gradle-failed-lines.txt | tr -d '\n' | head -c 3500)
     echo "::error title=Device test failing lines::${payload}"
   fi
+fi
 
 adb shell dumpsys media_session > evidence/dumpsys-media_session.txt 2>&1 || true
 adb shell dumpsys audio > evidence/dumpsys-audio.txt 2>&1 || true

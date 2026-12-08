@@ -19,7 +19,10 @@ def failure_text(el) -> str:
     return text or f"(no message in the report; failure type: {el.get('type', 'unknown')})"
 
 
-files = sorted(glob.glob("**/build/outputs/androidTest-results/**/*.xml", recursive=True))
+# Stage 1 (fresh-install notification test) is copied aside by run-device-tests.sh, because stage 2
+# overwrites the build results directory.
+files = sorted(set(glob.glob("**/build/outputs/androidTest-results/**/*.xml", recursive=True))
+               | set(glob.glob("first-install-results/*.xml")))
 total = failed = skipped = 0
 for path in files:
     root = ET.parse(path).getroot()
