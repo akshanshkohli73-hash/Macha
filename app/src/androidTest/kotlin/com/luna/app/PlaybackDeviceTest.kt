@@ -142,7 +142,7 @@ class PlaybackDeviceTest {
         androidx.test.uiautomator.UiDevice.getInstance(instrumentation).pressHome()
         Thread.sleep(6_000)
 
-        assertTrue("playback must continue in the background", onMain { isPlaying })
+        assertTrue("playback must continue in the background", isPlaying)
         val after = onMain { controller.currentPosition }
         assertTrue("position must keep advancing in background: $before -> $after", after - before >= 4_000)
         assertTrue("media notification must remain while backgrounded", DeviceTestSupport.mediaNotification() != null)
@@ -216,6 +216,6 @@ class PlaybackDeviceTest {
         throw AssertionError("Timed out after ${timeoutMs}ms waiting for: $what")
     }
 
-    private val isPlaying: Boolean get() = onMain { isPlaying }
+    private val isPlaying: Boolean get() = onMain { controller.isPlaying }
     private val currentIndex: Int get() = onMain { controller.currentMediaItemIndex }
 }

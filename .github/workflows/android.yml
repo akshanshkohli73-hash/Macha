@@ -166,18 +166,7 @@ jobs:
             adb shell mkdir -p /sdcard/Music
             adb push "$RUNNER_TEMP/tones/." /sdcard/Music/
             adb shell getprop ro.build.version.sdk
-            # Playback and app tests; output goes to the Gradle log and test reports.
-            ./gradlew --no-daemon connectedDebugAndroidTest || TEST_EXIT=$?
-            # Evidence collection: runs even when tests fail.
-            mkdir -p evidence
-            adb shell dumpsys media_session > evidence/dumpsys-media_session.txt || true
-            adb shell dumpsys audio > evidence/dumpsys-audio.txt || true
-            adb shell dumpsys notification --noredact > evidence/dumpsys-notification.txt 2>/dev/null || adb shell dumpsys notification > evidence/dumpsys-notification.txt || true
-            adb shell 'ls -la /sdcard/Android/data/com.luna.app/files/evidence' > evidence/evidence-listing.txt 2>&1 || true
-            adb logcat -d -v threadtime > evidence/logcat.txt 2>&1 || true
-            adb shell dumpsys media_session > /dev/null 2>&1 || true
-            adb pull /sdcard/Android/data/com.luna.app/files/evidence evidence/screens || true
-            exit ${TEST_EXIT:-0}
+            bash tools/ci/run-device-tests.sh
 
       - name: Report instrumented test results
         if: always()
