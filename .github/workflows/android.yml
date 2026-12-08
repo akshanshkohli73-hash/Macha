@@ -169,6 +169,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          emulator-boot-timeout: 1200
+          emulator-options: -no-snapshot-save -no-boot-anim
           script: bash tools/ci/run-device-tests.sh
 
       - name: Report instrumented test results
