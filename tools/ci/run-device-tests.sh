@@ -6,8 +6,14 @@
 set -uo pipefail
 
 mkdir -p evidence
-./gradlew --no-daemon connectedDebugAndroidTest
-TEST_EXIT=$?
+./gradlew --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee gradle-device.log
+TEST_EXIT=${PIPESTATUS[0]}
+
+if [ "${TEST_EXIT}" -ne 0 ]; then
+  # Make the failure reason readable through the check-run annotations API (job logs are not downloadable).
+  sed -n '/What went wrong/,$p' gradle-device.log | head -30 | sed 's/%/%25/g; s/$/%0A/' | tr -d '\r\n' > gradle-device-error.txt
+  echo "::error title=Device test Gradle failure::$(head -c 3500 gradle-device-error.txt)"
+fi
 
 adb shell dumpsys media_session > evidence/dumpsys-media_session.txt 2>&1 || true
 adb shell dumpsys audio > evidence/dumpsys-audio.txt 2>&1 || true
