@@ -11,6 +11,19 @@ reaches 1.0.
   resources, the Room database file (`luna.db`), and the custom media-session commands. The GitHub
   repository, its URL and the branch name are unchanged.
 
+### Verified
+- Gradle build on GitHub Actions (JDK 17, SDK 35): debug APK assembled, unit tests executed, lint
+  clean for all modules. See `docs/VERIFICATION.md` for the run and its limits.
+- Instrumented tests on API 30 and API 34 emulators: 8 of 8 passed, including local playback,
+  decoded-format and position checks, the media notification and its Pause/Play actions, and
+  background playback. Audibility on a physical device is **not** verified yet.
+
+### Fixed
+- Gradle: `kotlin.jvm` declared at the root; Kotlin compiler runs in-process on CI runners.
+- Media3: unsupported custom commands return `SessionError.ERROR_NOT_SUPPORTED`.
+- Lint: `:app` exposes `media3-session` to the app classpath; Media3 `UnstableApi` opt-in declared.
+- CI: device-test failures are no longer masked; `core:data` has no instrumented tests and is excluded.
+
 ### Added
 - Repository foundation: GPL-3.0 licence, README, NOTICE, CONTRIBUTING, this changelog, `.gitignore`.
 - Product and technical documentation in `docs/` (competitive analysis, feature matrix, technical
