@@ -46,6 +46,9 @@ dependencies {
     implementation(projects.core.designSystem)
     implementation(projects.core.data)
     implementation(projects.core.playback)
+    // The app declares LunaPlaybackService (a MediaSessionService) in its manifest, so the Media3 session
+    // API must be on the app compile classpath for lint and tooling to resolve it.
+    implementation(libs.media3.session)
     implementation(projects.core.lyrics)
 
     implementation(platform(libs.compose.bom))
