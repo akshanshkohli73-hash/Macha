@@ -14,15 +14,24 @@ reaches 1.0.
 ### Verified
 - Gradle build on GitHub Actions (JDK 17, SDK 35): debug APK assembled, unit tests executed, lint
   clean for all modules. See `docs/VERIFICATION.md` for the run and its limits.
-- Instrumented tests on API 30 and API 34 emulators: 8 of 8 passed, including local playback,
-  decoded-format and position checks, the media notification and its Pause/Play actions, and
-  background playback. Audibility on a physical device is **not** verified yet.
+- Instrumented tests on the API 30 emulator: 8 passed, 1 skipped by design (API 33+ only). On the
+  API 34 emulator: 9 of 9 passed, including the fresh-install notification-permission test. Coverage
+  includes local playback, decoded-format and position checks, the media notification and its
+  Pause/Play actions, and background playback. Audibility on a physical device is **not** verified yet.
+  Run `48147378672`; the emulator flake history is in `docs/VERIFICATION.md`.
 
 ### Fixed
 - Gradle: `kotlin.jvm` declared at the root; Kotlin compiler runs in-process on CI runners.
 - Media3: unsupported custom commands return `SessionError.ERROR_NOT_SUPPORTED`.
 - Lint: `:app` exposes `media3-session` to the app classpath; Media3 `UnstableApi` opt-in declared.
 - CI: device-test failures are no longer masked; `core:data` has no instrumented tests and is excluded.
+- Notifications: the app now requests `POST_NOTIFICATIONS` on API 33+ (without it the media notification
+  and lock-screen controls are hidden).
+- Playback: a play is counted only when playback is actually requested (`playWhenReady`), not when the
+  queue is restored.
+- Audio: the float-output path no longer bypasses the parametric EQ; EQ output is little-endian.
+- CI: results are reported without GitHub's 10-notice cap losing entries; skipped tests are shown as
+  skipped; a rolling debug APK pre-release is published for each branch push.
 
 ### Added
 - Repository foundation: GPL-3.0 licence, README, NOTICE, CONTRIBUTING, this changelog, `.gitignore`.
