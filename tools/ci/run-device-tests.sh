@@ -21,7 +21,18 @@ adb shell getprop ro.build.version.sdk || true
 
 if [ -n "${TONES_DIR:-}" ] && [ -d "$TONES_DIR" ]; then
   adb shell mkdir -p /sdcard/Music || true
-  adb push "$TONES_DIR/." /sdcard/Music/ || { annotate_error "adb push of test tones failed"; exit 1; }
+  # Push one file at a time with retries: on API 30 the shared-storage provider intermittently refuses
+  # a second copy right after the first ("Operation not permitted"), and a retry succeeds.
+  for wav in "$TONES_DIR"/*.wav; do
+    pushed=0
+    for attempt in 1 2 3; do
+      if adb push "$wav" /sdcard/Music/ > /dev/null 2>&1; then pushed=1; break; fi
+      echo "adb push attempt ${attempt} failed for $(basename "$wav"); retrying"
+      sleep 3
+    done
+    [ "$pushed" -eq 1 ] || { annotate_error "adb push of $(basename "$wav") failed after 3 attempts"; exit 1; }
+  done
+  adb shell ls -l /sdcard/Music/ || true
 else
   annotate_error "TONES_DIR not set or missing; no local test media"
   exit 1
