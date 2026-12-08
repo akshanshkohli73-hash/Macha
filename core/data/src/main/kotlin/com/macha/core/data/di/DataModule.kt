@@ -12,6 +12,7 @@ import com.macha.core.data.local.dao.PlaylistDao
 import com.macha.core.data.local.dao.QueueDao
 import com.macha.core.data.local.dao.SongDao
 import com.macha.core.data.repository.LibraryRepositoryImpl
+import com.macha.core.data.scan.MediaStoreScanner
 import com.macha.core.domain.repository.LibraryRepository
 import dagger.Binds
 import dagger.Module
