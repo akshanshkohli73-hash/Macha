@@ -1,0 +1,35 @@
+12-10 16:26:05.024   519   750 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.sendStickyBroadcast:1626 com.android.server.wifi.ClientModeImpl.sendNetworkChangeBroadcast:3008 com.android.server.wifi.ClientModeImpl.lambda$sendNetworkChangeBroadcastWithCurrentState$14:2985 com.android.server.wifi.ClientModeImpl.$r8$lambda$q-j88Pjw4gROgoJFr8wBlBVbuJI:0 com.android.server.wifi.ClientModeImpl$$ExternalSyntheticLambda4.send:0 
+12-10 16:26:05.028   335   363 I netd    : getFwmarkForNetwork(100) -> {MarkMaskParcel{mark: 100, mask: 65535}} <1.78ms>
+12-10 16:26:05.041   519   618 I WindowManager: ANR in ActivityRecord{6ebb685 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 16:26:05.042   519   537 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 1000; state: DISABLED
+12-10 16:26:05.042   519   537 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 1000; state: DISABLED
+12-10 16:26:05.052  2622  2818 I DialerCallScreenEnabledFn: com.android.dialer.callscreen.impl.CallScreenEnabledFn.isEnabled:31 feature disabled by tidepods call screen flag [CONTEXT ratelimit_period="1 MINUTES" ]
+12-10 16:26:05.053  2622  2818 I DialerTidepodsRevelioEnabledFn: com.android.dialer.revelio.impl.tidepods.impl.TidepodsRevelioEnabledFn.isEnabled:49 tidepods revelio disabled by flag [CONTEXT ratelimit_period="1 MINUTES" ]
+12-10 16:26:05.054  2622  2818 I DialerTimeKeeperEnabledFn: com.android.dialer.timekeeper.impl.TimeKeeperEnabledFn.isEnabled:29 disabled by flag [CONTEXT ratelimit_period="1 MINUTES" ]
+12-10 16:26:05.054  2622  2818 I DialerXatuEnabledFn: com.android.dialer.xatu.impl.XatuEnabledFn.isEnabled:33 disabled by flag [CONTEXT ratelimit_period="1 MINUTES" ]
+12-10 16:26:05.055  2622  2818 D MDDPackageReplaceModule: MddStartupAfterPackageReplacedListener created.
+12-10 16:26:05.056  1054  1146 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.youtube/com.google.android.youtube.app.honeycomb.Shell$HomeActivity}
+--
+12-10 16:26:12.118  1438  1445 I gle.android.gms: Wrote stack traces to tombstoned
+12-10 16:26:12.119   519  2871 I ActivityManager: Done dumping
+12-10 16:26:12.126   519  2871 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-10 16:26:12.126   519  2871 E ActivityManager: PID: 1054
+12-10 16:26:12.126   519  2871 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 16:26:12.126   519  2871 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-10 16:26:12.126   519  2871 E ActivityManager: ErrorId: 6845f5bf-c659-4337-a493-574324cb9bdc
+12-10 16:26:12.126   519  2871 E ActivityManager: Frozen: false
+12-10 16:26:12.126   519  2871 E ActivityManager: Load: 6.94 / 1.51 / 0.49
+12-10 16:26:12.126   519  2871 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-10 16:26:12.126   519  2871 E ActivityManager: some avg10=18.75 avg60=3.97 avg300=0.85 total=3017079
+--
+12-10 16:26:13.249  1591  1591 I SP.AiAi : ====> Starting job {m:b:u:l, bg}
+12-10 16:26:13.265  1438  3415 I NewModuleHelper: Sending com.google.android.chimera.IntentOperation.NEW_MODULE Container service: com.google.android.gms.chimera.GmsIntentOperationService Intents: 2,true,true
+12-10 16:26:13.277   519  3529 E ActivityManager: ANR in com.google.android.gms.persistent
+12-10 16:26:13.277   519  3529 E ActivityManager: PID: 1385
+12-10 16:26:13.277   519  3529 E ActivityManager: Reason: Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+12-10 16:26:13.277   519  3529 E ActivityManager: ErrorId: 4662e789-7d83-4669-8ea8-8890a19163c0
+12-10 16:26:13.277   519  3529 E ActivityManager: Frozen: false
+12-10 16:26:13.277   519  3529 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-10 16:26:13.277   519  3529 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-10 16:26:13.277   519  3529 E ActivityManager: some avg10=26.48 avg60=7.45 avg300=1.69 total=5463985
+12-10 16:26:13.277   519  3529 E ActivityManager: full avg10=3.28 avg60=1.06 avg300=0.24 total=861163
