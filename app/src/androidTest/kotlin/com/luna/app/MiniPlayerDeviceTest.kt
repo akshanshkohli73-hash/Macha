@@ -96,13 +96,11 @@ class MiniPlayerDeviceTest {
         // Every player event is recorded, so a failure says what playback did, not just what it was at one instant.
         val timeline = mutableListOf<String>()
         val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) = timeline.add("isPlaying=$isPlaying index=${controller.currentMediaItemIndex}")
-            override fun onPlaybackStateChanged(playbackState: Int) = timeline.add("state=${stateName(playbackState)}")
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) =
-                timeline.add("playWhenReady=$playWhenReady reason=$reason")
-            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) =
-                timeline.add("item=${controller.currentMediaItemIndex} reason=$reason")
-            override fun onPlayerError(error: PlaybackException) = timeline.add("error=${error.errorCodeName}: ${error.message}")
+            override fun onIsPlayingChanged(isPlaying: Boolean) { timeline.add("isPlaying=$isPlaying index=${controller.currentMediaItemIndex}") }
+            override fun onPlaybackStateChanged(playbackState: Int) { timeline.add("state=${stateName(playbackState)}") }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { timeline.add("playWhenReady=$playWhenReady reason=$reason") }
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) { timeline.add("item=${controller.currentMediaItemIndex} reason=$reason") }
+            override fun onPlayerError(error: PlaybackException) { timeline.add("error=${error.errorCodeName}: ${error.message}") }
         }
         onMain {
             controller.addListener(listener)
