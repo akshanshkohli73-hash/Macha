@@ -55,6 +55,16 @@ tests still pass. The cause is not yet known; it may involve the default Media3 
 must be checked on a physical device, because a SystemUI crash would break lock-screen controls.
 
 
+## Manual check on a physical device (user-reported)
+
+- Installed the debug APK (`luna-debug-latest.apk`) on a physical Android phone.
+- Local songs play, and the user confirmed the audio is audible.
+- Not yet reported by the user: device model, Android version, the exact APK digest installed,
+  background playback, notification and lock-screen controls, headphone unplug, and relaunch with the
+  queue restored. These remain unverified on hardware.
+
+This is a single human check. It is not an automated test result.
+
 ## Instrumented test cases (both API 30 and API 34)
 
 These run in `app/src/androidTest` and `core/design-system/src/androidTest`, on the emulator, using
