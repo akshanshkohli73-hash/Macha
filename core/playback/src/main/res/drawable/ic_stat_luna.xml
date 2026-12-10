@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification small icon: a single-colour glyph (Android uses only its alpha). Hand-drawn for Luna;
+     it is not the colour launcher artwork. Shape: a note head and stem, 24 dp viewport. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10,3 L19,3 L19,15.2 A3.2,3.2 0 1 1 17,12.2 L17,6.6 L12,7.6 L12,17.4 A3.2,3.2 0 1 1 10,14.4 Z" />
+</vector>

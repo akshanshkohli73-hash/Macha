@@ -191,6 +191,10 @@ jobs:
             **/build/reports/androidTests/**
           if-no-files-found: warn
 
+      - name: Verify required screenshots
+        if: always()
+        run: python3 tools/ci/verify-evidence.py "${{ matrix.api-level }}" evidence/screens
+
       - name: Publish screenshots to a ci-evidence branch
         if: always()
         env:

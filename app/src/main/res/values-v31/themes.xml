@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash: the adaptive launcher icon on the Luna background. There is no
+         second, in-app splash after it. -->
+    <style name="Theme.Luna.Starting" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/luna_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenAnimationDuration">200</item>
+        <item name="android:windowBackground">@color/luna_splash_background</item>
+        <item name="android:statusBarColor">@color/luna_splash_background</item>
+        <item name="android:navigationBarColor">@color/luna_splash_background</item>
+    </style>
+</resources>

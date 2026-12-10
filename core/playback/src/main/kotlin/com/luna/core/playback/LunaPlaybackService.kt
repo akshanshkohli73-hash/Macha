@@ -6,6 +6,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -76,6 +77,13 @@ class LunaPlaybackService : MediaSessionService() {
             .build()
         exo.addListener(playerListener)
         player = exo
+        // The notification's small icon is a dedicated monochrome glyph (ic_stat_luna). The full-colour
+        // launcher artwork must not be used here: Android requires a single-colour alpha mask.
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider(this).apply {
+                setSmallIcon(R.drawable.ic_stat_luna)
+            },
+        )
         session = MediaSession.Builder(this, exo).setCallback(callback).build()
 
         scope.launch { queue.restore(exo) }

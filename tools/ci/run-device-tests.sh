@@ -80,6 +80,8 @@ adb logcat -d -v threadtime > evidence/logcat.txt 2>&1 || true
 # Crashes are the most common reason an instrumented class disappears from the results.
 # Publish the fatal exception blocks (the logcat file itself is not readable from outside CI).
 grep -A12 "FATAL EXCEPTION" evidence/logcat.txt | head -90 > crash-summary.txt || true
+# The SystemUI smallIcon crash names the notification icon. Keep those lines in the summary.
+grep -B2 -A6 "smallIcon" evidence/logcat.txt | head -40 >> crash-summary.txt || true
 # ANRs are recorded by the system as "ANR in <package>" with a reason line. Keep those lines too, so
 # an ANR that does not fail a test still shows up in the summary and the artifact.
 grep -B2 -A8 -E "ANR in|am_anr" evidence/logcat.txt | head -90 >> crash-summary.txt || true

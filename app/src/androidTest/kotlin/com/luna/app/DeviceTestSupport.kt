@@ -71,6 +71,21 @@ object DeviceTestSupport {
             ?.notification
     }
 
+    /**
+     * Test-only artwork: the supplied Macha icon at 512 px, copied out of androidTest assets to a
+     * file:// URI. CI test media has no embedded album art, so this stands in for artwork. It is not
+     * album art and is not shipped in the production APK.
+     */
+    fun testArtworkUri(): String {
+        val out = File(context.cacheDir, "macha-artwork-512.png")
+        if (!out.exists()) {
+            instrumentation.context.assets.open("macha-artwork-512.png").use { input ->
+                out.outputStream().use { input.copyTo(it) }
+            }
+        }
+        return android.net.Uri.fromFile(out).toString()
+    }
+
     /** Shared folder that CI pulls with adb. Files live here after the app is uninstalled. */
     const val EVIDENCE_RELATIVE_PATH = "Download/luna-evidence"
 

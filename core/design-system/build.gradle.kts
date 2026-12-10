@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.haze)
+    implementation(libs.palette)
 
     debugImplementation(libs.compose.ui.tooling)
 

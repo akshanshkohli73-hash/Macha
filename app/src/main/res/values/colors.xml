@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FF6C5CE7</color>
+    <!-- Median edge colour of the Macha artwork (brand/macha-icon-original-1254.png). -->
+    <color name="ic_launcher_background">#FF656D37</color>
+    <color name="luna_splash_background">#FF0E0E12</color>
 </resources>

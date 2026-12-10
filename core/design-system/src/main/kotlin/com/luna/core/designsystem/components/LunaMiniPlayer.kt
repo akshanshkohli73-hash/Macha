@@ -48,7 +48,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -176,6 +178,18 @@ fun LunaMiniPlayer(
                 )
                 .testTag(LunaMiniPlayerTestTag),
         ) {
+            // Artwork-derived tint behind the content. Nothing is drawn while there is no artwork, so
+            // the glass shows its plain tonal body.
+            val tint = rememberArtworkTint(artwork)
+            val accent = animatedTintColor(tint?.accent, scheme.surface)
+            val base = animatedTintColor(tint?.base, scheme.surface)
+            val layerAlpha = if (tint != null) ArtworkTintPolicy.layerAlpha(scheme.surface.luminance() < 0.5f) else 0f
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(accent, base)), alpha = layerAlpha),
+            )
+
             // Progress runs along the top edge: a faint track, then the filled part.
             val fraction = progress.coerceIn(0f, 1f)
             Box(

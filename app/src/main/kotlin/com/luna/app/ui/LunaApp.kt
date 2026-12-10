@@ -5,9 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -41,14 +41,9 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
     val tier = remember {
         GlassTierPolicy.tierFor(Build.VERSION.SDK_INT, reduceTransparency = false)
     }
-    val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    // Space the list must leave for the floating bar: bar height, its 8 dp top and bottom margins,
-    // and the navigation bar. Without a track there is no bar, only the navigation bar.
-    val miniClearance = if (playback.nowPlaying.song != null) {
-        LunaMiniPlayerHeight + 16.dp + navBarBottom
-    } else {
-        navBarBottom
-    }
+    // The navigation bar is handled once, on the column that holds the library (below). The list
+    // then only leaves room for the floating mini player, which sits above that inset.
+    val miniClearance = if (playback.nowPlaying.song != null) LunaMiniPlayerHeight + 16.dp else 0.dp
 
     CompositionLocalProvider(
         LocalGlassTier provides tier,
@@ -63,6 +58,7 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
+                    .navigationBarsPadding()
                     .haze(hazeState),
             ) {
                 LibraryScreen(bottomInset = miniClearance)

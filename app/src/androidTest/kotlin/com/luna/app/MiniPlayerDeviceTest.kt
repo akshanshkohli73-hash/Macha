@@ -123,6 +123,14 @@ class MiniPlayerDeviceTest {
         rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) { currentIndex == 1 }
         rule.waitForIdle()
         assertTrue("playback should continue after skipping", onMain { controller.isPlaying })
+
+        // The media notification, with its dedicated monochrome small icon, while playback runs.
+        val device = androidx.test.uiautomator.UiDevice.getInstance(instrumentation)
+        device.openNotification()
+        rule.waitForIdle()
+        Thread.sleep(800L)
+        DeviceTestSupport.screenshot("notification-api$sdk")
+        device.pressBack()
     }
 
     private val currentIndex: Int get() = onMain { controller.currentMediaItemIndex }
