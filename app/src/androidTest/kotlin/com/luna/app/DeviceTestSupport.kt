@@ -71,9 +71,17 @@ object DeviceTestSupport {
             ?.notification
     }
 
-    fun evidenceDir(): File = (context.getExternalFilesDir("evidence") ?: context.filesDir).also { it.mkdirs() }
+    /**
+     * Screenshots go to shared storage, not the app's own directory. Hypothesis, not yet verified on
+     * a device: takeScreenshot runs with shell rights and may be unable to write into the app's
+     * external files dir. The earlier run produced no files there. The logged `ok` value tests this.
+     * CI pulls this path.
+     */
+    const val SCREENSHOT_DIR = "/sdcard/Download/luna-evidence"
 
     fun screenshot(name: String) {
-        UiDevice.getInstance(instrumentation).takeScreenshot(File(evidenceDir(), "$name.png"))
+        val dir = File(SCREENSHOT_DIR).also { it.mkdirs() }
+        val ok = UiDevice.getInstance(instrumentation).takeScreenshot(File(dir, "$name.png"))
+        android.util.Log.i("LunaEvidence", "screenshot $name ok=$ok size=${File(dir, "$name.png").length()}")
     }
 }

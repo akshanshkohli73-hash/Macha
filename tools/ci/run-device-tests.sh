@@ -87,8 +87,10 @@ if [ -s crash-summary.txt ]; then
   payload=$(sed 's/%/%25/g; s/\r//g; s/$/%0A/' crash-summary.txt | tr -d '\n' | head -c 3500)
   echo "::error title=Device crash (logcat)::${payload}"
 fi
-adb shell 'ls -la /sdcard/Android/data/com.luna.app/files/evidence' > evidence/evidence-listing.txt 2>&1 || true
-adb pull /sdcard/Android/data/com.luna.app/files/evidence evidence/screens > /dev/null 2>&1 || true
+adb shell 'ls -la /sdcard/Download/luna-evidence' > evidence/evidence-listing.txt 2>&1 || true
+mkdir -p evidence/screens
+adb pull /sdcard/Download/luna-evidence/. evidence/screens/ > evidence/pull-screens.log 2>&1 || true
+adb logcat -d -s LunaEvidence > evidence/screenshot-log.txt 2>&1 || true
 
 echo "== device stage end: gradle exit ${TEST_EXIT}"
 exit "$TEST_EXIT"
