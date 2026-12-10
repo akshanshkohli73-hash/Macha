@@ -48,7 +48,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -56,7 +56,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.luna.core.designsystem.glass.GlassTier
 import com.luna.core.designsystem.glass.LocalGlassTier
@@ -65,7 +64,6 @@ import com.luna.core.designsystem.theme.LocalLunaSpacing
 import com.luna.core.designsystem.theme.LocalReduceMotion
 import com.luna.core.designsystem.theme.LunaRadius
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /** Test tag on the mini player's root, so device tests can find and swipe it. */
 const val LunaMiniPlayerTestTag: String = "luna-mini-player"
@@ -154,7 +152,8 @@ fun LunaMiniPlayer(
                 .fillMaxWidth()
                 .height(LunaMiniPlayerHeight)
                 .onSizeChanged { widthPx = it.width.toFloat() }
-                .offset { IntOffset(offsetX.value.roundToInt(), 0) }
+                // Translation is a draw-time transform: the drag never relayouts the bar.
+                .graphicsLayer { translationX = offsetX.value }
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Horizontal,

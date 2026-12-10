@@ -43,7 +43,9 @@ class LibraryRepositoryImpl @Inject constructor(
 
     // Both tables are observed: a change to membership (add or remove a song) must re-emit too.
     override fun playlists(): Flow<List<Playlist>> =
-        combine(playlistDao.allFlow(), playlistDao.membershipsFlow(), ::assemblePlaylists)
+        combine(playlistDao.allFlow(), playlistDao.membershipsFlow()) { rows, memberships ->
+            assemblePlaylists(rows, memberships)
+        }
 
     override fun likedSongs(): Flow<List<Song>> =
         songDao.likedFlow().map { list -> list.map { it.toDomain() } }
