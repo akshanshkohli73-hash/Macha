@@ -1,0 +1,9 @@
+rest left=32.0 width=1016.0 hash=61172c9c45e0
+begin left=-7.959961 moved=39.95996 hash1=487b9ef59373 hash2=487b9ef59373 frame=swipe-api34-2-begin
+held left=-242.90918 moved=274.90918 hash1=cc823dabdfb6 hash2=cc823dabdfb6 frame=swipe-api34-3-drag-held
+release left=32.0 moved=-0.0 hash1=61172c9c45e0 hash2=61172c9c45e0 frame=swipe-api34-4-release
+settled left=32.0 returnedToRest=true
+begin left=71.95996 moved=39.95996 hash1=4e8e709cdc2d hash2=4e8e709cdc2d frame=null
+held left=306.90918 moved=274.90918 hash1=1a10656e1224 hash2=1a10656e1224 frame=swipe-api34-6-right-held
+release left=32.0 moved=0.0 hash1=61172c9c45e0 hash2=61172c9c45e0 frame=null
+settled left=32.0 returnedToRest=true
