@@ -88,12 +88,10 @@ if [ -s crash-summary.txt ]; then
   echo "::error title=Device crash (logcat)::${payload}"
 fi
 mkdir -p evidence/screens
-# The app writes screenshots into its private files/evidence dir. The CI build is debuggable, so
-# run-as can read it. Copy each file out with exec-out, which keeps the bytes binary-safe.
-adb shell run-as com.luna.app ls files/evidence > evidence/evidence-listing.txt 2>&1 || true
-for f in $(adb shell run-as com.luna.app ls files/evidence 2>/dev/null | tr -d '\r' | grep '\.png$'); do
-  adb exec-out run-as com.luna.app cat "files/evidence/$f" > "evidence/screens/$f" 2>/dev/null || true
-done
+# Screenshots are written to Download/luna-evidence by the test process (MediaStore). Gradle has
+# uninstalled the app by now, so run-as cannot be used. The shared folder survives uninstall.
+adb shell 'ls -la /sdcard/Download/luna-evidence' > evidence/evidence-listing.txt 2>&1 || true
+adb pull /sdcard/Download/luna-evidence/. evidence/screens/ > evidence/pull-screens.log 2>&1 || true
 adb logcat -d -s LunaEvidence > evidence/screenshot-log.txt 2>&1 || true
 
 echo "== device stage end: gradle exit ${TEST_EXIT}"

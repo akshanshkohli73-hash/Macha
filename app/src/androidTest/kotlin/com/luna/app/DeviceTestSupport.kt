@@ -71,12 +71,15 @@ object DeviceTestSupport {
             ?.notification
     }
 
+    /** Shared folder that CI pulls with adb. Files live here after the app is uninstalled. */
+    const val EVIDENCE_RELATIVE_PATH = "Download/luna-evidence"
+
     /**
-     * Writes a full-frame PNG into the app's private files dir, `files/evidence/`. The bitmap comes
-     * from UiAutomation inside this process, so no shell-side write is needed. Earlier attempts wrote
-     * through UiDevice.takeScreenshot(File) into app storage, and nothing was saved. CI reads the files
-     * with `adb shell run-as com.luna.app` (debuggable CI build only). Hypothesis: the external dir was
-     * unavailable on the emulator; the logcat line `LunaEvidence` records what was written.
+     * Writes a full-frame PNG to Download/luna-evidence through MediaStore. The bitmap comes from
+     * UiAutomation inside this process. MediaStore lets an app add files to its own Downloads entries
+     * without storage permission. Earlier attempts failed: an app-private dir was not readable by the
+     * shell, and an app-side write to /sdcard/Download was not allowed. Gradle uninstalls the app after
+     * the run, so `run-as` cannot reach app-private files.
      */
     fun screenshot(name: String) {
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
@@ -84,6 +87,23 @@ object DeviceTestSupport {
             android.util.Log.w("LunaEvidence", "screenshot $name: UiAutomation returned no bitmap")
             return
         }
+        val resolver = context.contentResolver
+        val values = android.content.ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, "$name.png")
+            put(MediaStore.Downloads.MIME_TYPE, "image/png")
+            put(MediaStore.Downloads.RELATIVE_PATH, EVIDENCE_RELATIVE_PATH)
+        }
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+        if (uri == null) {
+            android.util.Log.w("LunaEvidence", "screenshot $name: MediaStore insert returned null")
+        } else {
+            val ok = resolver.openOutputStream(uri)?.use {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            } ?: false
+            android.util.Log.i("LunaEvidence", "screenshot $name written=$ok uri=$uri")
+        }
+        bitmap.recycle()
+    }
         val dir = File(context.filesDir, "evidence").also { it.mkdirs() }
         val file = File(dir, "$name.png")
         file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
