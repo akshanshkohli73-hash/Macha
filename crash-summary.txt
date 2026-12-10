@@ -1,0 +1,22 @@
+12-10 16:28:28.447   698   785 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-10 16:28:28.447   698   785 E AndroidRuntime: Process: com.android.systemui, PID: 698
+12-10 16:28:28.447   698   785 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-10 16:28:28.450   493  6460 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-10 16:28:28.451   698   785 I Process : Sending signal. PID: 698 SIG: 9
+12-10 16:28:28.455   493   532 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-10 16:28:28.447   698   785 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-10 16:28:28.447   698   785 E AndroidRuntime: Process: com.android.systemui, PID: 698
+12-10 16:28:28.447   698   785 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-10 16:28:28.447   698   785 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
