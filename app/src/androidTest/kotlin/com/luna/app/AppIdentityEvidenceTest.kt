@@ -26,7 +26,9 @@ class AppIdentityEvidenceTest {
         val device = UiDevice.getInstance(instrumentation)
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${DeviceTestSupport.context.packageName}"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        instrumentation.context.startActivity(intent)
+        // Start from the target app's context: an activity started from the test package's own
+        // context is rejected with a SecurityException (the test package is not the caller's uid).
+        DeviceTestSupport.context.startActivity(intent)
         val shown = device.wait(Until.hasObject(By.textContains("Luna")), TimeUnit.SECONDS.toMillis(10))
         assertTrue("Application info should show the Luna name", shown)
         Thread.sleep(600L)
