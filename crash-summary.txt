@@ -1,0 +1,13 @@
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: FATAL EXCEPTION: main
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: Process: com.luna.app, PID: 6400
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: java.lang.IllegalArgumentException: Layout nodes using Modifier.haze and Modifier.hazeChild can not be descendants of each other
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at dev.chrisbanes.haze.HazeChildNode.draw(HazeChildNode.kt:277)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeDrawScope.drawDirect-eZhPAX0$ui_release(LayoutNodeDrawScope.kt:110)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeDrawScope.draw-eZhPAX0$ui_release(LayoutNodeDrawScope.kt:89)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator.drawContainedDrawModifiers(NodeCoordinator.kt:450)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator.access$drawContainedDrawModifiers(NodeCoordinator.kt:58)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator$drawBlock$1$1.invoke(NodeCoordinator.kt:469)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator$drawBlock$1$1.invoke(NodeCoordinator.kt:468)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.Snapshot$Companion.observe(Snapshot.kt:503)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.observe(SnapshotStateObserver.kt:502)
+12-10 16:20:37.122  6400  6400 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads(SnapshotStateObserver.kt:258)
