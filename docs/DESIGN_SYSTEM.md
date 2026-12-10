@@ -5,8 +5,8 @@
 
 ## 1. Principles
 1. **Premium hierarchy** — one clear focal action per surface; generous, consistent spacing.
-2. **Layered translucency** — depth via `surfaceVariant.copy(alpha = 0.3f)` + blur, not via
-   heavy borders or random gradients.
+2. **Layered translucency** — depth via tonal layers plus glass where the platform allows it.
+   Glass tiers and the Android 10 fallback are specified in `docs/GLASS_RENDERING.md`.
 3. **Artwork is the hero** — album art drives palette, backdrop, and motion.
 4. **Calm motion** — physics-based, short (≤320 ms), always respecting `reduceMotion`.
 5. **Honest states** — thoughtful empty/loading/error; never a fake button or placeholder art.
@@ -35,8 +35,11 @@ Unified radii: **`radiusSm=12`**, **`radiusMd=16`**, **`radiusLg=24`**. Player &
 `full`; buttons `16`. No mixing of arbitrary radii.
 
 ## 6. Elevation & blur
-- Flat-by-default: most cards are translucent + blur (`haze`), elevation `0.dp`.
-- Elevated only for transient surfaces (menus, FAB tooltip) with soft, low-spread shadows.
+- Flat-by-default: glass surfaces use `elevation 0.dp`; depth comes from tone, a highlight rim and
+  a soft shadow on floating surfaces only (mini player, nav bar).
+- Glass tiers: `BLUR` (API 31+, Haze 1.1.1), `TONAL` (API 24–30, including Android 10, no blur),
+  `OPAQUE` (user "reduce transparency"). Full spec: `docs/GLASS_RENDERING.md`.
+- Elevated only for transient surfaces (menus, sheets) with soft, low-spread shadows.
 
 ## 7. Motion spec
 - Screen transitions: shared-element (artwork → player). Duration 300 ms, easing `FastOutSlowIn`.
@@ -64,6 +67,13 @@ Unified radii: **`radiusSm=12`**, **`radiusMd=16`**, **`radiusLg=24`**. Player &
 
 ## 12. Player interaction model (distinct from references)
 - Persistent **mini-player** at bottom; tap → full-screen **player** via shared-element artwork.
-- Player: blurred artwork backdrop (API 31+ `blur`), centered art (24 dp radius), title/artist,
-  action row (like · lyrics · sleep · more | download · add · share), 2 dp progress with 8 dp thumb.
+- Player: artwork-derived gradient backdrop on every API level (live blur only on the `BLUR` tier),
+  centered art (24 dp radius), title/artist, and an action row whose items are all real features
+  (queue, lyrics, sleep timer, add to playlist, share). **No download action** until downloads exist
+  (deferred). 2 dp progress with 8 dp thumb.
 - Lyrics-first overlay reachable without leaving the player.
+
+## 13. Status
+- Milestone B (architecture and mapping) is specified in `docs/UI_INTEGRATION_REPORT.md` and
+  `docs/GLASS_RENDERING.md`. No UI code has been written for it. Tokens in §2–§5 are the current
+  values in `:core:design-system`; any change to them is a Milestone C change.

@@ -250,3 +250,308 @@ only when verified.
    the Haze dependency.
 4. Confirm the attribution rule for adapted files (keep original copyright lines; add Luna's line below).
 5. Confirm that Downloads and Settings are deferred until their backing features exist.
+
+---
+
+# Milestone B: design-system architecture and mapping
+
+Status: **design only. No UI code was written.** Awaiting review before Milestone C. Glass rendering
+detail (Haze behaviour by API level, tiers, the Android 10 presentation) is in
+`docs/GLASS_RENDERING.md`. Tokens are in `docs/DESIGN_SYSTEM.md`.
+
+## B1. Decisions taken in this milestone
+
+| # | Decision | Basis |
+|---|---|---|
+| D1 | **Haze 1.1.1** is the glass library for Milestones C–D. | It builds with Luna's current toolchain (Kotlin 2.0.21, AGP 8.7.3, Compose MP 1.7.1). Haze 2.2.0 needs Kotlin 2.4.21, AGP 9.5.3, Compose MP 1.13.0, which is a separate toolchain migration. |
+| D2 | **Android 10 (API 29) and 11 use the `TONAL` tier** (scrim, gradient mask, tonal layering, highlight, depth). No blur. | Haze 1.1.1 draws no blur below API 31 (`RenderEffect.android.kt`, `HazeChildNode.kt:288`). Haze 2.x would blur on API 28–30 only through RenderScript, which is off by default there and has an unmeasured cost on API 29. |
+| D3 | **AppleMiniPlayer: adapt**, not integrate. | It is 441 lines with coupling to Vivi's player connection, Cast, Listen Together, Vivi preferences, Vivi resources, and Haze 2 API. Only the layout and the gesture/animation logic are reusable. §B4. |
+| D4 | **FloatingNav: adapt**, after AppleMiniPlayer. | It is presentational: it takes `currentRoute`, a list of items, and `onItemClick`. Its `Screens` type and `apple_library` drawable are Vivi-specific and must be replaced. §B4. |
+| D5 | **Echo `GlassEffect.kt` is not reused** until the backdrop provenance is resolved. Luna writes its own glass modifier on top of Haze. | §B5. |
+| D6 | **Mochy `GlFallbackSurfaces.kt` is not adopted.** No upstream attribution, and a licence review is required first. The user has not decided. | Standing rule. |
+| D7 | **Downloads are deferred.** No download entry in navigation, player, or settings. | Standing rule. |
+| D8 | **Settings start with real preferences only** (glass tier override, reduce transparency, density, accent). Each one must change real behaviour when Milestone G lands. | Standing rule. |
+
+## B2. Design-system architecture
+
+Layers, from lowest to highest. A layer may depend only on layers below it.
+
+```
+:app  (LunaApp shell, navigation graph, feature screens while they are in :app)
+  │
+  ├── glass      (Milestone C)  LunaGlassSurface, GlassTier, LunaGlassState, Haze wiring
+  ├── components (Milestone C)  LunaTopBar, LunaFloatingNav, LunaMiniPlayer, LunaArtwork,
+  │                             LunaEmptyState, LunaErrorState, LunaLoadingState, LunaSwitch,
+  │                             LunaSegmented, LunaSlider, LunaSheet, LunaSettingRow
+  ├── theme      (exists)       LunaTheme, LunaDarkScheme/LunaLightScheme, LunaTypography,
+  │                             LunaSpacing, LunaRadius, LunaShapes, LunaMotion, UiDensity
+  └── tokens     (exists)       Color.kt, Type.kt, Tokens.kt
+```
+
+Rules:
+
+- All of `glass`, `components` and `theme` live in `:core:design-system`. The module is already
+  minSdk 24 and has no playback dependency.
+- `:core:design-system` must not import any `com.luna.app` or playback type. Components take plain
+  values (`title`, `artwork: Any?`, `isPlaying`, lambdas). They never read `PlaybackController`.
+- Glass tier is computed once, from `Build.VERSION.SDK_INT` and the user preference, and provided
+  with `LocalGlassTier`. Components read the tier. They do not check the SDK.
+- The Haze source (`HazeState`) is created once in the app shell and provided with
+  `LocalHazeState`. Only the shell and the mini player/nav bar read it.
+- Feature screens own their own ViewModels and state. They use components. They do not use Haze
+  directly.
+
+Module placement does not change. A new `:core:design-system` package layout for Milestone C:
+
+```
+core/design-system/src/main/kotlin/com/luna/core/designsystem/
+  theme/      Color.kt Type.kt Tokens.kt LunaTheme.kt (existing)
+  glass/      GlassTier.kt  GlassTierPolicy.kt (pure, testable)  LunaGlassSurface.kt  GlassHighlight.kt
+  components/ LunaTopBar.kt LunaFloatingNav.kt LunaMiniPlayer.kt LunaComponents.kt (has LunaArtwork)
+              LunaStates.kt (empty/error/loading)  LunaSettingRow.kt LunaSegmented.kt
+```
+
+## B3. Component dependency and source mapping
+
+Every reusable component, its source, its dependencies and its decision. "Source" paths are inside
+the cloned repositories at the commits named in §1 of this report.
+
+### B3.1 Vivi `AppleMiniPlayer.kt`
+
+| Field | Value |
+|---|---|
+| Repository and path | `vivizzz007/vivi-music` (`66cae8d`) · `app/src/main/kotlin/com/music/vivi/ui/player/AppleMiniPlayer.kt` |
+| Name | `AppleMiniPlayer` (Composable) |
+| Size | 441 lines |
+| Framework | Jetpack Compose, Material 3 |
+| Glass | Haze 2.x: `HazeInput.Sources(hazeState!!)`, `Modifier.hazeBlur`, `blurRadius(18.dp)`, tint alpha 0.65 |
+| Resources | drawables `ic_player_play`, `ic_player_pause`, `ic_player_next`, `cast_connected`, `volume_up`, `volume_off`, `replay`; string `error_playing` |
+| Coupling, removed or replaced | `LocalPlayerConnection`, `playerConnection.service.castConnectionHandler` (Cast: **dropped**), `LocalListenTogetherManager` (Listen Together: **dropped**), `manualSkipToNextWithCrossfade` / `…PreviousWithCrossfade` (Vivi crossfade: **dropped**; Luna uses `next()`/`previous()`), `rememberPreference` / `rememberEnumPreference` (**replaced** by Luna's own preference store), `isLetterboxedYtThumbnail` (YouTube-specific: **dropped**), `com.music.vivi.ui.component.Icon` (**replaced** by Material icons) |
+| Reusable | Swipe-offset `Animatable` with spring, `detectHorizontalDragGestures` logic, `basicMarquee` title, `AsyncImage` artwork layout, the three-control row |
+| Navigation and state | Reads `LocalNavHazeState`; state from `PlayerConnection` (replaced by Luna `NowPlaying` from `LibraryViewModel.playbackState`) |
+| Header and history | Header "vivimusic Project (C) 2026 / GPL-3.0" on HEAD; authors from git log: `vivizzz007` (10 commits, plus one as "vivi"), `DavidPv07` (1). The GPL header was added across the codebase by `0c94fdc0` (2026-09-27, "add GPL-3.0 license header to all Kotlin source files"). The header names no individual copyright holder, so **none is invented here**. Attribution in Luna will name the repository and the commit range, and keep the original header in the file. |
+| Licence | GPL-3.0 (Vivi). Luna is GPL-3.0-or-later, so adaptation is licence-compatible. |
+| Decision | **Adapt.** New file `LunaMiniPlayer.kt` in `:core:design-system`. Keep the Vivi header with an added adaptation note. Haze blur through Luna's glass tier. |
+
+### B3.2 Vivi `FloatingNav.kt`
+
+| Field | Value |
+|---|---|
+| Repository and path | `vivizzz007/vivi-music` (`66cae8d`) · `app/src/main/kotlin/com/music/vivi/ui/component/FloatingNav.kt` |
+| Name | `FloatingNavigationBar` (Composable), private `FloatingNavItem`, `isRouteSelected` |
+| Size | 267 lines |
+| Framework | Compose, Material 3; `animateDpAsState`, `animateColorAsState` for the selection indicator |
+| Glass | Haze 2.x `hazeBlur` on a `CircleShape` pill; tint `containerColor` alpha 0.65; fallback is a plain background |
+| Resources | `R.drawable.apple_library` (Vivi asset; **not reused**, Luna supplies its own icon); string resources through `Screens` |
+| Coupling | `com.music.vivi.ui.screens.Screens` (route type), `com.music.vivi.R`. The rest is presentational. |
+| Reusable | Selection indicator animation, route-prefix matching (`currentRoute.startsWith("$route/")`), slim and full tab widths, optional search long-press |
+| Licence and header | GPL-3.0; header "vivimusic Project (C) 2026" on HEAD. Authors from git log: `vivizzz007` (3 commits). |
+| Decision | **Adapt.** Replace `Screens` with Luna's typed destinations. Replace the icon. Remove the search long-press until Search exists (Milestone G). |
+
+### B3.3 Echo `GlassEffect.kt` (not reused)
+
+| Field | Value |
+|---|---|
+| Repository and path | `EchoMusicApp/Echo-Music` (`1be767c`) · `app/src/main/kotlin/com/music/echo/ui/component/GlassEffect.kt` |
+| Package | `echo.music.iad1tya.ui.component` |
+| Depends on | vendored `backdrop/` (claimed Kyant0, Apache-2.0, upstream `v2.0.0` **not reachable**: `Kyant0/backdrop` returned "repository not found"), and `haze 1.0.2` |
+| History | 5 commits. The first, `e205685` (2026-08-28), is a squashed "Initial commit of Echo Music" with no contributor credit. Later commits, including `57f05a3` (2026-12-07), are by the Echo maintainer. |
+| Headers | `GlassEffect.kt`: "vivimusic Project (C) 2026, GPL-3.0". `backdrop/*.kt`: Kyant0 copyright lines (`Backdrop.kt`, `DrawBackdropModifier.kt`, `RuntimeShader.kt`). |
+| Decision | **Not reused.** Reason: the vendored `backdrop` code's upstream cannot be verified, so its licence and copyright cannot be confirmed. `GlassEffect.kt` itself inherits that uncertainty. Luna builds its glass on Haze (Apache-2.0, verified upstream) instead. Echo remains the design reference for the visual principles only: layered translucency, highlight rim, soft depth. |
+| Action to resolve | Ask the Echo maintainers, through an issue, for the upstream source of `backdrop/`. Until an answer exists, Luna must not copy `backdrop` or the shader code. |
+
+### B3.4 Haze (library dependency)
+
+| Field | Value |
+|---|---|
+| Repository | `chrisbanes/haze` · Apache-2.0 |
+| Version chosen | **1.1.1** (`0cd75ba`). Catalog currently lists `haze-blur` 1.1.1, which **does not exist** in 1.1.1. Milestone C removes it and uses `dev.chrisbanes.haze:haze`. |
+| Alternative | 2.2.0 (`0810060`): needs a toolchain upgrade. See D1. |
+| Decision | **Integrate directly** as a dependency. |
+
+### B3.5 Mochy `GlFallbackSurfaces.kt`
+
+| Field | Value |
+|---|---|
+| Repository and path | `realidkroo/Mochy-Music` (`2769248`) · `GlFallbackSurfaces.kt` (938 lines, GLES 3.0) |
+| Licence | GPL-3.0. **Header has no upstream attribution**; the file's authorship is unknown. |
+| Decision | **Not adopted.** Requires a licence review. The Android 10 presentation in `GLASS_RENDERING.md` §3 is designed without it. The user has not decided on this file. |
+
+### B3.6 Mochy and Echo components studied, not yet mapped to files
+
+Used for research only in this milestone; each becomes a row in the manifest only when its code is
+adapted in a later milestone.
+
+| Area | Source | Note |
+|---|---|---|
+| Navigation architecture | Mochy `ui/` structure | Interaction patterns only. |
+| Library and source UI | Vivi library/album/artist layouts | Mapped in Milestone E. |
+| Full-screen player layout | Vivi `Player.kt` (5,179 lines, 89 Vivi imports), Mochy `BottomSheetPlayer.kt` (2,377) | Too coupled to copy. Milestone F: re-derive structure from state, borrow layout ideas only. |
+| Lyrics | Vivi `Lyrics.kt` (3,364), Echo karaoke | Milestone G. Multi-provider lyrics already exists in Luna's `:core:lyrics`. |
+| Queue | Vivi `Queue.kt` (1,448) | Milestone F. |
+| Search | Vivi search screens | Milestone G. |
+
+## B4. Mini-player integration plan (Milestone D)
+
+**Current Luna state (verified in `MiniPlayer.kt` and `LunaApp.kt`):** a Material `Surface` in a
+`Scaffold` `bottomBar`, a 44 dp artwork, title, artist, play/pause and next. It is shown only while
+a song is loaded. It is not glass. The shell is a single `LibraryScreen` with no navigation.
+
+**Target:**
+
+1. `LunaMiniPlayer` in `:core:design-system`, with parameters
+   `(title, artist, artwork: Any?, isPlaying, progress: Float, canSkipNext, onTap, onPlayPause,
+   onNext, onSwipeDismiss?)`. No Luna types inside the component.
+2. Glass per tier: `BLUR` = Haze blur + tint + rim + shadow; `TONAL` = Luna tonal body + scrim +
+   rim + shadow. `OPAQUE` = solid tonal body.
+3. Gesture behaviour adapted from `AppleMiniPlayer`: horizontal swipe with a spring `Animatable`
+   offset → **next/previous** (not Vivi crossfade). Swipe is off until the transport functions are
+   verified on device. Tap opens the full-screen player (Milestone F; until then, tap does nothing and
+   the control is hidden, not a fake button).
+4. Progress: a 2 dp bar along the top edge, real `positionMs / durationMs`.
+5. Title: `basicMarquee` only when the title overflows.
+6. Accessibility: TalkBack custom actions "Play or pause", "Next track", "Open player"; the whole
+   bar has a `contentDescription` of the title and artist.
+7. Reduce motion: swipe spring and marquee are disabled when
+   `Settings.Global.ANIMATOR_DURATION_SCALE == 0`.
+8. The playback path does not change. `MiniPlayer` calls only the existing
+   `togglePlayPause`, `next`, and the `NowPlaying` state.
+
+## B5. Navigation structure (Milestone D)
+
+Mochy's navigation is used as the architecture reference; Vivi's `FloatingNav` is the bar. Luna's
+shell is `Scaffold` + `NavHost` with typed destinations (Navigation Compose, type-safe routes).
+
+| Destination | Milestone | Real state it depends on | Bottom bar |
+|---|---|---|---|
+| Home (Discover) | E | Recommendations (`:core:recommendations`), recent plays | yes |
+| Songs | E | `LibraryViewModel` (MediaStore scan) | yes |
+| Albums, Album detail | E | Library albums | yes (Albums), detail hides bar |
+| Artists, Artist detail | E | Library artists | yes (Artists), detail hides bar |
+| Playlists | E | Room playlists (fix `playlists()` re-emission first) | yes |
+| Search | G | Library search | yes (floating search) |
+| Now Playing (full screen) | F | `NowPlaying`, queue, lyrics | no; opened from mini player |
+| Queue | F | Media3 timeline | sheet from Now Playing |
+| Lyrics | G | `:core:lyrics` | pane in Now Playing |
+| Audio Lab (EQ) | G | `:core:dsp-core`, `:core:audio-dsp` | in Settings, not in the bar |
+| Settings | G | Real preferences only | top bar icon |
+| Downloads | **deferred** | — | not present |
+
+- The bar has **five** items at most: Home, Songs, Albums, Artists, Playlists. Search is a floating
+  action on the bar (Milestone G). Settings is reached from the top bar, not the bar.
+- Tablet and wide screens: `NavigationRail` above 600 dp width, via `NavigationSuiteScaffold`.
+- The mini player sits above the bar. The bar hides on detail screens, not the mini player.
+- Back from Now Playing closes the sheet. Predictive back is honoured on API 34+.
+
+## B6. Glass surface and fallback specifications
+
+Summary; details in `docs/GLASS_RENDERING.md`.
+
+| Surface | BLUR (API 31+) | TONAL (API 24–30, incl. 29) | OPAQUE (user) |
+|---|---|---|---|
+| Mini player | Haze blur, tint `surfaceContainer` @ 0.65, rim 0.35→0.04 alpha, shadow 6 dp | Gradient body `surfaceContainerHigh`→`surfaceContainer` @ 0.9, Haze scrim with gradient mask, rim, shadow 4 dp | Solid `surfaceContainerHigh`, no rim |
+| Floating nav bar | Same as mini player, pill shape | Same as mini player, pill shape | Solid pill |
+| Sheet (queue, EQ) | Haze blur, tint @ 0.7 | Gradient body, no Haze scrim | Solid |
+| Full-screen player | **No live blur** on any tier; artwork-derived gradient backdrop | Same | Same |
+| List rows and cards | Plain tonal surface, **no glass** | Same | Same |
+
+Maximum two glass surfaces visible at once. Text on glass is checked to 4.5:1.
+
+## B7. Typography, spacing, iconography, animation
+
+**Typography.** Keep the existing `LunaTypography` ramp (`Type.kt`). Two families when licensed
+variable fonts are added; until then system family. Player title 22 sp SemiBold, artist 16 sp,
+mini-player title 16 sp Medium. No more than four weights. Body text on glass uses full
+`onSurface`, never a reduced alpha.
+
+**Spacing.** `LunaSpacing` (4/8/12/16/24/32/48). Screen horizontal padding 16 dp (`l`). List row
+height 64 dp (`xl` is not used for rows). Mini player height 64 dp with 12 dp inset. Touch targets
+48 dp minimum. Density (`UiDensity`) scales list rows and paddings, not touch targets below 48 dp.
+
+**Radii.** `Sm` 12 for chips and small artwork, `Md` 16 for mini player and nav pill (pill is
+`CircleShape`), `Lg` 24 for sheets and the full-screen artwork. No other radii.
+
+**Iconography.** Material Symbols (`material-icons-extended`) for transport and navigation. Luna
+bespoke vectors only for the logo and Audio Lab. Every icon has a `contentDescription`, or
+`null` when it is decorative and next to a label. Vivi's icons are not used.
+
+**Animation.** Durations stay within `LunaMotion` (≤ 320 ms). Screen transitions: 300 ms
+`FastOutSlowIn`, shared element from artwork to full-screen player (Milestone F). List reveal:
+40 ms stagger, 8 dp rise. Mini-player swipe: spring with medium-low stiffness. All motion is
+disabled when the system animator scale is 0.
+
+## B8. Accessibility and performance
+
+**Accessibility.**
+- Text contrast ≥ 4.5:1 for body, ≥ 3:1 for large text, on every tier (unit-tested token pairs).
+- Touch targets ≥ 48 dp. Visible focus indicator on keyboard navigation.
+- TalkBack: every glass surface has a role and state description. The mini player has custom
+  actions. Bottom bar items announce selected state.
+- Font scaling up to 200% must not clip the mini player; the title truncates first.
+- Reduce motion and reduce transparency are honoured (§B7, §B6).
+- No information is conveyed by blur or tint alone.
+
+**Performance.**
+- At most two Haze source nodes in the visible tree (one shell, one per glass surface kind).
+- No glass inside lazy list items.
+- Haze on API 31+ uses `RenderEffect`, which is GPU-side. On API 24–30, Luna uses no blur, so
+  there is no per-frame blur cost there.
+- Frame-time check: 10 s scroll on the owner's API 29 device, with the mini player visible. Compare
+  against the same screen with a plain surface. A drop of more than 10% of frames is a failure.
+- Startup: the shell does not wait for artwork palette extraction.
+
+## B9. Milestone C file list (expected changes)
+
+These are expected files. Paths are relative to the repository root. Nothing in this list is
+written yet.
+
+| Action | File | Purpose |
+|---|---|---|
+| Edit | `gradle/libs.versions.toml` | Remove `haze-blur` (no such module at 1.1.1). Keep `haze` 1.1.1. Add `androidx.navigation:navigation-compose` only if Milestone D needs it (decision then). |
+| Edit | `core/design-system/build.gradle.kts` | Add `haze`. |
+| Create | `core/design-system/.../glass/GlassTier.kt` | `enum GlassTier { BLUR, TONAL, OPAQUE }`, `LocalGlassTier`. |
+| Create | `core/design-system/.../glass/GlassTierPolicy.kt` | Pure `fun tierFor(sdkInt: Int, userOpaque: Boolean): GlassTier`. Unit-tested. |
+| Create | `core/design-system/.../glass/LunaGlassSurface.kt` | Tier-aware surface: Haze blur or scrim, gradient body, rim, shadow. |
+| Create | `core/design-system/.../glass/GlassHighlight.kt` | Rim brush and shadow helper. |
+| Create | `core/design-system/.../components/LunaMiniPlayer.kt` | Adapted from Vivi `AppleMiniPlayer.kt` (with header). |
+| Create | `core/design-system/.../components/LunaFloatingNav.kt` | Adapted from Vivi `FloatingNav.kt` (with header). |
+| Create | `core/design-system/.../components/LunaStates.kt` | Empty, error, loading states. |
+| Edit (optional) | `core/design-system/.../components/LunaComponents.kt` | `LunaArtwork` already lives here (not in `:app`). Leave in place unless splitting it helps; no move is required. |
+| Create | `core/design-system/src/test/.../GlassTierPolicyTest.kt` | Tier rules by SDK. |
+| Create | `core/design-system/src/test/.../ContrastTest.kt` | Token-pair contrast ≥ 4.5:1. |
+| Edit | `app/src/main/kotlin/com/luna/app/ui/MiniPlayer.kt` | Delegates to `LunaMiniPlayer`. Public signature preserved, so `LunaApp` does not change in C. |
+| Edit | `app/src/main/kotlin/com/luna/app/ui/LunaApp.kt` | Provides `LocalGlassTier`. No navigation change in C. |
+| Edit | `.github/workflows/android.yml` | Add API 29 emulator to the device matrix (see `GLASS_RENDERING.md` §4). |
+| Edit | `NOTICE.md` | Correct "no code copied" to list the adapted files, once C adapts code. |
+| Create | `docs/SOURCE_MANIFEST.md` | Luna file → original file, repo, commit, modifications, licence, header. |
+| Edit | `CHANGELOG.md`, `docs/VERIFICATION.md` | Record Milestone C. |
+
+Not in Milestone C: navigation changes, library screens, full-screen player, settings, downloads,
+Echo `GlassEffect` or `backdrop`, Mochy `GlFallbackSurfaces`.
+
+## B10. Pre-existing issues found in this milestone
+
+These are facts from the repository, not decisions:
+
+1. `gradle/libs.versions.toml` lists `haze-blur` 1.1.1, which does not exist. Not used yet; it must
+   be removed before anything depends on it.
+2. `NOTICE.md` states "Research only; no code copied". Adapting Vivi's `AppleMiniPlayer.kt` and
+   `FloatingNav.kt` makes that statement false. It must be corrected in the same commit as the first
+   adaptation, and `docs/SOURCE_MANIFEST.md` must exist then.
+3. `docs/DESIGN_SYSTEM.md` §6 and §12 were out of date with Milestone A decisions (download action,
+   API 31 blur only). Corrected in this milestone.
+
+## B11. Open items for review
+
+1. Approve D1 (Haze 1.1.1 for C–D) and defer the toolchain migration.
+2. Approve D2 (Android 10 = `TONAL`, no blur). This is the main visible trade-off for the owner's
+   primary device.
+3. Confirm the Android 10 device test is possible: the owner's device, USB debugging, or an API 29
+   emulator in CI.
+4. Mochy `GlFallbackSurfaces.kt`: keep rejected, or start a licence review?
+5. Echo `backdrop/` provenance: approve the issue to Echo maintainers (no code reused until answered).
+6. Confirm the adaptation approach for Vivi `AppleMiniPlayer` and `FloatingNav`: adapt with header
+   kept, Luna state substituted, Cast/Listen Together/crossfade dropped.
+7. Still open from earlier milestones: API 34 first-launch ANR and SystemUI `smallIcon` crash; 88
+   `:app` lint warnings; `playlists()` re-emission; DSP setters without UI; which release APK
+   (`49014902…` or `6f67245a…`) matches the owner's installed build.
