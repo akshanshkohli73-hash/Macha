@@ -1,0 +1,23 @@
+12-10 14:47:29.667   521   604 D CompatibilityChangeReporter: Compat change id reported: 262645982; UID 10126; state: ENABLED
+12-10 14:47:29.669   521  2673 W system_server: Long monitor contention with owner ActivityManager (549) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:559) waiters=19 in void com.android.server.am.ActivityManagerService.monitor() for 249ms
+12-10 14:47:29.670   521   622 I WindowManager: ANR in ActivityRecord{125ca12 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 14:47:29.676  1834  2648 I FA      : App measurement disabled via the manifest
+12-10 14:47:29.677  1434  2467 W bwft    : Succeeded but not registered: com.google.android.libraries.search.googleapp.user#com.google.android.googlequicksearchbox [CONTEXT service_id=51 ]
+12-10 14:47:29.677  2129  2129 W ActivityThread: getPackageInfo() called with an older ApplicationInfo than the cached version for package com.android.providers.downloads
+12-10 14:47:29.678  1834  2648 I FA      : App measurement initialized, version: 91004
+12-10 14:47:29.678  1834  2648 I FA      : To enable debug logging run: adb shell setprop log.tag.FA VERBOSE
+12-10 14:47:29.678  1834  2648 I FA      : To enable faster debug mode event logging run:
+12-10 14:47:29.678  1834  2648 I FA      :   adb shell setprop debug.firebase.analytics.app com.google.android.youtube
+12-10 14:47:29.678  1434  2467 W bwft    : Succeeded but not registered: assistant_auto_tng_libraries_user#com.google.android.googlequicksearchbox [CONTEXT service_id=51 ]
+--
+12-10 14:47:44.473   521  3590 I BootReceiver: fs_stat, partition:vdc stat:0x13
+12-10 14:47:44.473   521  3590 I BootReceiver: fs_stat, partition:vdc stat:0x3
+12-10 14:47:44.511   521  2708 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-10 14:47:44.511   521  2708 E ActivityManager: PID: 1106
+12-10 14:47:44.511   521  2708 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 14:47:44.511   521  2708 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-10 14:47:44.511   521  2708 E ActivityManager: ErrorId: 67a9bb52-8269-435b-81e0-3812dd573bd8
+12-10 14:47:44.511   521  2708 E ActivityManager: Frozen: false
+12-10 14:47:44.511   521  2708 E ActivityManager: Load: 7.73 / 1.69 / 0.55
+12-10 14:47:44.511   521  2708 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-10 14:47:44.511   521  2708 E ActivityManager: some avg10=17.99 avg60=4.06 avg300=0.88 total=2896276
