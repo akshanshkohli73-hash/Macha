@@ -1,0 +1,36 @@
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: FATAL EXCEPTION: Thread-9
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: Process: com.luna.app, PID: 6740
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: java.lang.IllegalArgumentException: Targeted input event injection from pid 6740 was not directed at a window owned by uid 10195.
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3061)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.hardware.input.IInputManager$Stub$Proxy.injectInputEventToTarget(IInputManager.java:1557)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.hardware.input.InputManagerGlobal.injectInputEvent(InputManagerGlobal.java:1217)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.app.Instrumentation.syncInputTransactionsAndInjectEventIntoSelf(Instrumentation.java:1233)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at android.app.Instrumentation.sendPointerSync(Instrumentation.java:1218)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0$send(MiniPlayerGestureFramesTest.kt:159)
+12-10 18:51:18.125  6740  7073 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0(MiniPlayerGestureFramesTest.kt:172)
+12-10 18:47:53.148  1043  1043 I NotificationMgr: updateCfi: subId= 1, visible=N
+12-10 18:47:53.148  1795  2376 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+12-10 18:47:53.148   517   619 I WindowManager: ANR in ActivityRecord{ea967e4 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 18:47:53.149   517   619 W InputDispatcher: Waiting because no window has focus but ActivityRecord{ea967e4 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-10 18:47:53.157  1043  1043 I NotificationMgr: updateMwi(): subId 1 update to false
+12-10 18:47:53.158  1043  1043 D CallNotifier: updatePhoneStateListeners: update CF notifications.
+12-10 18:47:53.158  1043  1043 I NotificationMgr: updateCfi: subId= 1, visible=N
+12-10 18:47:53.159  1043  1043 I NotificationMgr: updateMwi(): subId 1 update to false
+12-10 18:47:53.159  1043  1043 I Telephony: TelecomAccountRegistry: onSubscriptionsChanged - update accounts
+12-10 18:47:53.159  1043  1043 I Telephony: PstnIncomingCallNotifier: Unregistering: [0]
+12-10 18:47:53.159  1043  1043 D Telephony: Unregistering: Handler (com.android.internal.telephony.GsmCdmaPhone) {bccca91}
+--
+12-10 18:48:08.603   517  2553 I ActivityManager: Done dumping
+12-10 18:48:08.609  1398  3106 I HeterodyneSyncScheduler: Scheduling Phenotype for a PhenotypeSyncImmediately(6, com.google.android.libraries.consentverifier#com.google.android.tts) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+12-10 18:48:08.627   517  2553 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-10 18:48:08.627   517  2553 E ActivityManager: PID: 1085
+12-10 18:48:08.627   517  2553 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 18:48:08.627   517  2553 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-10 18:48:08.627   517  2553 E ActivityManager: ErrorId: 18563f96-0f9e-4dbb-9408-0f812d404743
+12-10 18:48:08.627   517  2553 E ActivityManager: Frozen: false
+12-10 18:48:08.627   517  2553 E ActivityManager: Load: 7.1 / 1.59 / 0.52
+12-10 18:48:08.627   517  2553 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-10 18:48:08.627   517  2553 E ActivityManager: some avg10=9.10 avg60=2.40 avg300=0.53 total=1832508
