@@ -1,0 +1,36 @@
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: FATAL EXCEPTION: main
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: Process: com.luna.app, PID: 6755
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: java.lang.IllegalArgumentException: Layout nodes using Modifier.haze and Modifier.hazeChild can not be descendants of each other
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at dev.chrisbanes.haze.HazeChildNode.draw(HazeChildNode.kt:277)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeDrawScope.drawDirect-eZhPAX0$ui_release(LayoutNodeDrawScope.kt:110)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.ui.node.LayoutNodeDrawScope.draw-eZhPAX0$ui_release(LayoutNodeDrawScope.kt:89)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator.drawContainedDrawModifiers(NodeCoordinator.kt:450)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator.access$drawContainedDrawModifiers(NodeCoordinator.kt:58)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator$drawBlock$1$1.invoke(NodeCoordinator.kt:469)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.ui.node.NodeCoordinator$drawBlock$1$1.invoke(NodeCoordinator.kt:468)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.Snapshot$Companion.observe(Snapshot.kt:503)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.observe(SnapshotStateObserver.kt:502)
+12-10 16:21:12.533  6755  6755 E AndroidRuntime: 	at androidx.compose.runtime.snapshots.SnapshotStateObserver.observeReads(SnapshotStateObserver.kt:258)
+12-10 16:18:34.128   334  2798 I resolv  : doQuery: rcode=0, ancount=8, return value=182
+12-10 16:18:34.128   518   902 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10119; state: DISABLED
+12-10 16:18:34.129   518   619 I WindowManager: ANR in ActivityRecord{543f0c5 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 16:18:34.131   518  1371 W InputManager: Input event injection from pid 1657 failed.
+12-10 16:18:34.132   334  2797 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-10 16:18:34.133   334  2797 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x7800b4480dd0
+12-10 16:18:34.133   334  2797 I resolv  : doQuery: rcode=0, ancount=8, return value=278
+12-10 16:18:34.134   518  1371 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-10 16:18:34.136   518  1371 D PackageManager: Clear ephemeral installer activity
+12-10 16:18:34.142  1668  2629 D TrafficStats: tagSocket(78) with statsTag=0x8001, statsUid=-1
+12-10 16:18:34.143   518  2631 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+--
+12-10 16:18:44.048   518  2804 I ActivityManager: Done dumping
+12-10 16:18:44.048  1598  2107 I SP.AiAi : Syncing kg_collections_table (21051103) with slices: [collections_table_main_21980965fbd997111d89f86c16e9e090], metadata: false
+12-10 16:18:44.049   518  2804 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-10 16:18:44.049   518  2804 E ActivityManager: PID: 1096
+12-10 16:18:44.049   518  2804 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-10 16:18:44.049   518  2804 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-10 16:18:44.049   518  2804 E ActivityManager: ErrorId: e0e871a6-5589-45b3-a6bc-5a9ccafdc80e
+12-10 16:18:44.049   518  2804 E ActivityManager: Frozen: false
+12-10 16:18:44.049   518  2804 E ActivityManager: Load: 7.93 / 1.73 / 0.57
+12-10 16:18:44.049   518  2804 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-10 16:18:44.049   518  2804 E ActivityManager: some avg10=13.64 avg60=3.39 avg300=0.75 total=2412149
