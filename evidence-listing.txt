@@ -1,0 +1,24 @@
+total 5328
+drwxrwx--x 2 root sdcard_rw   4096 2026-12-10 17:07 .
+drwxrwx--x 3 root sdcard_rw   4096 2026-12-10 17:06 ..
+-rw-rw---- 1 root sdcard_rw 585014 2026-12-10 17:07 01-playing.png
+-rw-rw---- 1 root sdcard_rw 585014 2026-12-10 17:07 02-notification-playing.png
+-rw-rw---- 1 root sdcard_rw 585014 2026-12-10 17:07 03-background.png
+-rw-rw---- 1 root sdcard_rw 130791 2026-12-10 17:06 appinfo-api29.png
+-rw-rw---- 1 root sdcard_rw  68721 2026-12-10 17:07 frame-api29-next-0.png
+-rw-rw---- 1 root sdcard_rw  69333 2026-12-10 17:07 frame-api29-next-1.png
+-rw-rw---- 1 root sdcard_rw  69365 2026-12-10 17:07 frame-api29-next-2.png
+-rw-rw---- 1 root sdcard_rw  69365 2026-12-10 17:07 frame-api29-next-3.png
+-rw-rw---- 1 root sdcard_rw  71709 2026-12-10 17:07 frame-api29-paused.png
+-rw-rw---- 1 root sdcard_rw  71238 2026-12-10 17:07 frame-api29-resumed.png
+-rw-rw---- 1 root sdcard_rw 310257 2026-12-10 17:07 glass-opaque-dark-api29.png
+-rw-rw---- 1 root sdcard_rw 324918 2026-12-10 17:07 glass-tonal-dark-api29.png
+-rw-rw---- 1 root sdcard_rw 324216 2026-12-10 17:07 glass-tonal-light-api29.png
+-rw-rw---- 1 root sdcard_rw 350961 2026-12-10 17:07 mini-artwork-tonal-dark-api29.png
+-rw-rw---- 1 root sdcard_rw  98797 2026-12-10 17:07 miniplayer-api29-01-playing.png
+-rw-rw---- 1 root sdcard_rw  69405 2026-12-10 17:07 miniplayer-api29-02-after-next.png
+-rw-rw---- 1 root sdcard_rw 120284 2026-12-10 17:07 notification-api29.png
+-rw-rw---- 1 root sdcard_rw 352428 2026-12-10 17:07 swipe-api29-1-rest.png
+-rw-rw---- 1 root sdcard_rw 352428 2026-12-10 17:07 swipe-api29-2-drag-held.png
+-rw-rw---- 1 root sdcard_rw 352428 2026-12-10 17:07 swipe-api29-3-release.png
+-rw-rw---- 1 root sdcard_rw 352428 2026-12-10 17:07 swipe-api29-4-settled.png
