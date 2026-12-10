@@ -1,0 +1,13 @@
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: FATAL EXCEPTION: main
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: Process: com.luna.app, PID: 6256
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.luna.app/com.luna.app.MainActivity}: android.content.res.Resources$NotFoundException: Drawable com.luna.app:drawable/luna_launch_background with resource ID #0x7f06000a
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3449)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3601)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:85)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2066)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7656)
+12-10 16:10:23.297  6256  6256 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
