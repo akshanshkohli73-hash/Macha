@@ -133,7 +133,7 @@ class MiniPlayerGestureFramesTest {
     }
 
     /**
-     * One gesture: down, drag to the "begin" stage (about 8%), drag to the "held" stage (about 30%),
+     * One gesture: down, drag to the "begin" stage (about 8%), drag to the "held" stage (about 45%),
      * release. Each named stage is captured by the test thread, which also asserts the bar moved.
      */
     private fun runSwipe(
@@ -172,9 +172,11 @@ class MiniPlayerGestureFramesTest {
             send(MotionEvent.ACTION_DOWN, x0)
             glide(x0, x0 + direction * 0.08f * width, 8)
             stage("begin")
-            glide(x0 + direction * 0.08f * width, x0 + direction * 0.30f * width, 12)
+            // The held stage is 45% of the bar's width. Touch slop (about 40 px) is consumed before the bar
+            // follows, so this leaves the bar past the 25% commit threshold, as a real drag does.
+            glide(x0 + direction * 0.08f * width, x0 + direction * 0.45f * width, 16)
             stage("held")
-            send(MotionEvent.ACTION_UP, x0 + direction * 0.30f * width)
+            send(MotionEvent.ACTION_UP, x0 + direction * 0.45f * width)
             stage("release")
             stages.put("end")
         }
@@ -187,7 +189,7 @@ class MiniPlayerGestureFramesTest {
             when (stage) {
                 // Touch slop is consumed before the bar follows, so the first stage needs only a small move.
                 "begin" -> requireMoved(restLeft, direction, 0.02f * width, stage)
-                "held" -> requireMoved(restLeft, direction, 0.20f * width, stage)
+                "held" -> requireMoved(restLeft, direction, 0.25f * width, stage)
                 "release" -> Unit // capture during the spring: the bar may still be moving
             }
             val bounds = barBounds()
