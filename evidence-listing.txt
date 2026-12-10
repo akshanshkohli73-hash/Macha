@@ -1,0 +1,11 @@
+total 1724
+drwxrwx--x 2 root sdcard_rw   4096 2026-12-10 16:19 .
+drwxrwx--x 3 root sdcard_rw   4096 2026-12-10 16:19 ..
+-rw-rw---- 1 root sdcard_rw 130276 2026-12-10 16:19 appinfo-api29.png
+-rw-rw---- 1 root sdcard_rw 309968 2026-12-10 16:19 glass-opaque-dark-api29.png
+-rw-rw---- 1 root sdcard_rw 324617 2026-12-10 16:19 glass-tonal-dark-api29.png
+-rw-rw---- 1 root sdcard_rw 323892 2026-12-10 16:19 glass-tonal-light-api29.png
+-rw-rw---- 1 root sdcard_rw 350670 2026-12-10 16:19 mini-artwork-tonal-dark-api29.png
+-rw-rw---- 1 root sdcard_rw  68496 2026-12-10 16:19 miniplayer-api29-01-playing.png
+-rw-rw---- 1 root sdcard_rw  70396 2026-12-10 16:19 miniplayer-api29-02-after-next.png
+-rw-rw---- 1 root sdcard_rw 119485 2026-12-10 16:19 notification-api29.png
