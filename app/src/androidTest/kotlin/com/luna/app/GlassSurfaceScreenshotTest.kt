@@ -119,7 +119,7 @@ class GlassSurfaceScreenshotTest {
 
 /** The fixed scene. Colours are literal, not themed, so every run and API level looks the same. */
 @androidx.compose.runtime.Composable
-private fun SceneBands(hazeState: HazeState) {
+internal fun SceneBands(hazeState: HazeState) {
     Column(
         modifier = Modifier
             .fillMaxSize()

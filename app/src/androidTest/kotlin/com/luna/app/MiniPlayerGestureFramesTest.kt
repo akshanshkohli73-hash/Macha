@@ -23,7 +23,6 @@ import com.luna.core.designsystem.glass.LocalHazeState
 import com.luna.core.designsystem.theme.LunaTheme
 import com.luna.core.designsystem.theme.LunaThemeConfig
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -56,9 +55,11 @@ class MiniPlayerGestureFramesTest {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background)
-                            .haze(hazeState),
+                            .background(MaterialTheme.colorScheme.background),
                     ) {
+                        // The haze source and the glass bar must be siblings: Haze rejects a
+                        // hazeChild that is a descendant of a haze source.
+                        SceneBands(hazeState)
                         LunaMiniPlayer(
                             title = "Swipe test track",
                             artist = "Luna",
