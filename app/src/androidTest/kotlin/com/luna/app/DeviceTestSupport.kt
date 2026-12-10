@@ -104,10 +104,4 @@ object DeviceTestSupport {
         }
         bitmap.recycle()
     }
-        val dir = File(context.filesDir, "evidence").also { it.mkdirs() }
-        val file = File(dir, "$name.png")
-        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        bitmap.recycle()
-        android.util.Log.i("LunaEvidence", "screenshot $name bytes=${file.length()} ${file.path}")
-    }
 }
