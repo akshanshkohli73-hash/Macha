@@ -1,0 +1,22 @@
+total 5172
+-rwx------ 1 u0_a165 u0_a165 550015 2026-12-10 17:07 01-playing.png
+-rwx------ 1 u0_a165 u0_a165 550015 2026-12-10 17:07 02-notification-playing.png
+-rwx------ 1 u0_a165 u0_a165 550015 2026-12-10 17:07 03-background.png
+-rwx------ 1 u0_a165 u0_a165 129777 2026-12-10 17:07 appinfo-api30.png
+-rwx------ 1 u0_a165 u0_a165  67642 2026-12-10 17:07 frame-api30-next-0.png
+-rwx------ 1 u0_a165 u0_a165  67773 2026-12-10 17:07 frame-api30-next-1.png
+-rwx------ 1 u0_a165 u0_a165  67773 2026-12-10 17:07 frame-api30-next-2.png
+-rwx------ 1 u0_a165 u0_a165  67839 2026-12-10 17:07 frame-api30-next-3.png
+-rwx------ 1 u0_a165 u0_a165  68350 2026-12-10 17:07 frame-api30-paused.png
+-rwx------ 1 u0_a165 u0_a165  69813 2026-12-10 17:07 frame-api30-resumed.png
+-rwx------ 1 u0_a165 u0_a165 309297 2026-12-10 17:07 glass-opaque-dark-api30.png
+-rwx------ 1 u0_a165 u0_a165 324051 2026-12-10 17:07 glass-tonal-dark-api30.png
+-rwx------ 1 u0_a165 u0_a165 323202 2026-12-10 17:07 glass-tonal-light-api30.png
+-rwx------ 1 u0_a165 u0_a165 349988 2026-12-10 17:07 mini-artwork-tonal-dark-api30.png
+-rwx------ 1 u0_a165 u0_a165  97724 2026-12-10 17:07 miniplayer-api30-01-playing.png
+-rwx------ 1 u0_a165 u0_a165  67839 2026-12-10 17:07 miniplayer-api30-02-after-next.png
+-rwx------ 1 u0_a165 u0_a165 105602 2026-12-10 17:07 notification-api30.png
+-rwx------ 1 u0_a165 u0_a165 351045 2026-12-10 17:07 swipe-api30-1-rest.png
+-rwx------ 1 u0_a165 u0_a165 351045 2026-12-10 17:07 swipe-api30-2-drag-held.png
+-rwx------ 1 u0_a165 u0_a165 351045 2026-12-10 17:07 swipe-api30-3-release.png
+-rwx------ 1 u0_a165 u0_a165 351045 2026-12-10 17:07 swipe-api30-4-settled.png
