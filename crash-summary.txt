@@ -1,0 +1,35 @@
+12-10 16:37:12.061  1918  1944 I system_server: libdebuggerd_client: done dumping process 2869
+12-10 16:37:12.067  1918  1944 I ActivityManager: Done dumping
+12-10 16:37:12.068  1918  1944 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-10 16:37:12.068  1918  1944 E ActivityManager: PID: 2869
+12-10 16:37:12.068  1918  1944 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-10 16:37:12.068  1918  1944 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-10 16:37:12.068  1918  1944 E ActivityManager: CPU usage from 14351ms to 0ms ago (2026-12-10 16:36:56.101 to 2026-12-10 16:37:10.452):
+12-10 16:37:12.068  1918  1944 E ActivityManager:   46% 1701/android.hardware.graphics.composer@2.1-service: 0.4% user + 45% kernel / faults: 45 minor 27 major
+12-10 16:37:12.068  1918  1944 E ActivityManager:   31% 1918/system_server: 9.8% user + 21% kernel / faults: 24851 minor 99 major
+12-10 16:37:12.068  1918  1944 E ActivityManager:   14% 2550/com.google.android.apps.nexuslauncher: 2.5% user + 12% kernel / faults: 13983 minor 26 major
+12-10 16:37:12.068  1918  1944 E ActivityManager:   11% 2068/com.android.systemui: 3.5% user + 7.5% kernel / faults: 11142 minor 2 major
+--
+12-10 16:37:28.854  1918  1944 I system_server: libdebuggerd_client: done dumping process 3411
+12-10 16:37:28.898  1918  1944 I ActivityManager: Done dumping
+12-10 16:37:28.914  1918  1944 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-10 16:37:28.914  1918  1944 E ActivityManager: PID: 3411
+12-10 16:37:28.914  1918  1944 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.apps.gsa.smartspace.ENABLE_UPDATE flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-10 16:37:28.914  1918  1944 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-10 16:37:28.914  1918  1944 E ActivityManager: CPU usage from 0ms to 5213ms later (2026-12-10 16:37:23.686 to 2026-12-10 16:37:28.898):
+12-10 16:37:28.914  1918  1944 E ActivityManager:   44% 1918/system_server: 12% user + 31% kernel / faults: 3327 minor 37 major
+12-10 16:37:28.914  1918  1944 E ActivityManager:   16% 2058/com.google.android.gms.persistent: 8.6% user + 7.6% kernel / faults: 7898 minor 19 major
+12-10 16:37:28.914  1918  1944 E ActivityManager:   15% 3411/com.google.android.googlequicksearchbox:search: 7.3% user + 8.2% kernel / faults: 4803 minor 52 major
+12-10 16:37:28.914  1918  1944 E ActivityManager:   12% 2251/com.google.android.gms: 4.8% user + 7.8% kernel / faults: 4456 minor 30 major
+--
+12-10 16:37:35.649  3904  3949 I CarrierServices: [57] cpr.c: First update of the SIM info.
+12-10 16:37:35.665  1918  1944 I ActivityManager: Done dumping
+12-10 16:37:35.665  1918  1944 E ActivityManager: ANR in com.google.android.ims
+12-10 16:37:35.665  1918  1944 E ActivityManager: PID: 3904
+12-10 16:37:35.665  1918  1944 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-10 16:37:35.665  1918  1944 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-10 16:37:35.665  1918  1944 E ActivityManager: CPU usage from 5774ms to 0ms ago (2026-12-10 16:37:28.898 to 2026-12-10 16:37:34.672):
+12-10 16:37:35.665  1918  1944 E ActivityManager:   50% 1918/system_server: 12% user + 37% kernel / faults: 3695 minor 22 major
+12-10 16:37:35.665  1918  1944 E ActivityManager:   19% 3904/com.google.android.ims: 15% user + 4.5% kernel / faults: 3544 minor 52 major
+12-10 16:37:35.665  1918  1944 E ActivityManager:   16% 2058/com.google.android.gms.persistent: 6.5% user + 9.5% kernel / faults: 5047 minor 25 major
+12-10 16:37:35.665  1918  1944 E ActivityManager:   10% 2251/com.google.android.gms: 3.8% user + 7.1% kernel / faults: 6674 minor 18 major
