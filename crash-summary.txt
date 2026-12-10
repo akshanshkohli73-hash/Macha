@@ -1,0 +1,24 @@
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: FATAL EXCEPTION: main
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: Process: com.luna.app, PID: 6858
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.luna.app/com.luna.app.MainActivity}: android.content.res.Resources$NotFoundException: Drawable com.luna.app:drawable/luna_launch_background with resource ID #0x7f06000a
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3270)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-10 16:10:52.824  6858  6858 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-10 16:08:59.404  1911  1943 I system_server: libdebuggerd_client: done dumping process 2903
+12-10 16:08:59.406  1911  1943 I ActivityManager: Done dumping
+12-10 16:08:59.406  1911  1943 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-10 16:08:59.406  1911  1943 E ActivityManager: PID: 2903
+12-10 16:08:59.406  1911  1943 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-10 16:08:59.406  1911  1943 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-10 16:08:59.406  1911  1943 E ActivityManager: CPU usage from 12957ms to 0ms ago (2026-12-10 16:08:44.454 to 2026-12-10 16:08:57.411):
+12-10 16:08:59.406  1911  1943 E ActivityManager:   36% 1696/android.hardware.graphics.composer@2.1-service: 0.1% user + 36% kernel / faults: 24 minor 106 major
+12-10 16:08:59.406  1911  1943 E ActivityManager:   34% 1911/system_server: 10% user + 24% kernel / faults: 20019 minor 104 major
+12-10 16:08:59.406  1911  1943 E ActivityManager:   17% 2544/com.google.android.apps.nexuslauncher: 2.3% user + 14% kernel / faults: 12643 minor 31 major
+12-10 16:08:59.406  1911  1943 E ActivityManager:   12% 2070/com.android.systemui: 4.3% user + 8.3% kernel / faults: 8021 minor 3 major

@@ -1,0 +1,4 @@
+total 148
+drwxrwx--x 2 root sdcard_rw   4096 2026-12-10 16:10 .
+drwxrwx--x 3 root sdcard_rw   4096 2026-12-10 16:10 ..
+-rw-rw---- 1 root sdcard_rw 130075 2026-12-10 16:10 appinfo-api29.png
