@@ -1,0 +1,5 @@
+mode=threebutton overlay=com.android.internal.systemui.navbar.threebutton sdk=29
+rootHeightPx=2400.0 navigationBarBottomPx=126.0
+footer top=2147.0 bottom=2190.0
+mini   top=2085.0 bottom=2253.0
+gapFooterToMiniPx=-105.0
