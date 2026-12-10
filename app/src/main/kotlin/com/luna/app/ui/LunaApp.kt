@@ -71,7 +71,7 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .onGloballyPositioned { columnBottomPx = it.positionInParent().y + it.size.height }
+                    .onGloballyPositioned { columnBottomPx = it.positionInRoot().y + it.size.height }
                     .haze(hazeState),
             ) {
                 LibraryScreen(bottomInset = miniClearance)
@@ -85,7 +85,7 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .onGloballyPositioned { miniTopPx = it.positionInParent().y },
+                    .onGloballyPositioned { miniTopPx = it.positionInRoot().y },
             )
         }
     }
