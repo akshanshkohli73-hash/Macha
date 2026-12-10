@@ -99,9 +99,6 @@ class NavigationInsetDeviceTest {
     @Test
     fun footerAndMiniPlayerStayAboveNavigationBarGesture() = checkMode(GESTURE, "gesture")
 
-    private var baselineNavBottom: Float = -1f
-    private var lastThreeButtonNavBottom: Float = -1f
-
     private fun checkMode(overlay: String, mode: String) {
         val sdk = Build.VERSION.SDK_INT
         val original = activeNavOverlay()
@@ -128,15 +125,12 @@ class NavigationInsetDeviceTest {
             val mini = rule.onNodeWithTag(LunaMiniPlayerTestTag).fetchSemanticsNode().boundsInRoot
             val rootHeight = rule.onRoot().fetchSemanticsNode().size.height.toFloat()
             val navBottom = navigationBarBottomPx()
-            baselineNavBottom = if (mode == "gesture") lastThreeButtonNavBottom else navBottom
-            if (mode == "threebutton") lastThreeButtonNavBottom = navBottom
 
             val log = listOf(
                 "mode=$mode overlay=$overlay sdk=$sdk",
                 "rootHeightPx=$rootHeight navigationBarBottomPx=$navBottom",
-                // The overlay can report as active while the window keeps the previous inset. Record it,
-                // so the evidence says whether this mode really changed the layout.
-                "modeChangedInset=${navBottom != baselineNavBottom}",
+                // The overlay can report as active while the window keeps its previous inset. The inset is
+                // recorded for both modes, so the evidence shows whether a mode really changed the layout.
                 "footer top=${footer.top} bottom=${footer.bottom}",
                 "mini   top=${mini.top} bottom=${mini.bottom}",
                 "gapFooterToMiniPx=${mini.top - footer.bottom}",
