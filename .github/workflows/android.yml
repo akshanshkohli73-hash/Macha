@@ -120,6 +120,8 @@ jobs:
     needs: build-and-test
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    permissions:
+      contents: write   # publishes screenshots to an orphan ci-evidence/* branch only
     strategy:
       fail-fast: false
       matrix:
@@ -188,3 +190,9 @@ jobs:
             **/build/outputs/androidTest-results/**
             **/build/reports/androidTests/**
           if-no-files-found: warn
+
+      - name: Publish screenshots to a ci-evidence branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/publish-evidence.sh "${{ matrix.api-level }}"
