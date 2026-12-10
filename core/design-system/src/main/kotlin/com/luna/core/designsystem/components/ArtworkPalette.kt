@@ -19,6 +19,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.graphics.luminance
 import androidx.palette.graphics.Palette
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** Colours taken from one piece of artwork, before they are mixed into a surface. */
@@ -61,6 +62,9 @@ object ArtworkTintPolicy {
     /** Alpha of the whole tint layer over the glass body. Lower in light mode. */
     fun layerAlpha(dark: Boolean): Float = if (dark) 0.85f else 0.7f
 }
+
+/** How long a track must stay current before its artwork is decoded. */
+const val ARTWORK_DEBOUNCE_MS: Long = 150L
 
 /**
  * Reads artwork and extracts its palette. Cached by URI, because the same album appears in many
@@ -121,6 +125,9 @@ fun rememberArtworkTint(artwork: Any?): ArtworkTint? {
     val uri = (artwork as? String)?.takeIf { it.isNotBlank() }
     var swatches by remember(uri) { mutableStateOf<ArtworkSwatches?>(null) }
     LaunchedEffect(uri) {
+        // Debounce: when tracks are skipped quickly, only the track that stays current is decoded. The
+        // state was reset to null for the new uri above, so no earlier track's colours can show meanwhile.
+        if (uri != null) delay(ARTWORK_DEBOUNCE_MS)
         swatches = if (uri == null) null else ArtworkPaletteLoader.swatches(context, uri)
     }
     return remember(swatches, scheme.surface, dark) {
