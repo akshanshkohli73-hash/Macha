@@ -7,7 +7,9 @@ import android.net.Uri
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -117,8 +119,9 @@ fun rememberArtworkTint(artwork: Any?): ArtworkTint? {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.surface.luminance() < 0.5f
     val uri = (artwork as? String)?.takeIf { it.isNotBlank() }
-    val swatches by produceState<ArtworkSwatches?>(initialValue = null, key1 = uri) {
-        value = if (uri == null) null else ArtworkPaletteLoader.swatches(context, uri)
+    var swatches by remember(uri) { mutableStateOf<ArtworkSwatches?>(null) }
+    LaunchedEffect(uri) {
+        swatches = if (uri == null) null else ArtworkPaletteLoader.swatches(context, uri)
     }
     return remember(swatches, scheme.surface, dark) {
         swatches?.let { ArtworkTintPolicy.tintFor(it, scheme.surface, dark) }
