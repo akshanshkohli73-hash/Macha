@@ -29,9 +29,14 @@ def required_names(api):
         f"glass-opaque-dark-api{n}",
         f"mini-artwork-{tier}-dark-api{n}",
         f"swipe-api{n}-1-rest",
-        f"swipe-api{n}-2-drag-held",
-        f"swipe-api{n}-3-release",
-        f"swipe-api{n}-4-settled",
+        f"swipe-api{n}-2-begin",
+        f"swipe-api{n}-3-drag-held",
+        f"swipe-api{n}-4-release",
+        f"swipe-api{n}-5-settled",
+        f"swipe-api{n}-6-right-held",
+        f"swipe-api{n}-7-right-settled",
+        f"nav-api{n}-threebutton-footer",
+        f"nav-api{n}-gesture-footer",
     ]
 
 
@@ -62,6 +67,11 @@ def main():
             problems.append(f"TOO SMALL {name}.png {w}x{h}")
         with open(path, "rb") as f:
             digest = hashlib.sha256(f.read()).hexdigest()
+        # A settled frame may legitimately match the rest frame (the bar has returned), so settled
+        # frames are not compared. Every other required frame must differ from every other.
+        if name.endswith("-settled"):
+            print(f"ok  {name}.png  {w}x{h}  sha256={digest[:12]}  (settled: not compared)")
+            continue
         if digest in digests:
             problems.append(f"DUPLICATE {name}.png is identical to {digests[digest]}.png")
         else:

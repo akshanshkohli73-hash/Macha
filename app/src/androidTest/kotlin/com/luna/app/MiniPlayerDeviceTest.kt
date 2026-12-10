@@ -147,11 +147,13 @@ class MiniPlayerDeviceTest {
         DeviceTestSupport.screenshot("frame-api$sdk-resumed")
 
         // Swipe right on the bar goes back to the first track.
+        timeline.add("marker before-swipe-right index=$currentIndex")
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performTouchInput { swipeRight() }
         rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) { currentIndex == 0 }
         rule.waitForIdle()
 
         // Swipe left goes forward again.
+        timeline.add("marker before-swipe-left index=$currentIndex")
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performTouchInput { swipeLeft() }
         rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) { currentIndex == 1 }
         rule.waitForIdle()
@@ -161,6 +163,8 @@ class MiniPlayerDeviceTest {
         // isPlaying state, bounded to 10 s; a player stuck in buffering or error still fails here.
         rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) { onMain { controller.isPlaying } }
         assertTrue("playback should continue after skipping: ${dump(timeline)}", onMain { controller.isPlaying })
+        // The full state of the run, written for every run so repeated runs can be compared.
+        DeviceTestSupport.writeText("playback-api$sdk-timeline", dump(timeline) + "\n" + timeline.joinToString("\n", postfix = "\n"))
         onMain { controller.removeListener(listener) }
 
         // The media notification, with its dedicated monochrome small icon, while playback runs.
@@ -194,7 +198,9 @@ class MiniPlayerDeviceTest {
 
     private fun dump(events: List<String>): String =
         "state=${onMain { stateName(controller.playbackState) }} playWhenReady=${onMain { controller.playWhenReady }} " +
-            "index=$currentIndex events=[${events.joinToString("; ")}]"
+            "isPlaying=${onMain { controller.isPlaying }} index=$currentIndex " +
+            "item=${onMain { controller.currentMediaItem?.mediaMetadata?.title }} " +
+            "events=[${events.joinToString("; ")}]"
 
     private fun stateName(state: Int): String = when (state) {
         Player.STATE_IDLE -> "IDLE"

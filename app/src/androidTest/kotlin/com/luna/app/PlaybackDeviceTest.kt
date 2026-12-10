@@ -102,7 +102,7 @@ class PlaybackDeviceTest {
 
         val audio = context.getSystemService(AudioManager::class.java)
         waitFor("platform music stream to report active playback") { audio.isMusicActive }
-        DeviceTestSupport.screenshot("01-playing")
+        DeviceTestSupport.screenshot("library-playbackdevice-api${android.os.Build.VERSION.SDK_INT}")
     }
 
     @Test
@@ -114,7 +114,6 @@ class PlaybackDeviceTest {
         val notification = checkNotNull(DeviceTestSupport.mediaNotification()) { "media notification missing" }
         val titles = notification.actions.map { it.title?.toString().orEmpty() }
         assertTrue("notification should offer Pause while playing: $titles", titles.any { it.equals("Pause", true) })
-        DeviceTestSupport.screenshot("02-notification-playing")
     }
 
     @Test
@@ -146,7 +145,7 @@ class PlaybackDeviceTest {
         val after = onMain { controller.currentPosition }
         assertTrue("position must keep advancing in background: $before -> $after", after - before >= 4_000)
         assertTrue("media notification must remain while backgrounded", DeviceTestSupport.mediaNotification() != null)
-        DeviceTestSupport.screenshot("03-background")
+        DeviceTestSupport.screenshot("library-background-api${android.os.Build.VERSION.SDK_INT}")
     }
 
     @Test

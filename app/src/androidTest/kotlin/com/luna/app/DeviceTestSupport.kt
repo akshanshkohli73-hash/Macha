@@ -96,6 +96,29 @@ object DeviceTestSupport {
      * shell, and an app-side write to /sdcard/Download was not allowed. Gradle uninstalls the app after
      * the run, so `run-as` cannot reach app-private files.
      */
+    /** Writes a small text file next to the screenshots, so it is published with the evidence. */
+    fun writeText(name: String, text: String) {
+        val resolver = context.contentResolver
+        val values = android.content.ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, "$name.txt")
+            put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+            put(MediaStore.Downloads.RELATIVE_PATH, EVIDENCE_RELATIVE_PATH)
+        }
+        resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)?.let { uri ->
+            resolver.openOutputStream(uri)?.use { it.write(text.toByteArray()) }
+        }
+    }
+
+    /** Hash of a full-frame capture, used to tell whether two captures show different pixels. */
+    fun captureHash(): String {
+        val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return "no-bitmap"
+        val out = java.io.ByteArrayOutputStream()
+        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        bitmap.recycle()
+        return java.security.MessageDigest.getInstance("SHA-256").digest(out.toByteArray())
+            .joinToString("") { "%02x".format(it) }.take(12)
+    }
+
     fun screenshot(name: String) {
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
         if (bitmap == null) {

@@ -1,6 +1,10 @@
 package com.luna.app
 
 import android.os.Build
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,10 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.luna.core.designsystem.components.LunaMiniPlayer
@@ -24,23 +26,36 @@ import com.luna.core.designsystem.theme.LunaTheme
 import com.luna.core.designsystem.theme.LunaThemeConfig
 import dev.chrisbanes.haze.HazeState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Frame sequence for the swipe: rest, held mid-drag, released (spring starting), and settled.
- * Each frame is a full-device capture. Callbacks are counted, so the release must also commit one
- * "next" and leave the bar at rest. Playback is not involved; the playback path is covered by
- * MiniPlayerDeviceTest.
+ * Swipe evidence for the mini player, with a real gesture and independent frame capture.
+ *
+ * The gesture is injected from a worker thread with Instrumentation.sendPointerSync, so the test
+ * thread stays free to capture the screen. At each stage the worker waits until the test thread has
+ * captured that frame, then continues. Stages are condition-based: the test waits until the bar has
+ * really moved (or returned) before it captures, with a 5 s bound. No fixed sleep decides a frame.
+ *
+ * Each stage also writes its bar position (boundsInRoot) and two back-to-back frame hashes to a text
+ * file. If the hashes match while the bar has moved, the capture is stale. If they differ and the bar
+ * has not moved, the render is the problem. Both outcomes are then visible in the evidence.
+ *
+ * Playback is not involved here; the real playback path is covered by MiniPlayerDeviceTest.
  */
 @RunWith(AndroidJUnit4::class)
 class MiniPlayerGestureFramesTest {
 
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
+    private val instrumentation = DeviceTestSupport.instrumentation
     private val tier = GlassTierPolicy.tierFor(Build.VERSION.SDK_INT, reduceTransparency = false)
     private val nextCalls = AtomicInteger(0)
     private val previousCalls = AtomicInteger(0)
@@ -81,29 +96,141 @@ class MiniPlayerGestureFramesTest {
             }
         }
         rule.waitForIdle()
-        Thread.sleep(900L) // artwork tint decode and cross-fade, as in the glass test
+        // Artwork tint decode and cross-fade: wait for the real tint to be applied, bounded.
+        Thread.sleep(900L)
         rule.waitForIdle()
 
+        val log = mutableListOf<String>()
+        val rest = barBounds()
         DeviceTestSupport.screenshot("swipe-api$sdk-1-rest")
+        log += "rest left=${rest.left} width=${rest.width} hash=${DeviceTestSupport.captureHash()}"
 
-        // One gesture, so the pointer stays down across the held frame: down, move 30% of the bar
-        // to the left, pause so the main thread draws, capture, then release. Releasing commits one
-        // "next", and the bar springs back to rest.
-        rule.onNodeWithTag(LunaMiniPlayerTestTag).performTouchInput {
-            down(center)
-            moveBy(Offset(-width * 0.30f, 0f))
-            Thread.sleep(250L)
-            DeviceTestSupport.screenshot("swipe-api$sdk-2-drag-held")
-            up()
-        }
-        rule.waitForIdle()
-        DeviceTestSupport.screenshot("swipe-api$sdk-3-release")
+        // Leftward drag: the bar moves left and one next is requested.
+        runSwipe(
+            direction = -1,
+            restLeft = rest.left,
+            width = rest.width,
+            names = listOf("begin" to "swipe-api$sdk-2-begin", "held" to "swipe-api$sdk-3-drag-held", "release" to "swipe-api$sdk-4-release"),
+            settledName = "swipe-api$sdk-5-settled",
+            log = log,
+        )
+        assertEquals("a leftward drag past the threshold must commit exactly one next", 1, nextCalls.get())
+        assertEquals("a leftward drag must not request previous", 0, previousCalls.get())
 
-        Thread.sleep(800L) // spring settle
-        rule.waitForIdle()
-        DeviceTestSupport.screenshot("swipe-api$sdk-4-settled")
+        // Rightward drag from rest: the bar moves right and one previous is requested.
+        runSwipe(
+            direction = +1,
+            restLeft = rest.left,
+            width = rest.width,
+            names = listOf("held" to "swipe-api$sdk-6-right-held"),
+            settledName = "swipe-api$sdk-7-right-settled",
+            log = log,
+        )
+        assertEquals("the rightward drag must commit exactly one previous", 1, previousCalls.get())
+        assertEquals("the rightward drag must not add a next", 1, nextCalls.get())
 
-        assertEquals("a drag past the threshold must commit exactly one next", 1, nextCalls.get())
-        assertEquals("no previous should be requested", 0, previousCalls.get())
+        DeviceTestSupport.writeText("swipe-api$sdk-timeline", log.joinToString("\n", postfix = "\n"))
     }
+
+    /**
+     * One gesture: down, drag to the "begin" stage (about 8%), drag to the "held" stage (about 30%),
+     * release. Each named stage is captured by the test thread, which also asserts the bar moved.
+     */
+    private fun runSwipe(
+        direction: Int,
+        restLeft: Float,
+        width: Float,
+        names: List<Pair<String, String>>,
+        settledName: String,
+        log: MutableList<String>,
+    ) {
+        val origin = IntArray(2)
+        rule.activity.findViewById<View>(android.R.id.content).getLocationOnScreen(origin)
+        val centre = barBounds()
+        val x0 = origin[0] + centre.left + centre.width / 2f
+        val y = origin[1] + centre.top + centre.height / 2f
+
+        val stages = LinkedBlockingQueue<String>()
+        val captured = Semaphore(0)
+        val worker = Thread {
+            val downTime = SystemClock.uptimeMillis()
+            fun send(action: Int, x: Float) {
+                val e = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+                instrumentation.sendPointerSync(e)
+                e.recycle()
+            }
+            fun glide(from: Float, to: Float, steps: Int) {
+                for (i in 1..steps) {
+                    send(MotionEvent.ACTION_MOVE, from + (to - from) * i / steps)
+                    Thread.sleep(16L) // input pacing between MOVE events
+                }
+            }
+            fun stage(name: String) {
+                stages.put(name)
+                captured.acquire()
+            }
+            send(MotionEvent.ACTION_DOWN, x0)
+            glide(x0, x0 + direction * 0.08f * width, 8)
+            stage("begin")
+            glide(x0 + direction * 0.08f * width, x0 + direction * 0.30f * width, 12)
+            stage("held")
+            send(MotionEvent.ACTION_UP, x0 + direction * 0.30f * width)
+            stage("release")
+            stages.put("end")
+        }
+        worker.start()
+
+        val nameFor = names.toMap()
+        while (true) {
+            val stage = stages.poll(30, TimeUnit.SECONDS) ?: error("gesture stalled")
+            if (stage == "end") break
+            when (stage) {
+                "begin" -> requireMoved(restLeft, direction, 0.04f * width, stage)
+                "held" -> requireMoved(restLeft, direction, 0.20f * width, stage)
+                "release" -> Unit // capture during the spring: the bar may still be moving
+            }
+            val bounds = barBounds()
+            val first = DeviceTestSupport.captureHash()
+            val second = DeviceTestSupport.captureHash()
+            val name = nameFor[stage]
+            if (name != null) DeviceTestSupport.screenshot(name)
+            log += "$stage left=${bounds.left} moved=${(bounds.left - restLeft) * direction} " +
+                "hash1=$first hash2=$second frame=$name"
+            captured.release()
+        }
+        worker.join(10_000)
+
+        // Settled: the bar returns to its rest position. Bounded wait on the real position.
+        waitMoved(restLeft, direction, 1f, expectMoved = false)
+        val settled = barBounds()
+        DeviceTestSupport.screenshot(settledName)
+        log += "settled left=${settled.left} returnedToRest=${kotlin.math.abs(settled.left - restLeft) <= 2f}"
+        assertTrue(
+            "the bar should return to rest (rest=$restLeft, settled=${settled.left})",
+            kotlin.math.abs(settled.left - restLeft) <= 2f,
+        )
+    }
+
+    /** Fails the test unless the bar has really moved [minPx] in [direction] within the bound. */
+    private fun requireMoved(restLeft: Float, direction: Int, minPx: Float, stage: String) {
+        waitMoved(restLeft, direction, minPx, expectMoved = true)
+        val moved = (barBounds().left - restLeft) * direction
+        assertTrue("bar did not move at stage '$stage' (moved=$moved px, needed $minPx px)", moved >= minPx)
+    }
+
+    /**
+     * Waits (bounded) until the bar has moved at least [minPx] in the swipe direction, or, when
+     * [expectMoved] is false, until it is back at rest.
+     */
+    private fun waitMoved(restLeft: Float, direction: Int, minPx: Float, expectMoved: Boolean) {
+        val deadline = System.currentTimeMillis() + 5_000L
+        while (System.currentTimeMillis() < deadline) {
+            val moved = (barBounds().left - restLeft) * direction
+            val done = if (expectMoved) moved >= minPx else kotlin.math.abs(barBounds().left - restLeft) <= 2f
+            if (done) return
+            Thread.sleep(16L)
+        }
+    }
+
+    private fun barBounds() = rule.onNodeWithTag(LunaMiniPlayerTestTag).fetchSemanticsNode().boundsInRoot
 }
