@@ -50,7 +50,7 @@ Licence of all adapted code here: **GPL-3.0** (Vivi Music). Luna is GPL-3.0-or-l
 
 | Luna file | Origin | Notes |
 |---|---|---|
-| `core/design-system/.../components/ArtworkPalette.kt` | Written for Luna. Concept from Vivi `AppleMiniPlayer.kt` (`gradientColors` palette state, `66cae8d`). **No code copied.** | Palette extraction uses `androidx.palette` 1.0.0 (Apache-2.0), already in the version catalog. Weights and rules are Luna's own. |
+| `core/design-system/.../components/ArtworkPalette.kt` | Adapted concept. Concept from Vivi `AppleMiniPlayer.kt` (`gradientColors` palette state, `66cae8d`, header "vivimusic Project (C) 2026, GPL-3.0"). **A line-by-line comparison against Vivi has not been done; the earlier statement that no code was copied is withdrawn until it is.** | Palette extraction uses `androidx.palette` 1.0.0 (Apache-2.0), already in the version catalog. Weights and rules are Luna's own. |
 | `app/src/main/res/mipmap-*/ic_launcher*.png`, `drawable-nodpi/ic_launcher_foreground.png` | Derived from the supplied Macha artwork (`brand/macha-icon-original-1254.png`), by `tools/brand/make_icons.py`. | Not from Vivi or Echo. Brand asset supplied by the project. |
 | `core/playback/src/main/res/drawable/ic_stat_luna.xml` | Hand-drawn for Luna. | Not from any upstream. |
 | `app/src/androidTest/assets/macha-artwork-512.png` | Downscaled copy of the brand artwork. | Test-only. Not in the production APK. |

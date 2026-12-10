@@ -55,14 +55,17 @@ launcher artwork is not used for it, because Android draws small icons as an alp
 The SystemUI `smallIcon` crash seen on API 30 has an unknown root cause. The provider change is
 the fix candidate. It is **not** closed until a device run shows no `smallIcon` line in the log.
 
-## Verification status
+## Verification status (run 48597745308, see docs/VISUAL_REVIEW_MILESTONE_C1.md)
 
 - Source check: the generator asserts 1254×1254 input and reads the file as-is.
-- Previews rendered from the generated resources, with the three mask shapes and a
-  launcher-scale strip (48, 72, 108 px): `docs/evidence/milestone-c/icon/`. These are renders of
-  the resources, not device captures.
-- On-device captures from CI: the application-information screen and the notification shade
-  (`appinfo-api*`, `notification-api*` in the evidence branch). The launcher grid itself is not
-  captured.
-- Not verified: the adaptive mask on a physical device or a third-party launcher; the splash on a
-  real device.
+- Previews rendered from the generated resources: `docs/evidence/milestone-c/icon/`. These are renders
+  of the resources, not device captures.
+- On-device: application-information screen captured on API 29, 30 and 34 (`appinfo-api*`). Not yet
+  reviewed for the icon at launcher size. The launcher grid is not captured by CI.
+- Notification small icon: on API 34 the shade shows the monochrome note glyph (run 48593918541).
+  On API 29 and 30 the notification test asserts the title and captures the shade; those captures
+  were not reviewed in this pass.
+- **Not verified:** the splash on a real device; the adaptive mask on a physical device or a
+  third-party launcher; the squircle and circle masks at launcher scale on a device.
+- Adaptive-mask limitation: the farthest corner point is about 35.7 dp against a 36 dp visible
+  radius, so a circle mask touches the artwork corners with very little margin.
