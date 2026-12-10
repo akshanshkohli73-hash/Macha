@@ -1,0 +1,22 @@
+12-10 18:50:44.841   716   795 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-10 18:50:44.841   716   795 E AndroidRuntime: Process: com.android.systemui, PID: 716
+12-10 18:50:44.841   716   795 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-10 18:50:44.844   429   429 I keystore: clear_uid 10170
+12-10 18:50:44.845   500  7093 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-10 18:50:44.847   716   795 I Process : Sending signal. PID: 716 SIG: 9
+12-10 18:50:44.841   716   795 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-10 18:50:44.841   716   795 E AndroidRuntime: Process: com.android.systemui, PID: 716
+12-10 18:50:44.841   716   795 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-10 18:50:44.841   716   795 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
