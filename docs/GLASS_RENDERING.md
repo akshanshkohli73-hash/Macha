@@ -19,6 +19,12 @@ Toolchain: Kotlin 2.0.21, AGP 8.7.3, Compose Multiplatform 1.7.1. These match Lu
 Blur is on by default from API 32 (`HazeNode.android.kt:14`). On API 29 the content behind a
 glass surface is **not blurred at all**. Only the scrim changes it.
 
+**Required by Haze 1.1.1 (found on device, not in the docs):** the blur path throws
+`IllegalArgumentException: backgroundColor not specified` unless `HazeStyle.backgroundColor` is set.
+Haze's own documentation asks for an opaque colour, typically `colorScheme.surface`. The first BLUR
+build crashed on API 34 for this reason (CI run 48558242445, fixed in `945f72d`). Every `HazeStyle`
+in Luna sets an opaque `backgroundColor`.
+
 The Haze 1.1.1 API Luna would use: `HazeState()`, `Modifier.haze(state)` on the content behind the
 glass, and `Modifier.hazeChild(state, style)` on each glass surface, with `HazeStyle(backgroundColor,
 tint, blurRadius, noiseFactor)` and `fallbackTint`.

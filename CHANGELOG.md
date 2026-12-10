@@ -6,6 +6,17 @@ reaches 1.0.
 
 ## [Unreleased]
 
+### Added
+- Milestone C: glass foundation (`GlassTier`, `LunaGlassSurface`, contrast checks) and the adapted
+  mini player (`LunaMiniPlayer`, `MiniPlayerSwipe`), adapted from Vivi `AppleMiniPlayer`
+  (GPL-3.0; see `docs/SOURCE_MANIFEST.md`). Haze 1.1.1 is used for blur on API 31+; API 24–30
+  uses a tonal fallback.
+- CI device matrix now includes API 29.
+
+### Fixed
+- Playlist flow no longer re-emits stale results when membership changes.
+- Mini player on API 31+: the Haze blur path crashed without an opaque `backgroundColor`.
+
 ### Changed
 - Product renamed from the working name *Macha* to **Luna**: packages (`com.luna.*`), classes,
   resources, the Room database file (`luna.db`), and the custom media-session commands. The GitHub
