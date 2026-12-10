@@ -106,7 +106,12 @@ class MiniPlayerDeviceTest {
         }
         onMain {
             controller.addListener(listener)
-            controller.setMediaItems(tones.map(MediaMapping::toMediaItem), 0, 0L)
+            // Track A carries test artwork and track B has none, so one skip shows the artwork-to-fallback change.
+            val artwork = DeviceTestSupport.testArtworkUri()
+            val items = tones.mapIndexed { i, song ->
+                MediaMapping.toMediaItem(if (i == 0) song.copy(artworkUri = artwork) else song.copy(artworkUri = null))
+            }
+            controller.setMediaItems(items, 0, 0L)
             controller.prepare()
             controller.play()
         }
@@ -123,9 +128,25 @@ class MiniPlayerDeviceTest {
         // Next button: real skip to the second track, and the button disables on the last one.
         rule.onNodeWithContentDescription("Next track").performClick()
         rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) { currentIndex == 1 }
+        // Frames across the artwork change (the palette cross-fades over about 450 ms).
+        for (k in 0..3) {
+            rule.waitForIdle()
+            DeviceTestSupport.screenshot("frame-api$sdk-next-$k")
+            Thread.sleep(120L)
+        }
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Next track").assertIsNotEnabled()
         DeviceTestSupport.screenshot("miniplayer-api$sdk-02-after-next")
+
+        // Play/pause: the real button toggles the real player.
+        rule.onNodeWithContentDescription("Pause").performClick()
+        rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) { !onMain { controller.isPlaying } }
+        rule.onNodeWithContentDescription("Play").assertIsDisplayed()
+        DeviceTestSupport.screenshot("frame-api$sdk-paused")
+        rule.onNodeWithContentDescription("Play").performClick()
+        rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) { onMain { controller.isPlaying } }
+        rule.waitForIdle()
+        DeviceTestSupport.screenshot("frame-api$sdk-resumed")
 
         // Swipe right on the bar goes back to the first track.
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performTouchInput { swipeRight() }
