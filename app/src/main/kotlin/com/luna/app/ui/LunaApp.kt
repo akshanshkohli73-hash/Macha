@@ -16,12 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -44,17 +44,15 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
     val tier = remember {
         GlassTierPolicy.tierFor(Build.VERSION.SDK_INT, reduceTransparency = false)
     }
-    // The navigation bar is handled once, on the column that holds the library (below). The list
-    // then only leaves room for the floating mini player, which sits above that inset.
-    // The space the floating mini player really covers, measured from its layout rather than a constant.
-    // Zero when no track is loaded, because the bar is then not composed.
+    // The library column ends above the navigation bar (navigationBarsPadding, applied once, below). The
+    // mini player floats over the bottom of the library and is padded above the bar by its own inset.
+    // The clearance the library needs is therefore the distance from the column's bottom edge up to the
+    // mini player's top edge, both measured from the same layout. It is zero when no track is loaded.
     val density = LocalDensity.current
-    var miniPlayerHeightPx by remember { mutableIntStateOf(0) }
-    // The measured bar also contains the navigation-bar inset it is padded by. That inset is removed here
-    // with the real inset value, because the library column already applies it once.
-    val navBarPx = WindowInsets.navigationBars.getBottom(density)
+    var columnBottomPx by remember { mutableFloatStateOf(0f) }
+    var miniTopPx by remember { mutableFloatStateOf(0f) }
     val miniClearance = if (playback.nowPlaying.song != null) {
-        with(density) { (miniPlayerHeightPx - navBarPx).coerceAtLeast(0).toDp() }
+        with(density) { (columnBottomPx - miniTopPx).coerceAtLeast(0f).toDp() }
     } else {
         0.dp
     }
@@ -73,6 +71,7 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
+                    .onGloballyPositioned { columnBottomPx = it.positionInParent().y + it.size.height }
                     .haze(hazeState),
             ) {
                 LibraryScreen(bottomInset = miniClearance)
@@ -86,7 +85,7 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .onSizeChanged { miniPlayerHeightPx = it.height },
+                    .onGloballyPositioned { miniTopPx = it.positionInParent().y },
             )
         }
     }

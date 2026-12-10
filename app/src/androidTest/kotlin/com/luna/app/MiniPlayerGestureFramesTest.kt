@@ -185,7 +185,8 @@ class MiniPlayerGestureFramesTest {
             val stage = stages.poll(30, TimeUnit.SECONDS) ?: error("gesture stalled")
             if (stage == "end") break
             when (stage) {
-                "begin" -> requireMoved(restLeft, direction, 0.04f * width, stage)
+                // Touch slop is consumed before the bar follows, so the first stage needs only a small move.
+                "begin" -> requireMoved(restLeft, direction, 0.02f * width, stage)
                 "held" -> requireMoved(restLeft, direction, 0.20f * width, stage)
                 "release" -> Unit // capture during the spring: the bar may still be moving
             }

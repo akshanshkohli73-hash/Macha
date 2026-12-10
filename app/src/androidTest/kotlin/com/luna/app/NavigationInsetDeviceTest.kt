@@ -140,6 +140,9 @@ class NavigationInsetDeviceTest {
             assertTrue("footer must be above the navigation bar: $log", footer.bottom <= rootHeight - navBottom)
             assertTrue("mini player must be above the navigation bar: $log", mini.bottom <= rootHeight - navBottom)
             assertTrue("footer must be on screen: $log", footer.top >= 0f && footer.bottom > footer.top)
+            // No unnecessary empty space: the gap is the footer's own bottom padding (16 dp), not a large void.
+            val sixteenDp = 16f * rule.activity.resources.displayMetrics.density
+            assertTrue("gap between footer and mini player should be about 16 dp: $log", mini.top - footer.bottom <= sixteenDp + 2f)
         } finally {
             if (original != null && original != overlay) setNavOverlay(original)
         }
