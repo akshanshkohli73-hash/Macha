@@ -72,16 +72,22 @@ object DeviceTestSupport {
     }
 
     /**
-     * Screenshots go to shared storage, not the app's own directory. Hypothesis, not yet verified on
-     * a device: takeScreenshot runs with shell rights and may be unable to write into the app's
-     * external files dir. The earlier run produced no files there. The logged `ok` value tests this.
-     * CI pulls this path.
+     * Writes a full-frame PNG into the app's private files dir, `files/evidence/`. The bitmap comes
+     * from UiAutomation inside this process, so no shell-side write is needed. Earlier attempts wrote
+     * through UiDevice.takeScreenshot(File) into app storage, and nothing was saved. CI reads the files
+     * with `adb shell run-as com.luna.app` (debuggable CI build only). Hypothesis: the external dir was
+     * unavailable on the emulator; the logcat line `LunaEvidence` records what was written.
      */
-    const val SCREENSHOT_DIR = "/sdcard/Download/luna-evidence"
-
     fun screenshot(name: String) {
-        val dir = File(SCREENSHOT_DIR).also { it.mkdirs() }
-        val ok = UiDevice.getInstance(instrumentation).takeScreenshot(File(dir, "$name.png"))
-        android.util.Log.i("LunaEvidence", "screenshot $name ok=$ok size=${File(dir, "$name.png").length()}")
+        val bitmap = instrumentation.uiAutomation.takeScreenshot()
+        if (bitmap == null) {
+            android.util.Log.w("LunaEvidence", "screenshot $name: UiAutomation returned no bitmap")
+            return
+        }
+        val dir = File(context.filesDir, "evidence").also { it.mkdirs() }
+        val file = File(dir, "$name.png")
+        file.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+        android.util.Log.i("LunaEvidence", "screenshot $name bytes=${file.length()} ${file.path}")
     }
 }
