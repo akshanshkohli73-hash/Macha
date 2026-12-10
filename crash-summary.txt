@@ -1,0 +1,13 @@
+12-10 15:06:30.652   697   813 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-10 15:06:30.652   697   813 E AndroidRuntime: Process: com.android.systemui, PID: 697
+12-10 15:06:30.652   697   813 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-10 15:06:30.652   697   813 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-10 15:06:30.652   697   813 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-10 15:06:30.652   697   813 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-10 15:06:30.652   697   813 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-10 15:06:30.652   697   813 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-10 15:06:30.652   697   813 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-10 15:06:30.652   697   813 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-10 15:06:30.656   493  6709 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-10 15:06:30.656   697   813 I Process : Sending signal. PID: 697 SIG: 9
+12-10 15:06:30.662   493   549 I system_server: Explicit concurrent copying GC freed 191739(7763KB) AllocSpace objects, 37(1508KB) LOS objects, 49% free, 14MB/29MB, paused 40us total 47.984ms
