@@ -76,8 +76,11 @@ fun LunaGlassSurface(
     val hazeModifier = if (tier == GlassTier.OPAQUE || hazeState == null) {
         Modifier
     } else {
-        val style = remember(tier, bodyTop, hazeState) {
+        val style = remember(tier, bodyTop, scheme.surface, hazeState) {
             HazeStyle(
+                // Haze requires an opaque base colour behind the blurred content (its blur path
+                // throws without one). Surface is the scheme's opaque base.
+                backgroundColor = scheme.surface,
                 tints = if (tier == GlassTier.BLUR) listOf(HazeTint(bodyTop.copy(alpha = 0.5f))) else emptyList(),
                 blurRadius = BlurRadius,
                 // Used when Haze cannot blur (API < 31 or no hardware acceleration). It is the scrim.
