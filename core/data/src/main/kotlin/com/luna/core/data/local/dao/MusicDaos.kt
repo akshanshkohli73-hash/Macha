@@ -76,6 +76,10 @@ interface PlaylistDao {
     @Query("SELECT * FROM playlists ORDER BY created_at DESC")
     fun allFlow(): Flow<List<PlaylistEntity>>
 
+    /** Every membership row in playlist order. Observed alongside [allFlow] so membership changes re-emit. */
+    @Query("SELECT * FROM playlist_songs ORDER BY position ASC")
+    fun membershipsFlow(): Flow<List<PlaylistSongEntity>>
+
     @Query("SELECT * FROM playlists WHERE id = :id")
     suspend fun getById(id: String): PlaylistEntity?
 

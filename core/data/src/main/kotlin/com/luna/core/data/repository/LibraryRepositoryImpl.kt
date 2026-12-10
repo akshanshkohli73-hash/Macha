@@ -8,6 +8,7 @@ import com.luna.core.data.local.dao.SongDao
 import com.luna.core.data.local.entity.PlayHistoryEntity
 import com.luna.core.data.local.entity.PlaylistEntity
 import com.luna.core.data.local.entity.PlaylistSongEntity
+import com.luna.core.data.local.assemblePlaylists
 import com.luna.core.data.local.toDomain
 import com.luna.core.data.local.toEntity
 import com.luna.core.domain.model.Album
@@ -16,6 +17,7 @@ import com.luna.core.domain.model.Playlist
 import com.luna.core.domain.model.Song
 import com.luna.core.domain.repository.LibraryRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.util.UUID
 import javax.inject.Inject
@@ -39,10 +41,9 @@ class LibraryRepositoryImpl @Inject constructor(
     override fun artists(): Flow<List<Artist>> =
         artistDao.allFlow().map { list -> list.map { it.toDomain() } }
 
+    // Both tables are observed: a change to membership (add or remove a song) must re-emit too.
     override fun playlists(): Flow<List<Playlist>> =
-        playlistDao.allFlow().map { rows ->
-            rows.map { row -> row.toDomain(playlistDao.songIdsFor(row.id)) }
-        }
+        combine(playlistDao.allFlow(), playlistDao.membershipsFlow(), ::assemblePlaylists)
 
     override fun likedSongs(): Flow<List<Song>> =
         songDao.likedFlow().map { list -> list.map { it.toDomain() } }

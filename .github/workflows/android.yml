@@ -123,7 +123,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [ 30, 34 ]
+        # 29 is the Android 10 compatibility route: the TONAL glass tier, no Haze blur.
+        api-level: [ 29, 30, 34 ]
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -54,4 +54,5 @@ class LibraryViewModel @Inject constructor(
     fun playFrom(songs: List<Song>, index: Int) = playback.play(songs, index)
     fun togglePlayPause() = playback.togglePlayPause()
     fun next() = playback.next()
+    fun previous() = playback.previous()
 }

@@ -7,6 +7,7 @@ import com.luna.core.domain.model.Song
 import com.luna.core.data.local.entity.AlbumEntity
 import com.luna.core.data.local.entity.ArtistEntity
 import com.luna.core.data.local.entity.PlaylistEntity
+import com.luna.core.data.local.entity.PlaylistSongEntity
 import com.luna.core.data.local.entity.SongEntity
 
 fun SongEntity.toDomain(): Song = Song(
@@ -33,3 +34,12 @@ fun Artist.toEntity(): ArtistEntity = ArtistEntity(id, name, artworkUri, albumCo
 
 fun PlaylistEntity.toDomain(songIds: List<String>): Playlist =
     Playlist(id, name, description, artworkUri, songIds, isSmart, createdAt)
+
+/**
+ * Joins playlist rows with their membership rows. [memberships] must already be ordered by
+ * position; the order is kept per playlist. Pure, so it is unit-tested without Room.
+ */
+fun assemblePlaylists(rows: List<PlaylistEntity>, memberships: List<PlaylistSongEntity>): List<Playlist> {
+    val songsByPlaylist = memberships.groupBy({ it.playlistId }, { it.songId })
+    return rows.map { row -> row.toDomain(songsByPlaylist[row.id].orEmpty()) }
+}

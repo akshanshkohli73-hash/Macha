@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -47,6 +48,8 @@ fun audioPermission(): String =
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
+    /** Space the floating mini player covers at the bottom; the list scrolls above it. */
+    bottomInset: Dp = 0.dp,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -123,7 +126,7 @@ fun LibraryScreen(
 
             else -> LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = spacing.xl),
+                contentPadding = PaddingValues(bottom = spacing.xl + bottomInset),
             ) {
                 itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
                     val isCurrent = playback.nowPlaying.song?.id == song.id
