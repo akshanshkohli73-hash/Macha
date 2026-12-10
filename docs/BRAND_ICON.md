@@ -18,6 +18,7 @@
 | `values/colors.xml` `ic_launcher_background` | Adaptive background: the artwork's edge colour | `#656D37` |
 | `mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml` | Adaptive icon: background colour plus foreground | — |
 | `core/playback/src/main/res/drawable/ic_stat_luna.xml` | Notification small icon: single-colour glyph, hand-drawn | 24 dp |
+| `drawable-nodpi/luna_launch_artwork.png` | Artwork for the pre-Android 12 window background (384 px) | — |
 | `drawable/luna_launch_background.xml` | Window background before Android 12 (artwork centred, 160 dp) | — |
 | `values-v31/themes.xml` | Android 12+ system splash: the adaptive icon on `#0E0E12` | — |
 
@@ -37,6 +38,13 @@ The manifest uses `@mipmap/ic_launcher` and `@mipmap/ic_launcher_round`. The pac
 - Monochrome layer (Android 13 themed icons): **not provided.** A silhouette of the character
   would need a new, approved design or a segmentation step. The lint notice about the missing
   monochrome tag remains open.
+
+## Resource qualifier trap
+
+`mipmap-anydpi-v26` matches every device at API 26 or above, including 29 and 30. So
+`@mipmap/ic_launcher` is an adaptive-icon XML there, not a PNG. A `<bitmap>` cannot load XML, which
+crashed the launch on API 29 and 30 (run 48587155951). Pre-Android 12 splash therefore uses a
+`drawable-nodpi` PNG.
 
 ## Notification icon
 

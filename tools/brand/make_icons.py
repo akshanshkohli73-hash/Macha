@@ -120,9 +120,19 @@ def superellipse_mask(s, n):
     return m
 
 
+def launch_artwork(src):
+    """Pre-Android 12 window background. A PNG, not @mipmap/ic_launcher: mipmap-anydpi-v26 also
+    matches API 26-30, where the mipmap resolves to an adaptive XML that <bitmap> cannot load
+    (that broke launch on API 29 and 30 in run 48587155951)."""
+    d = os.path.join(RES, "drawable-nodpi")
+    os.makedirs(d, exist_ok=True)
+    src.resize((384, 384), Image.LANCZOS).save(os.path.join(d, "luna_launch_artwork.png"), optimize=True)
+
+
 def main():
     src = load_source()
     write_legacy(src)
+    launch_artwork(src)
     fg = adaptive_foreground(src)
     previews(src, fg)
     print("icon resources written; background", "#%02X%02X%02X" % BACKGROUND)
