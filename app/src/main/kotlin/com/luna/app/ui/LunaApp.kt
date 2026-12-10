@@ -16,12 +16,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.luna.core.designsystem.components.LunaMiniPlayerHeight
 import com.luna.core.designsystem.glass.GlassTierPolicy
 import com.luna.core.designsystem.glass.LocalGlassTier
 import com.luna.core.designsystem.glass.LocalHazeState
@@ -43,7 +46,18 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
     }
     // The navigation bar is handled once, on the column that holds the library (below). The list
     // then only leaves room for the floating mini player, which sits above that inset.
-    val miniClearance = if (playback.nowPlaying.song != null) LunaMiniPlayerHeight + 16.dp else 0.dp
+    // The space the floating mini player really covers, measured from its layout rather than a constant.
+    // Zero when no track is loaded, because the bar is then not composed.
+    val density = LocalDensity.current
+    var miniPlayerHeightPx by remember { mutableIntStateOf(0) }
+    // The measured bar also contains the navigation-bar inset it is padded by. That inset is removed here
+    // with the real inset value, because the library column already applies it once.
+    val navBarPx = WindowInsets.navigationBars.getBottom(density)
+    val miniClearance = if (playback.nowPlaying.song != null) {
+        with(density) { (miniPlayerHeightPx - navBarPx).coerceAtLeast(0).toDp() }
+    } else {
+        0.dp
+    }
 
     CompositionLocalProvider(
         LocalGlassTier provides tier,
@@ -71,7 +85,8 @@ fun LunaApp(viewModel: LibraryViewModel = hiltViewModel()) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .onSizeChanged { miniPlayerHeightPx = it.height },
             )
         }
     }

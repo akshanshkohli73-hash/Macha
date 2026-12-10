@@ -168,7 +168,8 @@ fun LibraryScreen(
                 it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(spacing.l),
+                // The footer sits at the bottom of the column, where the mini player floats, so it gets the same clearance as the list.
+                modifier = Modifier.padding(start = spacing.l, top = spacing.l, end = spacing.l, bottom = spacing.l + bottomInset),
             )
         }
     }
