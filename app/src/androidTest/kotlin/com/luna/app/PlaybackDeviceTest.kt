@@ -184,6 +184,11 @@ class PlaybackDeviceTest {
         val iconId = context.resources.getIdentifier("ic_stat_luna", "drawable", context.packageName)
         assertTrue("ic_stat_luna must be packaged", iconId != 0)
         assertEquals("small icon must be ic_stat_luna, not the launcher artwork", iconId, notification.smallIcon.resId)
+        // SystemUI's MediaDataManager throws when this is null (the historical API 30 crash). Check the same call.
+        assertTrue(
+            "smallIcon must load a drawable, as SystemUI requires",
+            notification.smallIcon.loadDrawable(context) != null,
+        )
 
         val device = UiDevice.getInstance(instrumentation)
         device.openNotification()
