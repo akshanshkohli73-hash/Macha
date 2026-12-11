@@ -1,0 +1,36 @@
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: FATAL EXCEPTION: Thread-9
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: Process: com.luna.app, PID: 7073
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: java.lang.IllegalArgumentException: Targeted input event injection from pid 7073 was not directed at a window owned by uid 10195.
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3061)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.hardware.input.IInputManager$Stub$Proxy.injectInputEventToTarget(IInputManager.java:1557)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.hardware.input.InputManagerGlobal.injectInputEvent(InputManagerGlobal.java:1217)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.app.Instrumentation.syncInputTransactionsAndInjectEventIntoSelf(Instrumentation.java:1233)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at android.app.Instrumentation.sendPointerSync(Instrumentation.java:1218)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0$send(MiniPlayerGestureFramesTest.kt:168)
+12-11 15:04:59.353  7073  7316 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0(MiniPlayerGestureFramesTest.kt:185)
+12-11 15:01:06.751   517   547 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10117; state: DISABLED
+12-11 15:01:06.751   517   547 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10117; state: ENABLED
+12-11 15:01:06.757   517   620 I WindowManager: ANR in ActivityRecord{b5c61d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 15:01:06.757   517   548 W ActivityManager: Slow operation: 418ms so far, now at startProcess: done updating battery stats
+12-11 15:01:06.757   517   548 W ActivityManager: Slow operation: 418ms so far, now at startProcess: building log message
+12-11 15:01:06.757   517   548 I ActivityManager: Start proc 2682:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-11 15:01:06.757   517   548 W ActivityManager: Slow operation: 418ms so far, now at startProcess: starting to update pids map
+12-11 15:01:06.757   517   548 W ActivityManager: Slow operation: 418ms so far, now at startProcess: done updating pids map
+12-11 15:01:06.757   517   548 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10117; state: ENABLED
+12-11 15:01:06.758  1639  2713 I tflite  : Initialized TensorFlow Lite runtime.
+12-11 15:01:06.765  1265  1265 D CellBroadcastReceiver: onReceive Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+--
+12-11 15:01:22.494  2895  3615 D TrafficStats: tagSocket(102) with statsTag=0x1803, statsUid=10132
+12-11 15:01:22.495  2895  3615 D TrafficStats: tagSocket(101) with statsTag=0x1803, statsUid=10132
+12-11 15:01:22.497   517  2744 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-11 15:01:22.497   517  2744 E ActivityManager: PID: 1105
+12-11 15:01:22.497   517  2744 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 15:01:22.497   517  2744 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-11 15:01:22.497   517  2744 E ActivityManager: ErrorId: d5c18de5-1767-4e52-819a-556eaf8bd593
+12-11 15:01:22.497   517  2744 E ActivityManager: Frozen: false
+12-11 15:01:22.497   517  2744 E ActivityManager: Load: 14.08 / 3.12 / 1.02
+12-11 15:01:22.497   517  2744 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 15:01:22.497   517  2744 E ActivityManager: some avg10=17.29 avg60=4.41 avg300=0.98 total=3224505
