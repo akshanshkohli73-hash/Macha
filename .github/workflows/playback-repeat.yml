@@ -4,6 +4,11 @@ name: Playback repeat (D15)
 # CI so that its runs never cancel, or are cancelled by, the branch's normal CI run.
 on:
   workflow_dispatch:
+    inputs:
+      selftest:
+        description: 'Controlled failure: run 1 targets a missing test class, so the workflow must turn red'
+        type: boolean
+        default: false
 
 concurrency:
   group: playback-repeat-${{ github.ref }}
@@ -52,6 +57,9 @@ jobs:
       - name: Build instrumented-test APKs
         run: ./gradlew --no-daemon :app:assembleDebugAndroidTest
 
+      - name: Aggregator self-test (fixtures, including failing cases)
+        run: python3 tools/ci/test_aggregate_repeat.py
+
       - name: Generate synthetic test tones (not copyrighted audio)
         run: python3 tools/testdata/make_tones.py "$RUNNER_TEMP/tones"
 
@@ -60,6 +68,7 @@ jobs:
         env:
           TONES_DIR: ${{ runner.temp }}/tones
           REPEAT_RUNS: '5'
+          REPEAT_SELFTEST: ${{ inputs.selftest && 'fail' || '' }}
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
@@ -67,6 +76,11 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash tools/ci/repeat-playback.sh
+
+      - name: Repeat summary on the job page
+        if: always()
+        run: |
+          if [ -f evidence/repeat/summary.txt ]; then cat evidence/repeat/summary.txt >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Publish repeat evidence to a ci-evidence branch
         if: always()

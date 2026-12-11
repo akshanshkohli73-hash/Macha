@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Tests for aggregate-repeat.py. Run with: python3 tools/ci/test_aggregate_repeat.py
+
+Each case builds a fake evidence folder and checks the verdict. The failing cases must make the
+aggregator exit 1, so a red result cannot be produced by accident or hidden by a green one.
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+AGG = os.path.join(HERE, "aggregate-repeat.py")
+
+PASS_XML = """<?xml version="1.0"?><testsuite name="s" tests="2" failures="0" errors="0" skipped="0">
+<testcase classname="com.luna.app.PlaybackDeviceTest" name="a"/>
+<testcase classname="com.luna.app.PlaybackDeviceTest" name="b"/></testsuite>"""
+
+ASSERT_XML = """<?xml version="1.0"?><testsuite name="s" tests="2" failures="1" errors="0" skipped="0">
+<testcase classname="com.luna.app.PlaybackDeviceTest" name="a"/>
+<testcase classname="com.luna.app.PlaybackDeviceTest" name="shade">
+<failure message="shade must show a Previous button" type="java.lang.IllegalStateException">x</failure>
+</testcase></testsuite>"""
+
+ASSERT_ERR_XML = """<?xml version="1.0"?><testsuite name="s" tests="1" failures="1" errors="0" skipped="0">
+<testcase classname="c" name="t"><failure message="java.lang.AssertionError: expected:&lt;1&gt; but was:&lt;0&gt;" type="java.lang.AssertionError">x</failure></testcase></testsuite>"""
+
+INFRA_XML = """<?xml version="1.0"?><testsuite name="s" tests="1" failures="1" errors="0" skipped="0">
+<testcase classname="c" name="t"><failure message="DeadSystemException: The system died" type="x">x</failure></testcase></testsuite>"""
+
+SKIP_XML = """<?xml version="1.0"?><testsuite name="s" tests="2" failures="0" errors="0" skipped="1">
+<testcase classname="c" name="a"/><testcase classname="c" name="b"><skipped/></testcase></testsuite>"""
+
+
+def build(root, runs):
+    """runs: list of (xml or None, gradle_exit)."""
+    os.makedirs(root, exist_ok=True)
+    with open(os.path.join(root, "gradle-exits.txt"), "w") as f:
+        for i, (_, code) in enumerate(runs, 1):
+            f.write(f"run {i} exit {code}\n")
+    for i, (xml, _) in enumerate(runs, 1):
+        d = os.path.join(root, f"run-{i}")
+        os.makedirs(d, exist_ok=True)
+        if xml is not None:
+            with open(os.path.join(d, "TEST-x.xml"), "w") as f:
+                f.write(xml)
+
+
+def verdict(runs):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = os.path.join(tmp, "repeat")
+        build(root, runs)
+        proc = subprocess.run([sys.executable, AGG, root, "29", str(len(runs))], capture_output=True, text=True)
+        with open(os.path.join(root, "summary.txt")) as f:
+            summary = f.read()
+        return proc.returncode, proc.stdout, summary
+
+
+class AggregateTests(unittest.TestCase):
+    def test_all_pass_is_green(self):
+        code, out, _ = verdict([(PASS_XML, 0)] * 5)
+        self.assertEqual(0, code, out)
+        self.assertIn("Overall: PASSED", out)
+
+    def test_assertion_failure_turns_red_and_is_named(self):
+        code, out, summary = verdict([(PASS_XML, 0), (ASSERT_XML, 1)])
+        self.assertEqual(1, code)
+        self.assertIn("shade", summary)
+        self.assertIn("(exception: shade must show a Previous button)", summary)
+        self.assertIn("Overall: FAILED", summary)
+
+    def test_gradle_nonzero_with_passing_xml_still_red(self):
+        code, _, summary = verdict([(PASS_XML, 0), (PASS_XML, 1)])
+        self.assertEqual(1, code)
+        self.assertIn("| 2 | 1 |", summary)
+
+    def test_missing_report_is_red_and_called_infrastructure(self):
+        code, out, summary = verdict([(PASS_XML, 0), (None, 1)])
+        self.assertEqual(1, code)
+        self.assertIn("infrastructure", summary)
+
+    def test_exception_kind_for_non_assertion_failure(self):
+        code, _, summary = verdict([(ASSERT_XML, 1)])
+        self.assertEqual(1, code)
+        self.assertIn("exception", summary)
+
+    def test_assertion_error_text_is_classified_assertion(self):
+        code, _, summary = verdict([(ASSERT_ERR_XML, 1)])
+        self.assertEqual(1, code)
+        self.assertIn("(assertion:", summary)
+
+    def test_dead_system_is_infrastructure(self):
+        code, _, summary = verdict([(INFRA_XML, 1)])
+        self.assertEqual(1, code)
+        self.assertIn("(infrastructure:", summary)
+
+    def test_skipped_counted_but_not_red(self):
+        code, _, summary = verdict([(SKIP_XML, 0)])
+        self.assertEqual(0, code)
+        self.assertIn("| 1 | 0 | 1 | 0 | 1 |", summary)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
