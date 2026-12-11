@@ -1,0 +1,41 @@
+12-11 16:08:21.940   697   796 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-11 16:08:21.940   697   796 E AndroidRuntime: Process: com.android.systemui, PID: 697
+12-11 16:08:21.940   697   796 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-11 16:08:21.940   697   796 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-11 16:08:21.940   697   796 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-11 16:08:21.940   697   796 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-11 16:08:21.940   697   796 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-11 16:08:21.940   697   796 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-11 16:08:21.940   697   796 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-11 16:08:21.940   697   796 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-11 16:08:21.946   495  6075 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-11 16:08:21.948   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-11 16:08:21.948   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+--
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: Process: com.android.systemui, PID: 6124
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-11 16:09:30.998  6124  6146 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-11 16:09:31.000   495  6595 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-11 16:09:31.002   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-11 16:09:31.003   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+--
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: FATAL EXCEPTION: SysUiBg
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: Process: com.android.systemui, PID: 6601
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.loadMediaDataInBg(MediaDataManager.kt:363)
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager.access$loadMediaDataInBg(MediaDataManager.kt:89)
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: 	at com.android.systemui.media.MediaDataManager$loadMediaData$1.run(MediaDataManager.kt:241)
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:223)
+12-11 16:10:43.134  6601  6658 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-11 16:10:43.137  6601  6658 I Process : Sending signal. PID: 6601 SIG: 9
+12-11 16:10:43.137   495  7611 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+12-11 16:10:43.139   495   536 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
