@@ -291,7 +291,7 @@ class PlaybackDeviceTest {
     private fun dumpNotification(name: String) {
         val n = checkNotNull(DeviceTestSupport.mediaNotification()) { "notification missing for dump" }
         val icon = n.smallIcon
-        val iconEntry = if (icon.type == android.graphics.drawable.Icon.TYPE_RES) {
+        val iconEntry = if (icon.type == android.graphics.drawable.Icon.TYPE_RESOURCE) {
             runCatching { context.resources.getResourceEntryName(icon.resId) }.getOrDefault("unresolved")
         } else {
             "not a resource icon"
@@ -299,7 +299,7 @@ class PlaybackDeviceTest {
         val text = buildString {
             appendLine("channelId=${n.channelId}")
             appendLine("smallIcon.type=${icon.type} resId=${icon.resId} entry=$iconEntry")
-            appendLine("smallIcon.resPackage=${if (icon.type == android.graphics.drawable.Icon.TYPE_RES) icon.resPackage else "-"}")
+            appendLine("smallIcon.resPackage=${if (icon.type == android.graphics.drawable.Icon.TYPE_RESOURCE) icon.resPackage else "-"}")
             appendLine("smallIcon.loadDrawable(app context)=${icon.loadDrawable(context) != null}")
             appendLine("flags=${n.flags} postTime=${n.`when`}")
             appendLine("title=${n.extras.getCharSequence("android.title")}")
