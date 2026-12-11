@@ -1,0 +1,23 @@
+12-11 20:36:06.655  2707  2707 W .android.chrome: Unexpected CPU variant for x86: x86_64.
+12-11 20:36:06.655  2707  2707 W .android.chrome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-11 20:36:06.661   521   622 I WindowManager: ANR in ActivityRecord{874fbf5 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 20:36:06.663  1097  1145 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.activities.MusicActivity}
+12-11 20:36:06.664   521   521 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10148; state: DISABLED
+12-11 20:36:06.665   521   552 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10148; state: ENABLED
+12-11 20:36:06.665   521   521 W Looper  : Slow dispatch took 205ms main h=android.os.Handler c=com.android.internal.infra.ServiceConnector$Impl$$ExternalSyntheticLambda2@d9bd564 m=0
+12-11 20:36:06.668   521   521 W Looper  : Slow delivery took 201ms main h=com.android.server.power.Notifier$NotifierHandler c=null m=7
+12-11 20:36:06.677   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-11 20:36:06.687   834   888 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-11 20:36:06.776  2707  2707 E .android.chrome: Not starting debugger since process cannot load the jdwp agent.
+--
+12-11 20:36:24.166  1429  3525 I WakefulBroadcastRcvr: Processing wakeful broadcast: BootOrGmsUpdated
+12-11 20:36:24.175   521  2773 I ActivityManager: Done dumping
+12-11 20:36:24.189   521  2773 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-11 20:36:24.189   521  2773 E ActivityManager: PID: 1097
+12-11 20:36:24.189   521  2773 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 20:36:24.189   521  2773 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-11 20:36:24.189   521  2773 E ActivityManager: ErrorId: 1ce0b1e3-bf43-4871-9558-ceb7c871df75
+12-11 20:36:24.189   521  2773 E ActivityManager: Frozen: false
+12-11 20:36:24.189   521  2773 E ActivityManager: Load: 11.55 / 2.55 / 0.83
+12-11 20:36:24.189   521  2773 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 20:36:24.189   521  2773 E ActivityManager: some avg10=12.31 avg60=3.07 avg300=0.68 total=2472737

@@ -1,0 +1,7 @@
+channelId=default_channel_id
+smallIcon.type=1 resId=- entry=not a resource icon
+smallIcon.resPackage=-
+smallIcon.loadDrawable(app context)=true
+flags=72 postTime=1797021672399
+title=luna-test-tone-a
+actions=[Seek to previous item, Pause, Seek to next item]
