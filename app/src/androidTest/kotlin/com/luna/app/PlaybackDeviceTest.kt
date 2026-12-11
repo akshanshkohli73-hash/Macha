@@ -230,13 +230,9 @@ class PlaybackDeviceTest {
             android.graphics.drawable.Icon.TYPE_BITMAP,
             posted.type,
         )
-        val postedPixels = posted.bitmap.let { bmp ->
-            IntArray(bmp.width * bmp.height).also { bmp.getPixels(it, 0, bmp.width, 0, 0, bmp.width, bmp.height) }
-        }
-        val expected = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
-        context.getDrawable(iconId)!!.apply { setBounds(0, 0, 96, 96) }.draw(android.graphics.Canvas(expected))
-        val expectedPixels = IntArray(96 * 96).also { expected.getPixels(it, 0, 96, 0, 0, 96, 96) }
-        assertEquals("posted icon must be 96x96", 96 * 96, postedPixels.size)
+        // Read the posted icon the way SystemUI draws it: loadDrawable, then rasterised at 96x96.
+        val postedPixels = rasterise(checkNotNull(posted.loadDrawable(context)) { "posted icon must load a drawable" })
+        val expectedPixels = rasterise(checkNotNull(context.getDrawable(iconId)) { "ic_stat_luna must load" })
         // The posted icon went through a parcel (PNG), so edge pixels can differ by rounding. Shape is compared
         // on alpha with a small tolerance; any larger difference is a different glyph and fails.
         val alphaMismatch = postedPixels.indices.count { i ->
@@ -373,6 +369,14 @@ class PlaybackDeviceTest {
     }
 
     // --- helpers -----------------------------------------------------------------------------
+
+    /** Draws a drawable at 96x96 into a bitmap and returns its ARGB pixels. */
+    private fun rasterise(drawable: android.graphics.drawable.Drawable): IntArray {
+        val bitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        drawable.setBounds(0, 0, 96, 96)
+        drawable.draw(android.graphics.Canvas(bitmap))
+        return IntArray(96 * 96).also { bitmap.getPixels(it, 0, 96, 0, 0, 96, 96) }
+    }
 
     /** What the posted notification actually contains: the same fields SystemUI reads. */
     private fun dumpNotification(name: String) {
