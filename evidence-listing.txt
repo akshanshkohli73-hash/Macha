@@ -1,0 +1,27 @@
+total 5132
+-rwx------ 1 u0_a161 u0_a161 129465 2026-12-11 14:02 appinfo-api30.png
+-rwx------ 1 u0_a161 u0_a161  69169 2026-12-11 14:03 frame-api30-next-0.png
+-rwx------ 1 u0_a161 u0_a161  67642 2026-12-11 14:03 frame-api30-next-1.png
+-rwx------ 1 u0_a161 u0_a161  67642 2026-12-11 14:03 frame-api30-next-2.png
+-rwx------ 1 u0_a161 u0_a161  67690 2026-12-11 14:03 frame-api30-next-3.png
+-rwx------ 1 u0_a161 u0_a161  69909 2026-12-11 14:03 frame-api30-paused.png
+-rwx------ 1 u0_a161 u0_a161  69454 2026-12-11 14:03 frame-api30-resumed.png
+-rwx------ 1 u0_a161 u0_a161 309572 2026-12-11 14:03 glass-opaque-dark-api30.png
+-rwx------ 1 u0_a161 u0_a161 324330 2026-12-11 14:03 glass-tonal-dark-api30.png
+-rwx------ 1 u0_a161 u0_a161 323483 2026-12-11 14:03 glass-tonal-light-api30.png
+-rwx------ 1 u0_a161 u0_a161 543378 2026-12-11 14:03 library-background-api30.png
+-rwx------ 1 u0_a161 u0_a161 542734 2026-12-11 14:03 library-playbackdevice-api30.png
+-rwx------ 1 u0_a161 u0_a161 353350 2026-12-11 14:03 mini-artwork-tonal-dark-api30.png
+-rwx------ 1 u0_a161 u0_a161  97003 2026-12-11 14:03 miniplayer-api30-01-playing.png
+-rwx------ 1 u0_a161 u0_a161  67727 2026-12-11 14:03 miniplayer-api30-02-after-next.png
+-rwx------ 1 u0_a161 u0_a161  74327 2026-12-11 14:03 nav-api30-gesture-footer.png
+-rwx------ 1 u0_a161 u0_a161    208 2026-12-11 14:03 nav-api30-gesture-measure.txt
+-rwx------ 1 u0_a161 u0_a161  73522 2026-12-11 14:03 nav-api30-threebutton-footer.png
+-rwx------ 1 u0_a161 u0_a161    216 2026-12-11 14:03 nav-api30-threebutton-measure.txt
+-rwx------ 1 u0_a161 u0_a161 110242 2026-12-11 14:03 notification-api30.png
+-rwx------ 1 u0_a161 u0_a161   1188 2026-12-11 14:03 playback-api30-timeline.txt
+-rwx------ 1 u0_a161 u0_a161 354153 2026-12-11 14:03 swipe-api30-1-rest.png
+-rwx------ 1 u0_a161 u0_a161 350673 2026-12-11 14:03 swipe-api30-2-begin.png
+-rwx------ 1 u0_a161 u0_a161 321453 2026-12-11 14:03 swipe-api30-3-drag-held.png
+-rwx------ 1 u0_a161 u0_a161 354153 2026-12-11 14:03 swipe-api30-4-release.png
+-rwx------ 1 u0_a161 u0_a161 354153 2026-12-11 14:03 swipe-api30-5-settled.png

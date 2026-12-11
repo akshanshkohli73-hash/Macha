@@ -1,0 +1,5 @@
+mode=gesture overlay=com.android.internal.systemui.navbar.gestural sdk=30
+rootHeightPx=2400.0 navigationBarBottomPx=42.0
+footer top=2084.0 bottom=2127.0
+mini   top=2169.0 bottom=2337.0
+gapFooterToMiniPx=42.0
