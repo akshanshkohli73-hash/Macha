@@ -1,0 +1,11 @@
+# D15 repeated playback, API 29
+
+| run | gradle exit | passed | failed | skipped | failing test (kind: message) |
+|---|---|---|---|---|---|
+| 1 | 1 | 0 | 1 | 0 | com.luna.app.DoesNotExistSelfTest.initializationError (exception: java.lang.RuntimeException: Failed loading specified test class 'com.luna.app.DoesNotExistSelfTest') |
+| 2 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (assertion: java.lang.AssertionError: Timed out after 15000ms waiting for: queue moves back to track one from shade) |
+| 3 | 0 | 8 | 0 | 0 | none |
+| 4 | 0 | 8 | 0 | 0 | none |
+| 5 | 0 | 8 | 0 | 0 | none |
+
+Overall: FAILED. A non-zero Gradle exit, a failed test, or a missing report makes it FAILED.
