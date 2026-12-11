@@ -185,11 +185,12 @@ class MiniPlayerGestureFramesTest {
             send(MotionEvent.ACTION_DOWN, x0)
             glide(x0, x0 + direction * 0.08f * width, 8, probe = "begin-step")
             stage("begin")
-            // The held stage is 45% of the bar's width. Touch slop (about 40 px) is consumed before the bar
-            // follows, so this leaves the bar past the 25% commit threshold, as a real drag does.
-            glide(x0 + direction * 0.08f * width, x0 + direction * 0.45f * width, 16, probe = "held-step")
+            // The finger keeps going to 70% of the bar's width. Measured on the emulator, the bar follows only
+            // part of the finger (see the probe lines), so 45% of the finger did not reach the 25% bar threshold.
+            // The held stage is still judged on the bar: it must be past the production threshold.
+            glide(x0 + direction * 0.08f * width, x0 + direction * 0.70f * width, 28, probe = "held-step")
             stage("held")
-            send(MotionEvent.ACTION_UP, x0 + direction * 0.45f * width)
+            send(MotionEvent.ACTION_UP, x0 + direction * 0.70f * width)
             stage("release")
             stages.put("end")
         }

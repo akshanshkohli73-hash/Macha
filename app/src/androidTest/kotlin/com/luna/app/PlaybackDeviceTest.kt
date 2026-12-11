@@ -4,6 +4,9 @@ package com.luna.app
 import android.content.ComponentName
 import android.media.AudioManager
 import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.room.Room
@@ -25,7 +28,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.BeforeClass
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestName
 import org.junit.runner.RunWith
 import java.util.concurrent.TimeUnit
 
@@ -45,6 +50,13 @@ class PlaybackDeviceTest {
     private lateinit var db: MusicDatabase
     private lateinit var controller: MediaController
     private lateinit var tones: List<Song>
+
+    /** Listener timeline for each test, written to the evidence folder in tearDown (see record()). */
+    private val timeline = mutableListOf<String>()
+    private var timelineStartMs = 0L
+
+    @get:Rule
+    val testName = TestName()
 
     companion object {
         @JvmStatic
@@ -69,10 +81,33 @@ class PlaybackDeviceTest {
         assertEquals("Two tone songs should be in the library", 2, tones.size)
 
         controller = connect()
+        timelineStartMs = System.currentTimeMillis()
+        onMain {
+            controller.addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) = record("playbackState=${stateName(playbackState)}")
+                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) =
+                    record("playWhenReady=$playWhenReady reason=$reason")
+                override fun onIsPlayingChanged(isPlaying: Boolean) = record("isPlaying=$isPlaying")
+                override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) =
+                    record("mediaItem=${mediaItem?.mediaMetadata?.title} reason=$reason")
+                override fun onPlayerError(error: PlaybackException) = record("playerError=${error.errorCodeName}")
+            })
+        }
     }
 
     @After
     fun tearDown() {
+        // Final state from the controller, so every run records the same fields, pass or fail.
+        val snapshot = onMain {
+            "index=${controller.currentMediaItemIndex} item=${controller.currentMediaItem?.mediaMetadata?.title} " +
+                "playWhenReady=${controller.playWhenReady} playbackState=${stateName(controller.playbackState)} " +
+                "isPlaying=${controller.isPlaying} playerError=${controller.playerError?.errorCodeName}"
+        }
+        record("final $snapshot")
+        DeviceTestSupport.writeText(
+            "playback-${testName.methodName}-api${android.os.Build.VERSION.SDK_INT}",
+            synchronized(timeline) { timeline.joinToString("\n", postfix = "\n") },
+        )
         onMain { controller.release() }
         db.close()
     }
@@ -213,7 +248,10 @@ class PlaybackDeviceTest {
         shadeButton(device, "Pause").click()
         waitFor("pause from shade") { !isPlaying }
         device.openNotification()
-        assertTrue("shade must offer Play after pausing", device.wait(Until.hasObject(By.text("Play")), 5_000))
+        assertTrue(
+            "shade must offer Play after pausing",
+            device.wait(Until.hasObject(By.desc("Play")), 5_000) || device.wait(Until.hasObject(By.text("Play")), 2_000),
+        )
         DeviceTestSupport.screenshot("notification-shade-api$sdk-paused")
 
         shadeButton(device, "Play").click()
@@ -231,8 +269,26 @@ class PlaybackDeviceTest {
 
     // --- helpers -----------------------------------------------------------------------------
 
+    private fun record(event: String) = synchronized(timeline) {
+        timeline += "t=${System.currentTimeMillis() - timelineStartMs}ms $event"
+    }
+
+    private fun stateName(state: Int) = when (state) {
+        Player.STATE_IDLE -> "IDLE"
+        Player.STATE_BUFFERING -> "BUFFERING"
+        Player.STATE_READY -> "READY"
+        Player.STATE_ENDED -> "ENDED"
+        else -> "UNKNOWN($state)"
+    }
+
+    /**
+     * The shade's media buttons are icons. Their accessible name is the action title, so match the
+     * description first, then the text.
+     */
     private fun shadeButton(device: UiDevice, title: String) =
-        checkNotNull(device.wait(Until.findObject(By.text(title)), 5_000)) { "shade must show a $title button" }
+        checkNotNull(
+            device.wait(Until.findObject(By.desc(title)), 5_000) ?: device.wait(Until.findObject(By.text(title)), 2_000),
+        ) { "shade must show a $title button" }
 
     private fun connect(): MediaController {
         val token = SessionToken(context, ComponentName(context, LunaPlaybackService::class.java))
