@@ -8,9 +8,9 @@ enum class SwipeOutcome { NEXT, PREVIOUS, NONE }
 /**
  * Decides the result of a drag on the mini player. Pure, so it is unit-tested without Compose.
  *
- * Adapted from the decision in Vivi's `AppleMiniPlayer` (GPL-3.0; see docs/SOURCE_MANIFEST.md). Luna
- * changes: the velocity comes from the drag gesture rather than from total distance over time, and a
- * swipe that cannot move (no next or previous item) never commits.
+ * Inspired by the commit decision in Vivi's `AppleMiniPlayer` (GPL-3.0; see docs/SOURCE_MANIFEST.md).
+ * Vivi uses a sigmoid distance threshold. This code uses a fixed 25% distance and a velocity taken from
+ * the drag gesture, and a swipe that cannot move (no next or previous item) never commits. No code is copied.
  *
  * Sign convention: a negative [offsetPx] means the content was dragged left, which means "next".
  */

@@ -212,6 +212,13 @@ class MiniPlayerGestureFramesTest {
                 "held" -> requireMoved(restLeft, direction, 0.25f * width, stage)
                 "release" -> Unit // capture during the spring: the bar may still be moving
             }
+            if (stage == "held") {
+                // Settle probe: the same finger position, read again after the frames have drawn. If the bar
+                // catches up, the earlier read was stale. If it does not, the drag itself is short.
+                Thread.sleep(600L)
+                rule.waitForIdle()
+                log += "settle-held barMoved=${(barBounds().left - restLeft) * direction}"
+            }
             val bounds = barBounds()
             val first = DeviceTestSupport.captureHash()
             val second = DeviceTestSupport.captureHash()

@@ -50,11 +50,13 @@ Licence of all adapted code here: **GPL-3.0** (Vivi Music). Luna is GPL-3.0-or-l
 
 | Luna file | Origin | Notes |
 |---|---|---|
-| `core/design-system/.../components/ArtworkPalette.kt` | Adapted concept. Concept from Vivi `AppleMiniPlayer.kt` (`gradientColors` palette state, `66cae8d`, header "vivimusic Project (C) 2026, GPL-3.0"). **A line-by-line comparison against Vivi has not been done; the earlier statement that no code was copied is withdrawn until it is.** | Palette extraction uses `androidx.palette` 1.0.0 (Apache-2.0), already in the version catalog. Weights and rules are Luna's own. |
+| `core/design-system/.../components/ArtworkPalette.kt` | **Independent implementation, design inspiration from Vivi. Not copied.** Vivi source inspected at `66cae8d`: `app/src/main/kotlin/com/music/vivi/ui/player/MiniPlayer.kt`, `MiniPlayerColorExtractor` (lines 1055–1109) and `MiniPlayerBackgroundLayer` (lines 1111–1200), both under the header \"vivimusic Project (C) 2026, Licensed under GPL-3.0\". Vivi takes the extracted colours from a `LaunchedEffect` keyed on the media id, uses `maximumColorCount(8)`, `resizeBitmapArea(100*100)`, a `PlayerColorExtractor.extractGradientColors` helper, and no cache or debounce. It never clears the colours when a track has no thumbnail, so the previous track's gradient stays. Luna's file shares only the `androidx.palette` API, and it differs in every rule: decode by `inSampleSize`, 16 colours, Luna's own tint weights, an LRU cache by URI, a 150 ms debounce, a reset to null when the URI changes, and a 450 ms colour animation. No Vivi line appears in this file. | `androidx.palette` 1.0.0 (Apache-2.0), already in the version catalog. The weights are Luna's own. |
+| `core/design-system/.../components/MiniPlayerSwipe.kt` | Inspired by the commit decision in Vivi `AppleMiniPlayer.kt` (GPL-3.0, `66cae8d`), which uses a sigmoid distance threshold. Luna does not use that formula. Luna uses a fixed 25% of the bar width, plus a fling velocity of 600 dp/s. The code is Luna's own. | No code taken. The comparison is by reading only. |
+| `app/src/main/res/values/themes.xml`, `app/src/main/kotlin/com/luna/app/MainActivity.kt` | Luna's own. Uses AndroidX `core-splashscreen` 1.0.1 (Apache-2.0), added to `libs.versions.toml`. | The splash shows the exact Macha artwork (`@mipmap/ic_launcher`) on `#0E0E12`. The pre-Android 12 window drawable and its 384 px artwork copy were removed, because the library draws the same splash on API 24–30. |
 | `app/src/main/res/mipmap-*/ic_launcher*.png`, `drawable-nodpi/ic_launcher_foreground.png` | Derived from the supplied Macha artwork (`brand/macha-icon-original-1254.png`), by `tools/brand/make_icons.py`. | Not from Vivi or Echo. Brand asset supplied by the project. |
 | `core/playback/src/main/res/drawable/ic_stat_luna.xml` | Hand-drawn for Luna. | Not from any upstream. |
 | `app/src/androidTest/assets/macha-artwork-512.png` | Downscaled copy of the brand artwork. | Test-only. Not in the production APK. |
 
-Vivi `AppleMiniPlayer.kt` remains the only adapted component. Its GPL-3.0 header is kept in
-`LunaMiniPlayer.kt`.
+Vivi `AppleMiniPlayer.kt` remains the only adapted component, together with its swipe decision in `MiniPlayerSwipe.kt`.
+Its GPL-3.0 header is kept in `LunaMiniPlayer.kt`. `ArtworkPalette.kt` is an independent implementation (see row above).
 

@@ -8,6 +8,9 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
 import com.luna.core.common.result.LunaResult
 import com.luna.core.data.local.MusicDatabase
 import com.luna.core.data.repository.LibraryRepositoryImpl
@@ -167,7 +170,64 @@ class PlaybackDeviceTest {
         waitFor("first track playing again") { isPlaying }
     }
 
+    /**
+     * Real notification shade (SystemUI, not the Media3 intent): the small icon must be the monochrome
+     * ic_stat_luna, and the shade must show the current track.
+     */
+    @Test
+    fun notificationShadeShowsMonochromeSmallIconAndTrack() {
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+        waitFor("media-session notification") { DeviceTestSupport.mediaNotification() != null }
+
+        val notification = checkNotNull(DeviceTestSupport.mediaNotification())
+        val iconId = context.resources.getIdentifier("ic_stat_luna", "drawable", context.packageName)
+        assertTrue("ic_stat_luna must be packaged", iconId != 0)
+        assertEquals("small icon must be ic_stat_luna, not the launcher artwork", iconId, notification.smallIcon.resId)
+
+        val device = UiDevice.getInstance(instrumentation)
+        device.openNotification()
+        assertTrue("shade must show the current track title", device.wait(Until.hasObject(By.text(tones[0].title)), 10_000))
+        DeviceTestSupport.screenshot("notification-shade-api${android.os.Build.VERSION.SDK_INT}-playing")
+        device.pressBack()
+    }
+
+    /**
+     * Pause, resume and skip pressed on the real shade buttons. Each step checks the player state, not
+     * only the button.
+     */
+    @Test
+    fun notificationShadeButtonsPauseResumeAndSkip() {
+        val sdk = android.os.Build.VERSION.SDK_INT
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+        waitFor("media-session notification") { DeviceTestSupport.mediaNotification() != null }
+        val device = UiDevice.getInstance(instrumentation)
+
+        device.openNotification()
+        shadeButton(device, "Pause").click()
+        waitFor("pause from shade") { !isPlaying }
+        device.openNotification()
+        assertTrue("shade must offer Play after pausing", device.wait(Until.hasObject(By.text("Play")), 5_000))
+        DeviceTestSupport.screenshot("notification-shade-api$sdk-paused")
+
+        shadeButton(device, "Play").click()
+        waitFor("resume from shade") { isPlaying }
+
+        device.openNotification()
+        shadeButton(device, "Next").click()
+        waitFor("skip to next from shade") { currentIndex == 1 }
+        waitFor("second track playing after skip") { isPlaying }
+        device.openNotification()
+        assertTrue("shade must show the skipped-to track", device.wait(Until.hasObject(By.text(tones[1].title)), 5_000))
+        DeviceTestSupport.screenshot("notification-shade-api$sdk-after-skip")
+        device.pressBack()
+    }
+
     // --- helpers -----------------------------------------------------------------------------
+
+    private fun shadeButton(device: UiDevice, title: String) =
+        checkNotNull(device.wait(Until.findObject(By.text(title)), 5_000)) { "shade must show a $title button" }
 
     private fun connect(): MediaController {
         val token = SessionToken(context, ComponentName(context, LunaPlaybackService::class.java))
