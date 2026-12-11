@@ -1,0 +1,5 @@
+run 1 gradle_exit=1 tests="8" failures="1" errors="0"
+run 2 gradle_exit=1 tests="8" failures="1" errors="0"
+run 3 gradle_exit=1 tests="8" failures="1" errors="0"
+run 4 gradle_exit=1 tests="8" failures="1" errors="0"
+run 5 gradle_exit=1 tests="8" failures="1" errors="0"
