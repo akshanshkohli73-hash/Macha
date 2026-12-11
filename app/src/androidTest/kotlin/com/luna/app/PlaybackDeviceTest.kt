@@ -257,12 +257,17 @@ class PlaybackDeviceTest {
         shadeButton(device, "Play").click()
         waitFor("resume from shade") { isPlaying }
 
+        // The compact shade shows Previous and Pause only (Next is in the expanded view). Skip backwards from
+        // the second track, so the test presses a control the shade really shows.
+        onMain { controller.seekToNextMediaItem() }
+        waitFor("second track") { currentIndex == 1 }
+        waitFor("second track playing") { isPlaying }
         device.openNotification()
-        shadeButton(device, "Next").click()
-        waitFor("skip to next from shade") { currentIndex == 1 }
-        waitFor("second track playing after skip") { isPlaying }
+        shadeButton(device, "Previous").click()
+        waitFor("skip to previous from shade") { currentIndex == 0 }
+        waitFor("first track playing after skip") { isPlaying }
         device.openNotification()
-        assertTrue("shade must show the skipped-to track", device.wait(Until.hasObject(By.text(tones[1].title)), 5_000))
+        assertTrue("shade must show the skipped-to track", device.wait(Until.hasObject(By.text(tones[0].title)), 5_000))
         DeviceTestSupport.screenshot("notification-shade-api$sdk-after-skip")
         device.pressBack()
     }

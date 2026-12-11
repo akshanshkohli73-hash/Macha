@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     permissions:
-      contents: read
+      contents: write   # publishes the repeat evidence to an orphan ci-evidence/* branch only
     strategy:
       fail-fast: false
       matrix:
@@ -67,6 +67,12 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash tools/ci/repeat-playback.sh
+
+      - name: Publish repeat evidence to a ci-evidence branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/publish-evidence.sh "${{ matrix.api-level }}"
 
       - name: Upload repeat evidence
         if: always()

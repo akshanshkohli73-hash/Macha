@@ -43,12 +43,18 @@ for i in $(seq 1 "$RUNS"); do
   tests=$(grep -ho 'tests="[0-9]*"' "$dir"/*.xml 2>/dev/null | head -1)
   fails=$(grep -ho 'failures="[0-9]*"' "$dir"/*.xml 2>/dev/null | head -1)
   errs=$(grep -ho 'errors="[0-9]*"' "$dir"/*.xml 2>/dev/null | head -1)
-  echo "run ${i} gradle_exit=${code} ${tests} ${fails} ${errs}" >> evidence/repeat/summary.txt
+  line="run ${i} gradle_exit=${code} ${tests} ${fails} ${errs}"
+  echo "$line" >> evidence/repeat/summary.txt
+  echo "::notice title=D15 ${i}/${RUNS}::${line}"
+  # Keep the per-run timelines in evidence/screens, which publish-evidence.sh uploads to the ci-evidence branch.
+  mkdir -p evidence/screens
+  for f in "$dir"/playback-*.txt; do [ -f "$f" ] && cp "$f" "evidence/screens/run-${i}-$(basename "$f")"; done
   grep -E "What went wrong|AssertionError|Exception:" "repeat-gradle-$i.log" | head -5 >> "$dir/failure-lines.txt" 2>/dev/null || true
   echo "== run ${i} finished: gradle exit ${code}"
 done
 
 adb logcat -d -v threadtime > evidence/repeat/logcat.txt 2>&1 || true
 grep -A12 "FATAL EXCEPTION" evidence/repeat/logcat.txt | head -90 > evidence/repeat/crash-summary.txt || true
+cp evidence/repeat/summary.txt evidence/screens/repeat-summary.txt
 cat evidence/repeat/summary.txt
 exit 0
