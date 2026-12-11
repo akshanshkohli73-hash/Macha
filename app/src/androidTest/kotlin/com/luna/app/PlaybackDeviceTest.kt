@@ -304,13 +304,16 @@ class PlaybackDeviceTest {
      */
     private fun openShadeShowing(device: UiDevice, title: String, step: String) {
         val api = apiLevel()
-        if (device.hasObject(By.pkg("com.android.systemui").text(title))) return
+        // The card is matched by the Luna test-tone prefix: the track can change while the shade is being
+        // used (the queue is asserted separately), and an exact track title would then time out for no reason.
+        val card = By.pkg("com.android.systemui").textContains("luna-test-tone")
+        if (device.hasObject(card)) return
         // Fixed short pauses instead of waitForIdle(): on API 34 waitForIdle blocked for its full timeout.
         device.pressHome()
         SystemClock.sleep(400)
         device.openNotification()
         SystemClock.sleep(400)
-        val shown = device.wait(Until.hasObject(By.pkg("com.android.systemui").text(title)), 10_000)
+        val shown = device.wait(Until.hasObject(card), 10_000)
         // Evidence is written only on failure: a node dump takes seconds on API 34 and the track budget is 20 s.
         if (!shown) {
             dumpShadeNodes(device, "shade-nodes-api$api-$step")
