@@ -1,0 +1,36 @@
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: FATAL EXCEPTION: Thread-9
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: Process: com.luna.app, PID: 6931
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: java.lang.IllegalArgumentException: Targeted input event injection from pid 6931 was not directed at a window owned by uid 10195.
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3061)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.hardware.input.IInputManager$Stub$Proxy.injectInputEventToTarget(IInputManager.java:1557)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.hardware.input.InputManagerGlobal.injectInputEvent(InputManagerGlobal.java:1217)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.app.Instrumentation.syncInputTransactionsAndInjectEventIntoSelf(Instrumentation.java:1233)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at android.app.Instrumentation.sendPointerSync(Instrumentation.java:1218)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0$send(MiniPlayerGestureFramesTest.kt:168)
+12-11 15:47:18.871  6931  7260 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0(MiniPlayerGestureFramesTest.kt:185)
+12-11 15:44:35.872  1860  2809 W earchbox:search: Long monitor contention with owner Blocking Thread #12 (2811) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=0 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 208ms
+12-11 15:44:35.875  1860  2777 W earchbox:search: Long monitor contention with owner Blocking Thread #12 (2811) at void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c)(PG:16) waiters=2 in void com.google.android.apps.gsa.j.d.d(com.google.android.apps.gsa.j.c) for 206ms
+12-11 15:44:35.882   523   671 I WindowManager: ANR in ActivityRecord{e9347ea u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 15:44:35.885  1512  1512 D Backup  : [BackupScheduler] Setting backup scheduler enabled=false due to desired state 4
+12-11 15:44:35.901  1134  1134 D AutofillManager: Fill dialog is enabled:false, hints=[]
+12-11 15:44:35.906  1361  1361 W ActivityThread: getPackageInfo() called with an older ApplicationInfo than the cached version for package com.google.android.cellbroadcastreceiver
+12-11 15:44:35.906  1361  1361 D CellBroadcastReceiver: onReceive Intent { act=android.telephony.action.DEFAULT_SMS_SUBSCRIPTION_CHANGED flg=0x21000010 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-11 15:44:35.906  1361  1361 D CellBroadcastReceiver: mockmodem is running? = false
+12-11 15:44:35.906  1361  1361 D CellBroadcastReceiver: Start Cell Broadcast configuration for intent=ACTION_ENABLE_CHANNELS
+12-11 15:44:35.909  1091  1091 W ActivityThread: getPackageInfo() called with an older ApplicationInfo than the cached version for package com.android.settings
+12-11 15:44:35.910  1091  1091 I SimDialogProhibitService: No SimDialogActivity for dismiss.
+--
+12-11 15:44:42.463  1641  2205 I AstreaHttpConnection: Started download from url='https://storage.googleapis.com/captions/sound_recognition_v1.zip'
+12-11 15:44:42.518  1134  2106 D EGL_emulation: app_time_stats: avg=706.95ms min=22.12ms max=2624.09ms count=5
+12-11 15:44:42.551   523  2945 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-11 15:44:42.551   523  2945 E ActivityManager: PID: 1134
+12-11 15:44:42.551   523  2945 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 15:44:42.551   523  2945 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-11 15:44:42.551   523  2945 E ActivityManager: ErrorId: b9c47f6b-685e-4b2b-8a61-9a04f25e5109
+12-11 15:44:42.551   523  2945 E ActivityManager: Frozen: false
+12-11 15:44:42.551   523  2945 E ActivityManager: Load: 8.09 / 1.76 / 0.57
+12-11 15:44:42.551   523  2945 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 15:44:42.551   523  2945 E ActivityManager: some avg10=15.15 avg60=3.28 avg300=0.71 total=2453372
