@@ -1,0 +1,25 @@
+t=1ms mediaItem=luna-test-tone-a reason=3
+t=1ms playbackState=BUFFERING
+t=1ms isPlaying=false
+t=98ms playbackState=READY
+t=98ms isPlaying=true
+t=12686ms mediaItem=luna-test-tone-b reason=2
+t=12686ms playbackState=BUFFERING
+t=12686ms isPlaying=false
+t=12900ms playbackState=READY
+t=12900ms isPlaying=true
+t=12948ms playWhenReady=false reason=1
+t=12948ms isPlaying=false
+t=16454ms mediaItem=luna-test-tone-a reason=2
+t=16454ms playbackState=BUFFERING
+t=16493ms playbackState=READY
+t=18003ms playWhenReady=true reason=1
+t=18003ms isPlaying=true
+t=38228ms mediaItem=luna-test-tone-b reason=1
+t=50269ms playWhenReady=false reason=1
+t=50269ms isPlaying=false
+t=51943ms playWhenReady=true reason=1
+t=51943ms isPlaying=true
+t=60105ms playbackState=ENDED
+t=60105ms isPlaying=false
+t=61560ms final index=1 item=luna-test-tone-b playWhenReady=true playbackState=ENDED isPlaying=false playerError=null
