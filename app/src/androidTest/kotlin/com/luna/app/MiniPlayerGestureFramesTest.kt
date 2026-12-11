@@ -159,10 +159,14 @@ class MiniPlayerGestureFramesTest {
                 instrumentation.sendPointerSync(e)
                 e.recycle()
             }
-            fun glide(from: Float, to: Float, steps: Int) {
+            fun glide(from: Float, to: Float, steps: Int, probe: String) {
                 for (i in 1..steps) {
-                    send(MotionEvent.ACTION_MOVE, from + (to - from) * i / steps)
+                    val fingerX = from + (to - from) * i / steps
+                    send(MotionEvent.ACTION_MOVE, fingerX)
                     Thread.sleep(16L) // input pacing between MOVE events
+                    // Probe stage: records the finger and bar position for every MOVE, without a screenshot.
+                    stages.put("$probe$i fingerPx=${fingerX - x0}")
+                    captured.acquire()
                 }
             }
             fun stage(name: String) {
@@ -170,11 +174,11 @@ class MiniPlayerGestureFramesTest {
                 captured.acquire()
             }
             send(MotionEvent.ACTION_DOWN, x0)
-            glide(x0, x0 + direction * 0.08f * width, 8)
+            glide(x0, x0 + direction * 0.08f * width, 8, probe = "begin-step")
             stage("begin")
             // The held stage is 45% of the bar's width. Touch slop (about 40 px) is consumed before the bar
             // follows, so this leaves the bar past the 25% commit threshold, as a real drag does.
-            glide(x0 + direction * 0.08f * width, x0 + direction * 0.45f * width, 16)
+            glide(x0 + direction * 0.08f * width, x0 + direction * 0.45f * width, 16, probe = "held-step")
             stage("held")
             send(MotionEvent.ACTION_UP, x0 + direction * 0.45f * width)
             stage("release")
@@ -186,6 +190,13 @@ class MiniPlayerGestureFramesTest {
         while (true) {
             val stage = stages.poll(30, TimeUnit.SECONDS) ?: error("gesture stalled")
             if (stage == "end") break
+            if (stage.contains(" fingerPx=")) {
+                // Probe: capture the state without the threshold assertions below.
+                val bounds = barBounds()
+                log += "probe $stage barMoved=${(bounds.left - restLeft) * direction}"
+                captured.release()
+                continue
+            }
             when (stage) {
                 // Touch slop is consumed before the bar follows, so the first stage needs only a small move.
                 "begin" -> requireMoved(restLeft, direction, 0.02f * width, stage)
