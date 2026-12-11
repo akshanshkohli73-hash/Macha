@@ -225,6 +225,7 @@ class PlaybackDeviceTest {
             notification.smallIcon.loadDrawable(context) != null,
         )
 
+        dumpNotification("notification-object-api${android.os.Build.VERSION.SDK_INT}-playing")
         val device = UiDevice.getInstance(instrumentation)
         device.openNotification()
         assertTrue("shade must show the current track title", device.wait(Until.hasObject(By.text(tones[0].title)), 10_000))
@@ -262,7 +263,19 @@ class PlaybackDeviceTest {
         onMain { controller.seekToNextMediaItem() }
         waitFor("second track") { currentIndex == 1 }
         waitFor("second track playing") { isPlaying }
+        waitFor("notification updated for track two") {
+            DeviceTestSupport.mediaNotification()?.extras?.getCharSequence("android.title")?.toString() == tones[1].title
+        }
+        dumpNotification("notification-object-api$sdk-track2")
+        // SystemUI's own view of our notifications, filtered to this app and its icon.
+        val dump = device.executeShellCommand("dumpsys notification --noredact")
+        DeviceTestSupport.writeText(
+            "dumpsys-notification-api$sdk-track2",
+            dump.lines().filter { it.contains("com.luna.app") || it.contains("smallIcon") || it.contains("icon=") }
+                .take(200).joinToString("\n") + "\n",
+        )
         device.openNotification()
+        dumpShadeNodes(device, "shade-nodes-api$sdk-track2-collapsed")
         shadeButton(device, "Previous").click()
         waitFor("skip to previous from shade") { currentIndex == 0 }
         waitFor("first track playing after skip") { isPlaying }
@@ -273,6 +286,37 @@ class PlaybackDeviceTest {
     }
 
     // --- helpers -----------------------------------------------------------------------------
+
+    /** What the posted notification actually contains: the same fields SystemUI reads. */
+    private fun dumpNotification(name: String) {
+        val n = checkNotNull(DeviceTestSupport.mediaNotification()) { "notification missing for dump" }
+        val icon = n.smallIcon
+        val iconEntry = if (icon.type == android.graphics.drawable.Icon.TYPE_RES) {
+            runCatching { context.resources.getResourceEntryName(icon.resId) }.getOrDefault("unresolved")
+        } else {
+            "not a resource icon"
+        }
+        val text = buildString {
+            appendLine("channelId=${n.channelId}")
+            appendLine("smallIcon.type=${icon.type} resId=${icon.resId} entry=$iconEntry")
+            appendLine("smallIcon.resPackage=${if (icon.type == android.graphics.drawable.Icon.TYPE_RES) icon.resPackage else "-"}")
+            appendLine("smallIcon.loadDrawable(app context)=${icon.loadDrawable(context) != null}")
+            appendLine("flags=${n.flags} postTime=${n.`when`}")
+            appendLine("title=${n.extras.getCharSequence("android.title")}")
+            appendLine("actions=${n.actions.map { it.title }}")
+        }
+        DeviceTestSupport.writeText(name, text)
+    }
+
+    /** Accessible nodes in SystemUI at this moment, with their description, so the test uses what is real. */
+    private fun dumpShadeNodes(device: UiDevice, name: String) {
+        val nodes = device.findObjects(By.pkg("com.android.systemui")).orEmpty()
+        val text = nodes.joinToString("\n") { node ->
+            "class=${node.className} text=${node.text} desc=${node.contentDescription} " +
+                "clickable=${node.isClickable} bounds=${node.visibleBounds}"
+        }
+        DeviceTestSupport.writeText(name, text.ifEmpty { "no SystemUI nodes visible" } + "\n")
+    }
 
     private fun record(event: String) = synchronized(timeline) {
         timeline += "t=${System.currentTimeMillis() - timelineStartMs}ms $event"
