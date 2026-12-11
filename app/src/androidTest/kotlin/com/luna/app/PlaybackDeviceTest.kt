@@ -12,6 +12,8 @@ import androidx.media3.session.SessionToken
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiObject2
+import java.util.regex.Pattern
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.luna.core.common.result.LunaResult
@@ -225,64 +227,98 @@ class PlaybackDeviceTest {
             notification.smallIcon.loadDrawable(context) != null,
         )
 
-        dumpNotification("notification-object-api${android.os.Build.VERSION.SDK_INT}-playing")
+        dumpNotification("notification-object-api${apiLevel()}-playing")
         val device = UiDevice.getInstance(instrumentation)
-        device.openNotification()
-        assertTrue("shade must show the current track title", device.wait(Until.hasObject(By.text(tones[0].title)), 10_000))
-        DeviceTestSupport.screenshot("notification-shade-api${android.os.Build.VERSION.SDK_INT}-playing")
-        device.pressBack()
+        openShadeShowing(device, tones[0].title, "icon-open")
+        DeviceTestSupport.screenshot("notification-shade-api${apiLevel()}-playing")
+        device.pressHome()
     }
 
     /**
-     * Pause, resume and skip pressed on the real shade buttons. Each step checks the player state, not
-     * only the button.
+     * Pause, resume and previous, each pressed on the real shade (or, on API 31+, the Quick Settings media card),
+     * located through the accessibility tree. The queue is moved to track two with the controller as setup only;
+     * the verified action is the Previous press, and it must change the player's queue index back to track one.
      */
     @Test
     fun notificationShadeButtonsPauseResumeAndSkip() {
-        val sdk = android.os.Build.VERSION.SDK_INT
         play(tones, 0)
         waitFor("playback to start") { isPlaying }
         waitFor("media-session notification") { DeviceTestSupport.mediaNotification() != null }
         val device = UiDevice.getInstance(instrumentation)
+        val api = apiLevel()
 
-        device.openNotification()
-        shadeButton(device, "Pause").click()
+        openShadeShowing(device, tones[0].title, "1-open-playing")
+        mediaAction(device, "pause", "2-pause-lookup").click()
         waitFor("pause from shade") { !isPlaying }
-        device.openNotification()
-        assertTrue(
-            "shade must offer Play after pausing",
-            device.wait(Until.hasObject(By.desc("Play")), 5_000) || device.wait(Until.hasObject(By.text("Play")), 2_000),
-        )
-        DeviceTestSupport.screenshot("notification-shade-api$sdk-paused")
 
-        shadeButton(device, "Play").click()
+        openShadeShowing(device, tones[0].title, "3-open-paused")
+        DeviceTestSupport.screenshot("notification-shade-api$api-paused")
+        mediaAction(device, "play", "4-play-lookup").click()
         waitFor("resume from shade") { isPlaying }
 
-        // The compact shade shows Previous and Pause only (Next is in the expanded view). Skip backwards from
-        // the second track, so the test presses a control the shade really shows.
+        // Setup: move to track two. The controller is used only to reach the second track; the Previous press
+        // below is the action under test.
         onMain { controller.seekToNextMediaItem() }
         waitFor("second track") { currentIndex == 1 }
         waitFor("second track playing") { isPlaying }
         waitFor("notification updated for track two") {
             DeviceTestSupport.mediaNotification()?.extras?.getCharSequence("android.title")?.toString() == tones[1].title
         }
-        dumpNotification("notification-object-api$sdk-track2")
-        // SystemUI's own view of our notifications, filtered to this app and its icon.
+        dumpNotification("notification-object-api$api-track2")
         val dump = device.executeShellCommand("dumpsys notification --noredact")
         DeviceTestSupport.writeText(
-            "dumpsys-notification-api$sdk-track2",
+            "dumpsys-notification-api$api-track2",
             dump.lines().filter { it.contains("com.luna.app") || it.contains("smallIcon") || it.contains("icon=") }
                 .take(200).joinToString("\n") + "\n",
         )
+
+        openShadeShowing(device, tones[1].title, "5-open-track2")
+        mediaAction(device, "previous", "6-previous-lookup").click()
+        waitFor("queue moves back to track one from shade") { currentIndex == 0 }
+        waitFor("first track playing after previous") { isPlaying }
+        openShadeShowing(device, tones[0].title, "7-open-after-previous")
+        DeviceTestSupport.screenshot("notification-shade-api$api-after-previous")
+        device.pressHome()
+    }
+
+    /** Which shade or media-card surface the controls are on at this API level, recorded in every failure. */
+    private fun apiLevel(): Int = android.os.Build.VERSION.SDK_INT
+
+    /**
+     * Collapses any open shade, opens it, and waits until the expected track title is visible in SystemUI.
+     * On API 31+ the title sits in the Quick Settings media card; on API 29/30 in the notification shade.
+     * The nodes are dumped on every attempt, so a failure shows what was on screen.
+     */
+    private fun openShadeShowing(device: UiDevice, title: String, step: String) {
+        device.pressHome()
+        device.waitForIdle()
         device.openNotification()
-        dumpShadeNodes(device, "shade-nodes-api$sdk-track2-collapsed")
-        shadeButton(device, "Previous").click()
-        waitFor("skip to previous from shade") { currentIndex == 0 }
-        waitFor("first track playing after skip") { isPlaying }
-        device.openNotification()
-        assertTrue("shade must show the skipped-to track", device.wait(Until.hasObject(By.text(tones[0].title)), 5_000))
-        DeviceTestSupport.screenshot("notification-shade-api$sdk-after-skip")
-        device.pressBack()
+        device.waitForIdle()
+        val shown = device.wait(Until.hasObject(By.pkg("com.android.systemui").text(title)), 10_000)
+        dumpShadeNodes(device, "shade-nodes-api${apiLevel()}-$step")
+        check(shown) { "shade did not show '$title' after opening ($step); nodes in shade-nodes-api${apiLevel()}-$step" }
+    }
+
+    /**
+     * Finds a media control. The label comes from the posted notification's own action title (the accessible
+     * name the shade uses), falling back to a tolerant pattern. The nodes are dumped before the lookup.
+     */
+    private fun mediaAction(device: UiDevice, kind: String, step: String): UiObject2 {
+        dumpShadeNodes(device, "shade-nodes-api${apiLevel()}-$step")
+        val label = DeviceTestSupport.mediaNotification()?.actions
+            ?.firstOrNull { it.title?.toString()?.contains(kind, ignoreCase = true) == true }
+            ?.title?.toString()
+        val pattern = when (kind) {
+            "previous" -> Pattern.compile("(?i).*previous.*")
+            "pause" -> Pattern.compile("(?i)pause")
+            else -> Pattern.compile("(?i)play")
+        }
+        val found = label?.let { device.wait(Until.findObject(By.desc(it)), 5_000) }
+            ?: device.wait(Until.findObject(By.desc(pattern)), 5_000)
+            ?: device.wait(Until.findObject(By.text(pattern)), 2_000)
+        return checkNotNull(found) {
+            "shade must show a $kind control (posted label '$label') at $step; nodes in shade-nodes-api${apiLevel()}-$step"
+        }
     }
 
     // --- helpers -----------------------------------------------------------------------------
@@ -329,15 +365,6 @@ class PlaybackDeviceTest {
         Player.STATE_ENDED -> "ENDED"
         else -> "UNKNOWN($state)"
     }
-
-    /**
-     * The shade's media buttons are icons. Their accessible name is the action title, so match the
-     * description first, then the text.
-     */
-    private fun shadeButton(device: UiDevice, title: String) =
-        checkNotNull(
-            device.wait(Until.findObject(By.desc(title)), 5_000) ?: device.wait(Until.findObject(By.text(title)), 2_000),
-        ) { "shade must show a $title button" }
 
     private fun connect(): MediaController {
         val token = SessionToken(context, ComponentName(context, LunaPlaybackService::class.java))
