@@ -1,0 +1,23 @@
+12-11 16:59:44.304  1050  1050 I Telephony:  isOnWfc: false
+12-11 16:59:44.307  1566  1672 W .apps.wellbeing: Long monitor contention with owner Blocking Thread #4 (2237) at java.util.Map ixc.a(android.content.Context)(PG:31) waiters=0 in java.util.Map ixc.a(android.content.Context) for 239ms
+12-11 16:59:44.311   523   625 I WindowManager: ANR in ActivityRecord{200b5c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 16:59:44.316  1227  1227 D CellBroadcastReceiver: onReceive Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-11 16:59:44.316  1227  1227 D CBChannelManager: Clear channel range list
+12-11 16:59:44.316  1227  1227 D CellBroadcastReceiver: initializeSharedPreference
+12-11 16:59:44.316  1227  1227 D CellBroadcastReceiver: subId=1 defaultSubId=1
+12-11 16:59:44.317   523   625 W InputDispatcher: Waiting because no window has focus but ActivityRecord{200b5c8 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-11 16:59:44.317  1737  2578 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-11 16:59:44.321  1227  1227 D CellBroadcastReceiver: reset settings as needed for subId=1, carrierId=1
+12-11 16:59:44.334   840   840 D NavigationModeController: onOverlayChanged
+--
+12-11 17:00:03.235  1561  1561 I AccessPointsListHolderController: AccessPointsListHolderController.removeAccessPoint():226 The access point sticker is not added
+12-11 17:00:03.245   523  2698 I ActivityManager: Done dumping
+12-11 17:00:03.246   523  2698 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-11 17:00:03.246   523  2698 E ActivityManager: PID: 1075
+12-11 17:00:03.246   523  2698 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 17:00:03.246   523  2698 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-11 17:00:03.246   523  2698 E ActivityManager: ErrorId: e26bfcdd-6f25-48cc-b020-79fe313de709
+12-11 17:00:03.246   523  2698 E ActivityManager: Frozen: false
+12-11 17:00:03.246   523  2698 E ActivityManager: Load: 10.03 / 2.26 / 0.74
+12-11 17:00:03.246   523  2698 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 17:00:03.246   523  2698 E ActivityManager: some avg10=10.63 avg60=2.78 avg300=0.62 total=1985750
