@@ -12,7 +12,7 @@
  */
 package com.luna.core.designsystem.components
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.basicMarquee
@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -59,6 +60,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import com.luna.core.designsystem.glass.GlassTier
 import com.luna.core.designsystem.glass.LocalGlassTier
 import com.luna.core.designsystem.glass.LunaGlassSurface
@@ -108,7 +110,11 @@ fun LunaMiniPlayer(
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
 
-    val offsetX = remember { Animatable(0f) }
+    // The drag offset is plain state, changed synchronously by every drag delta. It used to be an
+    // Animatable written from one coroutine launched per delta: those coroutines read the old offset
+    // and wrote it back in an interleaved order, so about half of the drag was lost.
+    var offsetPx by remember { mutableFloatStateOf(0f) }
+    val settleJob = remember { mutableStateOf<Job?>(null) }
     var widthPx by remember { mutableFloatStateOf(0f) }
     val springBack = remember {
         spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
@@ -116,15 +122,14 @@ fun LunaMiniPlayer(
     val flingPx = with(density) { FlingVelocityDp.dp.toPx() }
 
     val dragState = rememberDraggableState { delta ->
-        scope.launch {
-            val step = MiniPlayerSwipe.dampedStep(
-                delta = delta,
-                currentOffsetPx = offsetX.value,
-                canSkipNext = canSkipNext,
-                canSkipPrevious = canSkipPrevious,
-            )
-            offsetX.snapTo(offsetX.value + step)
-        }
+        // A new drag cancels any spring-back still running, so the two never fight over the offset.
+        settleJob.value?.cancel()
+        offsetPx += MiniPlayerSwipe.dampedStep(
+            delta = delta,
+            currentOffsetPx = offsetPx,
+            canSkipNext = canSkipNext,
+            canSkipPrevious = canSkipPrevious,
+        )
     }
 
     Box(
@@ -155,13 +160,13 @@ fun LunaMiniPlayer(
                 .height(LunaMiniPlayerHeight)
                 .onSizeChanged { widthPx = it.width.toFloat() }
                 // Translation is a draw-time transform: the drag never relayouts the bar.
-                .graphicsLayer { translationX = offsetX.value }
+                .graphicsLayer { translationX = offsetPx }
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Horizontal,
                     onDragStopped = { velocity ->
                         val outcome = MiniPlayerSwipe.decide(
-                            offsetPx = offsetX.value,
+                            offsetPx = offsetPx,
                             velocityPxPerSecond = velocity,
                             widthPx = widthPx,
                             canSkipNext = canSkipNext,
@@ -173,7 +178,15 @@ fun LunaMiniPlayer(
                             SwipeOutcome.PREVIOUS -> onPrevious()
                             SwipeOutcome.NONE -> Unit
                         }
-                        if (reduceMotion) offsetX.snapTo(0f) else offsetX.animateTo(0f, springBack)
+                        if (reduceMotion) {
+                            offsetPx = 0f
+                        } else {
+                            settleJob.value = scope.launch {
+                                animate(initialValue = offsetPx, targetValue = 0f, animationSpec = springBack) { value, _ ->
+                                    offsetPx = value
+                                }
+                            }
+                        }
                     },
                 )
                 .testTag(LunaMiniPlayerTestTag),
