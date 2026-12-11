@@ -1,0 +1,11 @@
+12-11 15:29:25.178   518  3319 I ActivityManager: dumpStackTraces extraPids=null
+12-11 15:29:25.178   518  3319 I ActivityManager: Done dumping
+12-11 15:29:25.179   518  3319 E ActivityManager: ANR in com.google.android.gms.persistent
+12-11 15:29:25.179   518  3319 E ActivityManager: PID: 1391
+12-11 15:29:25.179   518  3319 E ActivityManager: Reason: Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+12-11 15:29:25.179   518  3319 E ActivityManager: ErrorId: 8b9ec4a0-6abe-48a8-871d-a1e65d2174ac
+12-11 15:29:25.179   518  3319 E ActivityManager: Frozen: false
+12-11 15:29:25.179   518  3319 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 15:29:25.179   518  3319 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 15:29:25.179   518  3319 E ActivityManager: some avg10=20.67 avg60=6.41 avg300=1.48 total=4652392
+12-11 15:29:25.179   518  3319 E ActivityManager: full avg10=3.31 avg60=1.23 avg300=0.29 total=1076415
