@@ -219,9 +219,35 @@ class PlaybackDeviceTest {
         waitFor("media-session notification") { DeviceTestSupport.mediaNotification() != null }
 
         val notification = checkNotNull(DeviceTestSupport.mediaNotification())
+        // The posted icon is a bitmap rasterised from ic_stat_luna (see GlyphSmallIconProvider), so it has no
+        // resource id. Identity is checked by pixels: it must equal this package's own rendering of ic_stat_luna,
+        // and every visible pixel must be one colour (a monochrome alpha mask, not the launcher artwork).
         val iconId = context.resources.getIdentifier("ic_stat_luna", "drawable", context.packageName)
         assertTrue("ic_stat_luna must be packaged", iconId != 0)
-        assertEquals("small icon must be ic_stat_luna, not the launcher artwork", iconId, notification.smallIcon.resId)
+        val posted = notification.smallIcon
+        assertEquals(
+            "small icon must be a bitmap of ic_stat_luna, not a launcher artwork reference",
+            android.graphics.drawable.Icon.TYPE_BITMAP,
+            posted.type,
+        )
+        val postedPixels = posted.bitmap.let { bmp ->
+            IntArray(bmp.width * bmp.height).also { bmp.getPixels(it, 0, bmp.width, 0, 0, bmp.width, bmp.height) }
+        }
+        val expected = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+        context.getDrawable(iconId)!!.apply { setBounds(0, 0, 96, 96) }.draw(android.graphics.Canvas(expected))
+        val expectedPixels = IntArray(96 * 96).also { expected.getPixels(it, 0, 96, 0, 0, 96, 96) }
+        assertEquals("posted icon must be 96x96", 96 * 96, postedPixels.size)
+        // The posted icon went through a parcel (PNG), so edge pixels can differ by rounding. Shape is compared
+        // on alpha with a small tolerance; any larger difference is a different glyph and fails.
+        val alphaMismatch = postedPixels.indices.count { i ->
+            kotlin.math.abs((postedPixels[i] ushr 24) - (expectedPixels[i] ushr 24)) > 16
+        }
+        assertEquals("posted icon alpha must match the rendering of ic_stat_luna", 0, alphaMismatch)
+        val visibleColours = postedPixels.filter { (it ushr 24) >= 128 }.map { it and 0x00FFFFFF }.toSet()
+        assertTrue(
+            "small icon must be a single-colour mask; found colours $visibleColours",
+            visibleColours.size <= 1,
+        )
         // SystemUI's MediaDataManager throws when this is null (the historical API 30 crash). Check the same call.
         assertTrue(
             "smallIcon must load a drawable, as SystemUI requires",
@@ -359,7 +385,7 @@ class PlaybackDeviceTest {
         }
         val text = buildString {
             appendLine("channelId=${n.channelId}")
-            appendLine("smallIcon.type=${icon.type} resId=${icon.resId} entry=$iconEntry")
+            appendLine("smallIcon.type=${icon.type} resId=${if (icon.type == android.graphics.drawable.Icon.TYPE_RESOURCE) icon.resId else "-"} entry=$iconEntry")
             appendLine("smallIcon.resPackage=${if (icon.type == android.graphics.drawable.Icon.TYPE_RESOURCE) icon.resPackage else "-"}")
             appendLine("smallIcon.loadDrawable(app context)=${icon.loadDrawable(context) != null}")
             appendLine("flags=${n.flags} postTime=${n.`when`}")
