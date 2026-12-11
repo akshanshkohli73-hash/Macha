@@ -248,22 +248,22 @@ class PlaybackDeviceTest {
         val device = UiDevice.getInstance(instrumentation)
         val api = apiLevel()
 
-        // Test tones are 20 s long, and the Previous press must come within 3 s of a track start. So the order is:
-        // shade open on track one, skip to track two with the shade still open, Previous (which restarts track one),
-        // then pause and resume with the remaining track time.
+        // Timing: the test tones are 20 s, and media3's seekToPrevious restarts the current item once its position is
+        // past 3 s. On API 34 the shade takes long enough that a Previous press during playback came after 20 s.
+        // So track two is held paused at its start (position 0) while the shade is used; Previous is then pressed
+        // from the shade and must move the queue back to track one. The position is checked before the press.
         openShadeShowing(device, tones[0].title, "1-open-playing")
-        // Setup: the controller starts the next track; the shade stays open and must follow it.
         onMain { controller.seekToNextMediaItem() }
         waitFor("second track") { currentIndex == 1 }
         waitFor("second track playing") { isPlaying }
+        onMain { controller.pause() }
+        waitFor("track two held at its start") { !isPlaying && currentIndex == 1 }
         if (!device.wait(Until.hasObject(By.pkg("com.android.systemui").text(tones[1].title)), 5_000)) {
             dumpShadeNodes(device, "shade-nodes-api$api-2-track2-update")
-            throw AssertionError("shade did not update to track two while open; nodes in shade-nodes-api$api-2-track2-update")
+            throw AssertionError("shade did not show track two; nodes in shade-nodes-api$api-2-track2-update")
         }
+        dumpNotification("notification-object-api$api-track2")
 
-        // media3's seekToPrevious restarts the current item once its position is past 3 s, so Previous can only
-        // move the queue during the first 3 s of a track. The position is recorded and checked before the press:
-        // if the shade was slow, the test fails here instead of reporting a queue move that never could happen.
         val previous = mediaAction(device, "previous", "3-previous-lookup")
         val positionAtPress = onMain { controller.currentPosition }
         DeviceTestSupport.writeText("previous-precondition-api$api", "positionAtPressMs=$positionAtPress indexAtPress=$currentIndex\n")
@@ -272,18 +272,24 @@ class PlaybackDeviceTest {
         }
         previous.click()
         waitFor("queue moves back to track one from shade") { currentIndex == 0 }
-        waitFor("first track playing after previous") { isPlaying }
-        dumpNotification("notification-object-api$api-after-previous")
+        val dump = device.executeShellCommand("dumpsys notification --noredact")
+        DeviceTestSupport.writeText(
+            "dumpsys-notification-api$api-after-previous",
+            dump.lines().filter { it.contains("com.luna.app") || it.contains("smallIcon") || it.contains("icon=") }
+                .take(200).joinToString("\n") + "\n",
+        )
 
+        // Track one is back, paused (Previous keeps the paused state). Resume, then pause, from the shade.
         openShadeShowing(device, tones[0].title, "4-open-after-previous")
-        mediaAction(device, "pause", "5-pause-lookup").click()
-        waitFor("pause from shade") { !isPlaying }
-
-        openShadeShowing(device, tones[0].title, "6-open-paused")
-        DeviceTestSupport.screenshot("notification-shade-api$api-paused")
-        mediaAction(device, "play", "7-play-lookup").click()
+        mediaAction(device, "play", "5-play-lookup").click()
         waitFor("resume from shade") { isPlaying }
-        openShadeShowing(device, tones[0].title, "8-open-after-resume")
+        openShadeShowing(device, tones[0].title, "6-open-playing-again")
+        mediaAction(device, "pause", "7-pause-lookup").click()
+        waitFor("pause from shade") { !isPlaying }
+        openShadeShowing(device, tones[0].title, "8-open-paused")
+        DeviceTestSupport.screenshot("notification-shade-api$api-paused")
+        mediaAction(device, "play", "9-play-lookup").click()
+        waitFor("final resume from shade") { isPlaying }
         DeviceTestSupport.screenshot("notification-shade-api$api-after-previous")
         device.pressHome()
     }
