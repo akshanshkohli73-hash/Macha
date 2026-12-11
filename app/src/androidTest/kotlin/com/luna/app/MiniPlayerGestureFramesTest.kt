@@ -153,6 +153,13 @@ class MiniPlayerGestureFramesTest {
         settledName: String,
         log: MutableList<String>,
     ) {
+        // Injected input goes to the focused window. Confirm the focus is this test's activity before the
+        // gesture; otherwise the swipe would be rejected by another owner and the failure would look like a Luna bug.
+        FocusGuard.requireFocus(
+            DeviceTestSupport.instrumentation.uiAutomation,
+            "before swipe gesture",
+            setOf(DeviceTestSupport.context.packageName, DeviceTestSupport.instrumentation.context.packageName),
+        )
         val origin = IntArray(2)
         rule.activity.findViewById<View>(android.R.id.content).getLocationOnScreen(origin)
         val centre = barBounds()

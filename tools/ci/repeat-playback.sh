@@ -8,6 +8,8 @@
 #
 # Exit status: the aggregator's status. It is non-zero when any Gradle invocation failed, any test failed,
 # or a run wrote no report. Nothing here uses an unconditional exit 0, and no test assertion is changed.
+# Each run keeps its raw Gradle log and its own logcat (run-N/logcat.txt), so SystemUI fatals, app crashes and
+# launcher ANRs are classified per run by aggregate-repeat.py.
 #
 # REPEAT_SELFTEST=fail runs run 1 against a class that does not exist. That is a controlled infrastructure
 # failure, used once to show that the workflow turns red.
@@ -48,13 +50,16 @@ for i in $(seq 1 "$RUNS"); do
   adb shell "rm -f ${EVIDENCE_DIR}/*" > /dev/null 2>&1 || true
   target="$CLASS"
   if [ "$SELFTEST" = "fail" ] && [ "$i" -eq 1 ]; then target="com.luna.app.DoesNotExistSelfTest"; fi
+  dir="evidence/repeat/run-$i"
+  mkdir -p "$dir"
+  # Logcat is cleared before each run, so each run's log holds only its own SystemUI and app events (D15).
+  adb logcat -c > /dev/null 2>&1 || echo "::warning::could not clear logcat before run ${i}"
   ./gradlew --no-daemon --continue :app:connectedDebugAndroidTest \
     -Pandroid.testInstrumentationRunnerArguments.class="$target" > "repeat-gradle-$i.log" 2>&1
   code=$?
   echo "run $i exit $code" >> evidence/repeat/gradle-exits.txt
-
-  dir="evidence/repeat/run-$i"
-  mkdir -p "$dir"
+  adb logcat -d -v threadtime > "$dir/logcat.txt" 2>&1 || echo "::warning::could not dump logcat for run ${i}"
+  cp "repeat-gradle-$i.log" "$dir/gradle-raw.log" 2>/dev/null || true
   find . -path '*/build/outputs/androidTest-results/*' -name '*.xml' -exec cp {} "$dir"/ \; 2>/dev/null || true
   for f in $(adb shell "ls ${EVIDENCE_DIR}" 2>/dev/null | tr -d '\r'); do
     adb pull "${EVIDENCE_DIR}/${f}" "$dir/" > /dev/null 2>&1 || echo "::warning::could not pull ${f} for run ${i}"
@@ -69,6 +74,7 @@ for i in $(seq 1 "$RUNS"); do
   echo "== run ${i} finished: gradle exit ${code}"
 done
 
+# Whole-session logcat, kept for context. Each run's own log is run-N/logcat.txt; the aggregator reads those.
 adb logcat -d -v threadtime > evidence/repeat/logcat.txt 2>&1 || true
 grep -A12 "FATAL EXCEPTION" evidence/repeat/logcat.txt | head -90 > evidence/repeat/crash-summary.txt || true
 cp evidence/repeat/crash-summary.txt evidence/screens/repeat-crash-summary.txt 2>/dev/null || true

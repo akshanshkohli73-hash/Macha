@@ -77,12 +77,16 @@ class LunaPlaybackService : MediaSessionService() {
             .build()
         exo.addListener(playerListener)
         player = exo
-        // The notification's small icon is a dedicated monochrome glyph (ic_stat_luna). The full-colour
-        // launcher artwork must not be used here: Android requires a single-colour alpha mask.
+        // The notification's small icon is a dedicated monochrome glyph (ic_stat_luna), supplied as a bitmap so that
+        // SystemUI never resolves it through this package's resources (see GlyphSmallIconProvider). The full-colour
+        // launcher artwork must not be used: Android requires a single-colour alpha mask.
         setMediaNotificationProvider(
-            DefaultMediaNotificationProvider(this).apply {
-                setSmallIcon(R.drawable.ic_stat_luna)
-            },
+            GlyphSmallIconProvider(
+                this,
+                DefaultMediaNotificationProvider(this).apply {
+                    setSmallIcon(R.drawable.ic_stat_luna)
+                },
+            ),
         )
         session = MediaSession.Builder(this, exo).setCallback(callback).build()
 

@@ -44,6 +44,15 @@ class NotificationPermissionTest {
 
         ActivityScenario.launch(MainActivity::class.java).use {
             val device = UiDevice.getInstance(instrumentation)
+            // The dialog is owned by the permission controller. Before waiting for it, confirm the focused
+            // window is Luna or the controller; a launcher or other focus means the device is unhealthy, and
+            // is reported as environmental instead of as a missing dialog.
+            FocusGuard.requireFocus(
+                instrumentation.uiAutomation,
+                "before permission dialog",
+                setOf(context.packageName, "com.google.android.permissioncontroller", "com.android.permissioncontroller"),
+                timeoutMs = 10_000,
+            )
             val allow = device.wait(
                 Until.findObject(By.res("com.android.permissioncontroller", "permission_allow_button")),
                 20_000,

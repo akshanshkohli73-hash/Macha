@@ -37,18 +37,45 @@ SKIP_XML = """<?xml version="1.0"?><testsuite name="s" tests="2" failures="0" er
 <testcase classname="c" name="a"/><testcase classname="c" name="b"><skipped/></testcase></testsuite>"""
 
 
+CLEAN_LOG = """12-08 17:00:00.000   500   500 I ActivityManager: Start proc 2000:com.android.systemui/1000 for service
+12-08 17:00:01.000   600   600 I ActivityManager: Displayed com.luna.app.test/com.luna.app.MainActivity
+"""
+
+SYSTEMUI_FATAL_LOG = """12-08 17:16:40.100  1500  1500 E AndroidRuntime: FATAL EXCEPTION: main
+12-08 17:16:40.100  1500  1500 E AndroidRuntime: Process: com.android.systemui, PID: 1500
+12-08 17:16:40.101  1500  1500 E AndroidRuntime: java.lang.IllegalStateException: sbn.notification.smallIcon.loadDrawable(context) must not be null
+12-08 17:19:34.000   500   500 W ActivityManager: Process com.android.systemui has crashed too many times: killing!
+"""
+
+APP_CRASH_LOG = """12-08 17:30:00.100  2100  2100 E AndroidRuntime: FATAL EXCEPTION: main
+12-08 17:30:00.100  2100  2100 E AndroidRuntime: Process: com.luna.app.test, PID: 2100
+12-08 17:30:00.101  2100  2100 E AndroidRuntime: java.lang.NullPointerException: playlist is null
+"""
+
+LAUNCHER_ANR_LOG = """12-08 17:20:00.000   900   900 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.Launcher)
+"""
+
+ENV_FOCUS_XML = """<?xml version="1.0"?><testsuite name="s" tests="1" failures="1" errors="0" skipped="0">
+<testcase classname="com.luna.app.NotificationPermissionTest" name="libraryRequestsNotificationPermissionWhenMissing"><failure message="ENV_INFRA: before permission dialog: expected focus in [com.luna.app.test] but focused window is Focus(packageName=com.google.android.apps.nexuslauncher)" type="java.lang.AssertionError">x</failure></testcase></testsuite>"""
+
+
 def build(root, runs):
-    """runs: list of (xml or None, gradle_exit)."""
+    """runs: list of (xml or None, gradle_exit[, logcat]). logcat defaults to CLEAN_LOG; None means no logcat file."""
     os.makedirs(root, exist_ok=True)
     with open(os.path.join(root, "gradle-exits.txt"), "w") as f:
-        for i, (_, code) in enumerate(runs, 1):
-            f.write(f"run {i} exit {code}\n")
-    for i, (xml, _) in enumerate(runs, 1):
+        for i, run in enumerate(runs, 1):
+            f.write(f"run {i} exit {run[1]}\n")
+    for i, run in enumerate(runs, 1):
+        xml = run[0]
+        logcat = run[2] if len(run) > 2 else CLEAN_LOG
         d = os.path.join(root, f"run-{i}")
         os.makedirs(d, exist_ok=True)
         if xml is not None:
             with open(os.path.join(d, "TEST-x.xml"), "w") as f:
                 f.write(xml)
+        if logcat is not None:
+            with open(os.path.join(d, "logcat.txt"), "w") as f:
+                f.write(logcat)
 
 
 def verdict(runs):
@@ -109,6 +136,54 @@ class AggregateTests(unittest.TestCase):
         code, _, summary = verdict([(SKIP_XML, 0)])
         self.assertEqual(0, code)
         self.assertIn("| 1 | 0 | 1 | 0 | 1 |", summary)
+
+
+    def test_clean_run_with_clean_logcat_passes(self):
+        code, out, summary = verdict([(PASS_XML, 0, CLEAN_LOG)] * 2)
+        self.assertEqual(0, code, out)
+        self.assertIn("Overall: PASSED", summary)
+
+    def test_systemui_fatal_fails_even_when_tests_pass(self):
+        code, out, summary = verdict([(PASS_XML, 0, SYSTEMUI_FATAL_LOG)])
+        self.assertEqual(1, code, out)
+        self.assertIn("SystemUI fatal exception x1", summary)
+        self.assertIn("SystemUI killed for repeated crashes", summary)
+        self.assertIn("Overall: FAILED", summary)
+
+    def test_app_crash_is_a_luna_failure(self):
+        code, out, summary = verdict([(PASS_XML, 0, APP_CRASH_LOG)])
+        self.assertEqual(1, code, out)
+        self.assertIn("app crash in com.luna.app.test", summary)
+        self.assertIn("Overall: FAILED", summary)
+
+    def test_launcher_anr_is_recorded_not_a_luna_failure(self):
+        code, out, summary = verdict([(PASS_XML, 0, LAUNCHER_ANR_LOG)])
+        self.assertEqual(0, code, out)
+        self.assertIn("launcher ANR recorded", out)
+        self.assertIn("Overall: PASSED", summary)
+
+    def test_missing_logcat_is_environmental_not_a_pass(self):
+        code, out, summary = verdict([(PASS_XML, 0, None)])
+        self.assertEqual(1, code, out)
+        self.assertIn("logcat missing", summary)
+        self.assertIn("Overall: ENVIRONMENTAL", summary)
+
+    def test_focus_held_outside_luna_is_environmental(self):
+        code, out, summary = verdict([(ENV_FOCUS_XML, 1, CLEAN_LOG)])
+        self.assertEqual(1, code, out)
+        self.assertIn("environment: focus held outside Luna", summary)
+        self.assertIn("Overall: ENVIRONMENTAL", summary)
+
+    def test_fatal_outranks_environmental(self):
+        code, _, summary = verdict([(None, 1, SYSTEMUI_FATAL_LOG)])
+        self.assertEqual(1, code)
+        self.assertIn("Overall: FAILED", summary)
+
+    def test_non_zero_gradle_exit_without_cause_is_failed(self):
+        code, _, summary = verdict([(PASS_XML, 3, CLEAN_LOG)])
+        self.assertEqual(1, code)
+        self.assertIn("gradle exit 3 with no classified cause", summary)
+        self.assertIn("Overall: FAILED", summary)
 
 
 if __name__ == "__main__":
