@@ -1,0 +1,11 @@
+12-11 14:46:51.990  3581  3581 I RcsClientLib: Service com.google.android.rcs.client.filetransfer.FileTransferService connected. Will notify listeners: true
+12-11 14:46:51.998  1905  1931 I ActivityManager: Done dumping
+12-11 14:46:51.998  1905  1931 E ActivityManager: ANR in com.google.android.ims
+12-11 14:46:51.998  1905  1931 E ActivityManager: PID: 3620
+12-11 14:46:51.998  1905  1931 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-11 14:46:51.998  1905  1931 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 14:46:51.998  1905  1931 E ActivityManager: CPU usage from 24173ms to 0ms ago (2026-12-11 14:46:26.313 to 2026-12-11 14:46:50.485):
+12-11 14:46:51.998  1905  1931 E ActivityManager:   40% 1905/system_server: 10% user + 30% kernel / faults: 31971 minor 184 major
+12-11 14:46:51.998  1905  1931 E ActivityManager:   20% 1698/android.hardware.graphics.composer@2.1-service: 1.6% user + 18% kernel / faults: 28 minor 40 major
+12-11 14:46:51.998  1905  1931 E ActivityManager:   10% 2045/com.google.android.gms.persistent: 4.3% user + 5.8% kernel / faults: 29164 minor 156 major
+12-11 14:46:51.998  1905  1931 E ActivityManager:   8.9% 2539/com.google.android.apps.nexuslauncher: 2.3% user + 6.6% kernel / faults: 29958 minor 64 major
