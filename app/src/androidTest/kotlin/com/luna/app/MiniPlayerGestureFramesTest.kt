@@ -60,8 +60,19 @@ class MiniPlayerGestureFramesTest {
     private val nextCalls = AtomicInteger(0)
     private val previousCalls = AtomicInteger(0)
 
+    /** Written in finally, so a failing run still leaves its per-step timeline in the evidence. */
+    private val log = mutableListOf<String>()
+
     @Test
     fun swipeFrames() {
+        try {
+            swipeFramesBody()
+        } finally {
+            DeviceTestSupport.writeText("swipe-api${Build.VERSION.SDK_INT}-timeline", log.joinToString("\n", postfix = "\n"))
+        }
+    }
+
+    private fun swipeFramesBody() {
         val hazeState = HazeState()
         val sdk = Build.VERSION.SDK_INT
         rule.setContent {
@@ -100,7 +111,6 @@ class MiniPlayerGestureFramesTest {
         Thread.sleep(900L)
         rule.waitForIdle()
 
-        val log = mutableListOf<String>()
         val rest = barBounds()
         DeviceTestSupport.screenshot("swipe-api$sdk-1-rest")
         log += "rest left=${rest.left} width=${rest.width} hash=${DeviceTestSupport.captureHash()}"
@@ -129,7 +139,6 @@ class MiniPlayerGestureFramesTest {
         assertEquals("the rightward drag must commit exactly one previous", 1, previousCalls.get())
         assertEquals("the rightward drag must not add a next", 1, nextCalls.get())
 
-        DeviceTestSupport.writeText("swipe-api$sdk-timeline", log.joinToString("\n", postfix = "\n"))
     }
 
     /**
