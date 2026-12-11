@@ -1,0 +1,23 @@
+12-11 17:15:37.283  2036  3342 W GCoreFlp: No location to return for getLastLocation()
+12-11 17:15:37.285  1901  1927 I ActivityManager: Done dumping
+12-11 17:15:37.285  1901  1927 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-11 17:15:37.285  1901  1927 E ActivityManager: PID: 2825
+12-11 17:15:37.285  1901  1927 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-11 17:15:37.285  1901  1927 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 17:15:37.285  1901  1927 E ActivityManager: CPU usage from 16449ms to 0ms ago (2026-12-11 17:15:17.741 to 2026-12-11 17:15:34.190):
+12-11 17:15:37.285  1901  1927 E ActivityManager:   41% 1901/system_server: 12% user + 28% kernel / faults: 33628 minor 192 major
+12-11 17:15:37.285  1901  1927 E ActivityManager:   27% 1699/android.hardware.graphics.composer@2.1-service: 0.2% user + 27% kernel / faults: 56 minor
+12-11 17:15:37.285  1901  1927 E ActivityManager:   8.5% 1734/surfaceflinger: 1.4% user + 7% kernel / faults: 1399 minor
+12-11 17:15:37.285  1901  1927 E ActivityManager:   2.6% 570/kworker/u4:3: 0% user + 2.6% kernel
+--
+12-11 17:15:49.394  3709  3719 I gle.android.im: Wrote stack traces to tombstoned
+12-11 17:15:49.395  1901  1927 I ActivityManager: Done dumping
+12-11 17:15:49.395  1901  1927 E ActivityManager: ANR in com.google.android.ims
+12-11 17:15:49.395  1901  1927 E ActivityManager: PID: 3709
+12-11 17:15:49.395  1901  1927 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-11 17:15:49.395  1901  1927 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 17:15:49.395  1901  1927 E ActivityManager: CPU usage from 14907ms to 0ms ago (2026-12-11 17:15:34.190 to 2026-12-11 17:15:49.097):
+12-11 17:15:49.395  1901  1927 E ActivityManager:   48% 1901/system_server: 11% user + 37% kernel / faults: 13389 minor 96 major
+12-11 17:15:49.395  1901  1927 E ActivityManager:   16% 2036/com.google.android.gms.persistent: 6.1% user + 10% kernel / faults: 26007 minor 108 major
+12-11 17:15:49.395  1901  1927 E ActivityManager:   7.5% 2499/com.google.android.inputmethod.latin: 3% user + 4.5% kernel / faults: 9998 minor 20 major
+12-11 17:15:49.395  1901  1927 E ActivityManager:   7.3% 2193/com.google.android.gms: 4.7% user + 2.5% kernel / faults: 14223 minor 61 major
