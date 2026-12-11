@@ -1,0 +1,7 @@
+channelId=default_channel_id
+smallIcon.type=2 resId=2131099659 entry=ic_stat_luna
+smallIcon.resPackage=com.luna.app
+smallIcon.loadDrawable(app context)=true
+flags=72 postTime=1797003048484
+title=luna-test-tone-b
+actions=[Seek to previous item, Pause]
