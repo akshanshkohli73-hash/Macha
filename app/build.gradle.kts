@@ -57,6 +57,7 @@ dependencies {
     implementation(libs.compose.material.icons.extended)
     implementation(libs.material3)
     implementation(libs.activity.compose)
+    implementation(libs.core.splashscreen)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.hilt.android)

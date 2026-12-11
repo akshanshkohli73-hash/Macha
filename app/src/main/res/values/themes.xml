@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window background shown before Compose draws; Compose theme takes over afterwards. -->
-    <style name="Theme.Luna.Starting" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@drawable/luna_launch_background</item>
+    <!--
+      Launch theme, read by the AndroidX SplashScreen library (androidx.core:core-splashscreen).
+      On API 31+ the library hands these attributes to the platform splash. On API 24-30 it draws the
+      same splash itself, so every supported API shows the same exact Macha artwork on the Luna background.
+      The post-splash theme is the Compose window theme; Compose draws everything after it.
+    -->
+    <style name="Theme.Luna.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/luna_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Luna.Main</item>
+        <item name="android:statusBarColor">@color/luna_splash_background</item>
+        <item name="android:navigationBarColor">@color/luna_splash_background</item>
+    </style>
+
+    <style name="Theme.Luna.Main" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/luna_splash_background</item>
         <item name="android:statusBarColor">@color/luna_splash_background</item>
         <item name="android:navigationBarColor">@color/luna_splash_background</item>
     </style>
