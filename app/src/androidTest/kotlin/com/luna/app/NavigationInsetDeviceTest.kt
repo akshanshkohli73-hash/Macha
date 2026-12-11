@@ -46,7 +46,9 @@ import java.util.concurrent.TimeUnit
  * present deterministically. Positions come from the real layout (boundsInRoot), and the navigation-bar
  * inset is read from the window. Nothing is compared against a fixed margin.
  *
- * Both navigation modes are set through the system overlay manager and restored afterwards.
+ * Both navigation modes are set through Settings.Secure navigation_mode (the value the Settings app writes:
+ * 0 = three-button, 2 = gestures) and restored afterwards. The overlay manager is not used: it reported the
+ * overlay active while the window kept the previous inset.
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationInsetDeviceTest {
@@ -62,8 +64,6 @@ class NavigationInsetDeviceTest {
     private lateinit var tones: List<Song>
 
     companion object {
-        private const val THREE_BUTTON = "com.android.internal.systemui.navbar.threebutton"
-        private const val GESTURE = "com.android.internal.systemui.navbar.gestural"
 
         @JvmStatic
         @BeforeClass
@@ -94,20 +94,24 @@ class NavigationInsetDeviceTest {
     }
 
     @Test
-    fun footerAndMiniPlayerStayAboveNavigationBarThreeButton() = checkMode(THREE_BUTTON, "threebutton")
+    fun footerAndMiniPlayerStayAboveNavigationBarThreeButton() = checkMode("threebutton")
 
     @Test
-    fun footerAndMiniPlayerStayAboveNavigationBarGesture() = checkMode(GESTURE, "gesture")
+    fun footerAndMiniPlayerStayAboveNavigationBarGesture() = checkMode("gesture")
 
-    private fun checkMode(overlay: String, mode: String) {
+    private fun checkMode(mode: String) {
         val sdk = Build.VERSION.SDK_INT
-        val original = activeNavOverlay()
+        val gesture = mode == "gesture"
+        val expectedSetting = if (gesture) "2" else "0"
+        val original = currentNavMode()
         try {
-            setNavOverlay(overlay)
-            // Wait until the window reports the requested nav mode: this is the condition, not a sleep.
+            setNavMode(expectedSetting)
+            // Wait for the condition, not a sleep: the setting reads back, and the window's bottom inset has
+            // stopped changing for one second. The inset is what the layout really uses.
             val deadline = System.currentTimeMillis() + 15_000
-            while (System.currentTimeMillis() < deadline && activeNavOverlay() != overlay) Thread.sleep(200)
-            assertEquals("overlay $overlay did not become active", overlay, activeNavOverlay())
+            while (System.currentTimeMillis() < deadline && currentNavMode() != expectedSetting) Thread.sleep(200)
+            assertEquals("navigation_mode did not change to $expectedSetting", expectedSetting, currentNavMode())
+            waitForStableNavInset()
 
             // The same scan the library runs on first launch. Its result is the footer text.
             instrumentation.runOnMainSync {
@@ -127,10 +131,9 @@ class NavigationInsetDeviceTest {
             val navBottom = navigationBarBottomPx()
 
             val log = listOf(
-                "mode=$mode overlay=$overlay sdk=$sdk",
+                "mode=$mode navigation_mode=${currentNavMode()} sdk=$sdk",
                 "rootHeightPx=$rootHeight navigationBarBottomPx=$navBottom",
-                // The overlay can report as active while the window keeps its previous inset. The inset is
-                // recorded for both modes, so the evidence shows whether a mode really changed the layout.
+                // The inset is recorded for both modes, so the evidence shows whether a mode changed the layout.
                 "footer top=${footer.top} bottom=${footer.bottom}",
                 "mini   top=${mini.top} bottom=${mini.bottom}",
                 "gapFooterToMiniPx=${mini.top - footer.bottom}",
@@ -146,7 +149,7 @@ class NavigationInsetDeviceTest {
             val sixteenDp = 16f * rule.activity.resources.displayMetrics.density
             assertTrue("gap between footer and mini player should be about 16 dp: $log", mini.top - footer.bottom <= sixteenDp + 2f)
         } finally {
-            if (original != null && original != overlay) setNavOverlay(original)
+            if (original != "null" && original.isNotEmpty() && original != expectedSetting) setNavMode(original)
         }
     }
 
@@ -161,17 +164,27 @@ class NavigationInsetDeviceTest {
         return px
     }
 
-    /** The overlay currently enabled for the navigation mode, or null when none is reported. */
-    private fun activeNavOverlay(): String? {
-        val listing = device.executeShellCommand("cmd overlay list")
-        return listing.lines().firstOrNull { it.contains("[x]") && it.contains("navbar.") }
-            ?.substringAfter("[x]")?.trim()
+    private fun currentNavMode(): String = device.executeShellCommand("settings get secure navigation_mode").trim()
+
+    private fun setNavMode(value: String) {
+        device.executeShellCommand("settings put secure navigation_mode $value")
     }
 
-    private fun setNavOverlay(target: String) {
-        val other = if (target == THREE_BUTTON) GESTURE else THREE_BUTTON
-        device.executeShellCommand("cmd overlay disable --user 0 $other")
-        device.executeShellCommand("cmd overlay enable --user 0 $target")
+    /** Waits until the bottom navigation inset has not changed for one second, bounded to 15 s. */
+    private fun waitForStableNavInset() {
+        val deadline = System.currentTimeMillis() + 15_000
+        var last = navigationBarBottomPx()
+        var stableSince = System.currentTimeMillis()
+        while (System.currentTimeMillis() < deadline) {
+            Thread.sleep(200)
+            val now = navigationBarBottomPx()
+            if (now != last) {
+                last = now
+                stableSince = System.currentTimeMillis()
+            } else if (System.currentTimeMillis() - stableSince >= 1_000) {
+                return
+            }
+        }
     }
 
     private fun connect(): MediaController {
