@@ -1,0 +1,23 @@
+12-11 16:41:34.903  1466  2236 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-11 16:41:34.904  1466  2236 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-11 16:41:34.905   520   623 I WindowManager: ANR in ActivityRecord{29d1f1b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 16:41:34.909  2124  2616 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10154; state: ENABLED
+12-11 16:41:34.910   520   623 W InputDispatcher: Waiting because no window has focus but ActivityRecord{29d1f1b u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-11 16:41:34.915  1640  2485 I Manager : Found interface nnapi-sample_all (version = JUST_AN_EXAMPLE)
+12-11 16:41:34.915  1640  2485 I Manager : Found interface nnapi-sample_quant (version = JUST_AN_EXAMPLE)
+12-11 16:41:34.916  1640  2485 I Manager : Found interface nnapi-sample_sl_shim (version = JUST_AN_EXAMPLE)
+12-11 16:41:34.919   835   835 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-11 16:41:34.929  1700  2620 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10156; state: ENABLED
+12-11 16:41:34.932  1755  2711 W TimedProcessReaper: Scheduling killing of process to refresh configuration
+--
+12-11 16:41:49.087  1466  3074 W GoogleHttpServiceClient: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-11 16:41:49.087  1466  3074 W GoogleHttpServiceClient: 	at java.lang.Thread.run(Thread.java:1012)
+12-11 16:41:49.118   520  2792 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-11 16:41:49.118   520  2792 E ActivityManager: PID: 1099
+12-11 16:41:49.118   520  2792 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 16:41:49.118   520  2792 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-11 16:41:49.118   520  2792 E ActivityManager: ErrorId: 45bfacf2-c686-4319-a012-a77cbaa01a9f
+12-11 16:41:49.118   520  2792 E ActivityManager: Frozen: false
+12-11 16:41:49.118   520  2792 E ActivityManager: Load: 9.42 / 2.09 / 0.68
+12-11 16:41:49.118   520  2792 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 16:41:49.118   520  2792 E ActivityManager: some avg10=15.10 avg60=3.45 avg300=0.75 total=2750313
