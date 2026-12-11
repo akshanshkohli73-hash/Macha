@@ -1,0 +1,10 @@
+t=1ms mediaItem=luna-test-tone-a reason=3
+t=1ms playbackState=BUFFERING
+t=1ms isPlaying=false
+t=53ms playbackState=READY
+t=53ms isPlaying=true
+t=234ms playWhenReady=false reason=1
+t=234ms isPlaying=false
+t=443ms playWhenReady=true reason=1
+t=443ms isPlaying=true
+t=635ms final index=0 item=luna-test-tone-a playWhenReady=true playbackState=READY isPlaying=true playerError=null

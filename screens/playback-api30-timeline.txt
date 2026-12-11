@@ -1,0 +1,23 @@
+state=READY playWhenReady=true isPlaying=true index=1 item=luna-test-tone-b events=[item=0 reason=3; state=BUFFERING; playWhenReady=true reason=1; state=READY; isPlaying=true index=0; item=1 reason=2; state=BUFFERING; isPlaying=false index=1; state=READY; isPlaying=true index=1; playWhenReady=false reason=1; isPlaying=false index=1; playWhenReady=true reason=1; isPlaying=true index=1; marker before-swipe-right index=1; item=0 reason=2; state=BUFFERING; isPlaying=false index=0; marker before-swipe-left index=0; item=1 reason=2; state=READY; isPlaying=true index=1]
+item=0 reason=3
+state=BUFFERING
+playWhenReady=true reason=1
+state=READY
+isPlaying=true index=0
+item=1 reason=2
+state=BUFFERING
+isPlaying=false index=1
+state=READY
+isPlaying=true index=1
+playWhenReady=false reason=1
+isPlaying=false index=1
+playWhenReady=true reason=1
+isPlaying=true index=1
+marker before-swipe-right index=1
+item=0 reason=2
+state=BUFFERING
+isPlaying=false index=0
+marker before-swipe-left index=0
+item=1 reason=2
+state=READY
+isPlaying=true index=1
