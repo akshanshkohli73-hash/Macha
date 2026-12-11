@@ -1,0 +1,35 @@
+12-11 16:08:41.316  1927  1953 I system_server: libdebuggerd_client: done dumping process 2985
+12-11 16:08:41.422  1927  1953 I ActivityManager: Done dumping
+12-11 16:08:41.423  1927  1953 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-11 16:08:41.423  1927  1953 E ActivityManager: PID: 2985
+12-11 16:08:41.423  1927  1953 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-11 16:08:41.423  1927  1953 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 16:08:41.423  1927  1953 E ActivityManager: CPU usage from 16377ms to 0ms ago (2026-12-11 16:08:22.922 to 2026-12-11 16:08:39.299):
+12-11 16:08:41.423  1927  1953 E ActivityManager:   40% 1927/system_server: 12% user + 28% kernel / faults: 26977 minor 102 major
+12-11 16:08:41.423  1927  1953 E ActivityManager:   32% 1732/android.hardware.graphics.composer@2.1-service: 1.1% user + 31% kernel / faults: 23 minor
+12-11 16:08:41.423  1927  1953 E ActivityManager:   13% 2564/com.google.android.apps.nexuslauncher: 1.9% user + 11% kernel / faults: 12157 minor 24 major
+12-11 16:08:41.423  1927  1953 E ActivityManager:   11% 2513/com.android.settings: 0.6% user + 10% kernel / faults: 465 minor 2 major
+--
+12-11 16:09:01.371  1927  1953 I system_server: libdebuggerd_client: done dumping process 3380
+12-11 16:09:01.377  1927  1953 I ActivityManager: Done dumping
+12-11 16:09:01.381  1927  1953 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-11 16:09:01.381  1927  1953 E ActivityManager: PID: 3380
+12-11 16:09:01.381  1927  1953 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.apps.gsa.smartspace.ENABLE_UPDATE flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-11 16:09:01.381  1927  1953 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 16:09:01.381  1927  1953 E ActivityManager: CPU usage from 20082ms to 0ms ago (2026-12-11 16:08:39.299 to 2026-12-11 16:08:59.381):
+12-11 16:09:01.381  1927  1953 E ActivityManager:   36% 1927/system_server: 9.8% user + 26% kernel / faults: 7608 minor 64 major
+12-11 16:09:01.381  1927  1953 E ActivityManager:   16% 2564/com.google.android.apps.nexuslauncher: 4.6% user + 12% kernel / faults: 17697 minor 35 major
+12-11 16:09:01.381  1927  1953 E ActivityManager:   14% 1732/android.hardware.graphics.composer@2.1-service: 0.7% user + 13% kernel / faults: 4 minor 36 major
+12-11 16:09:01.381  1927  1953 E ActivityManager:   8.5% 1755/surfaceflinger: 0.6% user + 7.8% kernel / faults: 27 minor
+--
+12-11 16:09:02.452  2224  2693 I FontLog : Updating from directory version 0 to 17 from disk [CONTEXT service_id=132 ]
+12-11 16:09:02.456  1927  1953 I ActivityManager: Done dumping
+12-11 16:09:02.456  1927  1953 E ActivityManager: ANR in com.google.android.gms.persistent
+12-11 16:09:02.456  1927  1953 E ActivityManager: PID: 2068
+12-11 16:09:02.456  1927  1953 E ActivityManager: Reason: executing service com.google.android.gms/.gcm.PushMessagingRegistrarProxy
+12-11 16:09:02.456  1927  1953 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 16:09:02.456  1927  1953 E ActivityManager: CPU usage from 22105ms to 2023ms ago (2026-12-11 16:08:39.299 to 2026-12-11 16:08:59.381):
+12-11 16:09:02.456  1927  1953 E ActivityManager:   36% 1927/system_server: 9.8% user + 26% kernel / faults: 7608 minor 64 major
+12-11 16:09:02.456  1927  1953 E ActivityManager:   16% 2564/com.google.android.apps.nexuslauncher: 4.6% user + 12% kernel / faults: 17697 minor 35 major
+12-11 16:09:02.456  1927  1953 E ActivityManager:   14% 1732/android.hardware.graphics.composer@2.1-service: 0.7% user + 13% kernel / faults: 4 minor 36 major
+12-11 16:09:02.456  1927  1953 E ActivityManager:   8.5% 1755/surfaceflinger: 0.6% user + 7.8% kernel / faults: 27 minor
