@@ -1,0 +1,36 @@
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: FATAL EXCEPTION: Thread-9
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: Process: com.luna.app, PID: 6686
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: java.lang.IllegalArgumentException: Targeted input event injection from pid 6686 was not directed at a window owned by uid 10195.
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3061)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.hardware.input.IInputManager$Stub$Proxy.injectInputEventToTarget(IInputManager.java:1557)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.hardware.input.InputManagerGlobal.injectInputEvent(InputManagerGlobal.java:1217)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.app.Instrumentation.syncInputTransactionsAndInjectEventIntoSelf(Instrumentation.java:1233)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at android.app.Instrumentation.sendPointerSync(Instrumentation.java:1218)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0$send(MiniPlayerGestureFramesTest.kt:168)
+12-11 14:49:14.396  6686  7005 E AndroidRuntime: 	at com.luna.app.MiniPlayerGestureFramesTest.runSwipe$lambda$0(MiniPlayerGestureFramesTest.kt:185)
+12-11 14:46:32.039   522   756 D ConnectivityService: NetReassign [no changes] [c 0] [a 0] [i 1]
+12-11 14:46:32.039  1040  1305 D com.android.ons.ONSProfileActivator: Internet connection available
+12-11 14:46:32.040   522   617 I WindowManager: ANR in ActivityRecord{3d5dac9 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 14:46:32.044   828   828 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-11 14:46:32.044   828   828 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-11 14:46:32.046  1081  1143 D LoaderTask: loadWorkspace: loading default favorites
+12-11 14:46:32.046   522   749 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-11 14:46:32.046   522   749 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-11 14:46:32.046   522   749 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-11 14:46:32.046   522   749 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=67, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10156 RequestorUid: 1000 RequestorPkg: android UnderlyingNetworks: Null] ]
+12-11 14:46:32.048  1040  1040 I CallNotifier: onCallForwardingIndicatorChanged(): subId=1, visible=N
+--
+12-11 14:46:39.809   335   335 I netd    : bandwidthSetGlobalAlert(2097152) <0.11ms>
+12-11 14:46:39.811  1533  1890 I SP      : Download stopped: delight:main_en_us_2022101700_1, succeeded foreground, size: 6139560
+12-11 14:46:39.820   522  2910 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-11 14:46:39.820   522  2910 E ActivityManager: PID: 1081
+12-11 14:46:39.820   522  2910 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 14:46:39.820   522  2910 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-11 14:46:39.820   522  2910 E ActivityManager: ErrorId: 1c105deb-de05-4fcc-be8d-ea4a896f6e65
+12-11 14:46:39.820   522  2910 E ActivityManager: Frozen: false
+12-11 14:46:39.820   522  2910 E ActivityManager: Load: 8.56 / 1.83 / 0.6
+12-11 14:46:39.820   522  2910 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 14:46:39.820   522  2910 E ActivityManager: some avg10=14.52 avg60=3.16 avg300=0.68 total=2389233
