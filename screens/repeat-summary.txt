@@ -1,0 +1,11 @@
+# D15 repeated playback, API 29
+
+| run | gradle exit | passed | failed | skipped | failing test (kind: message) |
+|---|---|---|---|---|---|
+| 1 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (assertion: ) |
+| 2 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (assertion: ) |
+| 3 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (assertion: ) |
+| 4 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (assertion: ) |
+| 5 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (assertion: ) |
+
+Overall: FAILED. A non-zero Gradle exit, a failed test, or a missing report makes it FAILED.
