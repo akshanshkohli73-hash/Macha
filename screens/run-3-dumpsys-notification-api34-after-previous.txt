@@ -1,0 +1,52 @@
+    NotificationRecord(0x0e7451d4: pkg=com.luna.app user=UserHandle{0} id=1001 tag=null importance=2 key=0|com.luna.app|1001|null|10196: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x8 color=0x00000000 category=transport groupKey=media3_group_key actions=2 vis=PUBLIC))
+      opPkg=com.luna.app
+      icon=Icon(typ=BITMAP size=96x96)
+      key=0|com.luna.app|1001|null|10196
+      groupKey=0|com.luna.app|g:media3_group_key
+            deleteIntent=PendingIntent{66d9f7d: PendingIntentRecord{3e9bbe2 com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [0] "Seek to previous item" -> PendingIntent{af32e72: PendingIntentRecord{9793cad com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Play" -> PendingIntent{fddb2c3: PendingIntentRecord{c5d7fb2 com.luna.app startForegroundService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                android.appInfo=ApplicationInfo (ApplicationInfo{3aeb740 com.luna.app})
+      icon=Icon(typ=RESOURCE pkg=android id=0x01080864)
+      icon=Icon(typ=RESOURCE pkg=android id=0x01080864)
+      icon=Icon(typ=RESOURCE pkg=android id=0x0108054f)
+    NotificationRecord(0x0741bfbe: pkg=com.luna.app user=UserHandle{0} id=1001 tag=null importance=2 key=0|com.luna.app|1001|null|10196: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x8 color=0x00000000 category=transport groupKey=media3_group_key actions=3 vis=PUBLIC))
+      opPkg=com.luna.app
+      icon=Icon(typ=BITMAP size=96x96)
+      key=0|com.luna.app|1001|null|10196
+      groupKey=0|com.luna.app|g:media3_group_key
+            deleteIntent=PendingIntent{a5eb81f: PendingIntentRecord{3e9bbe2 com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [0] "Seek to previous item" -> PendingIntent{d68076c: PendingIntentRecord{9793cad com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Play" -> PendingIntent{1164135: PendingIntentRecord{c5d7fb2 com.luna.app startForegroundService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [2] "Seek to next item" -> PendingIntent{25619ca: PendingIntentRecord{30465c4 com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                android.appInfo=ApplicationInfo (ApplicationInfo{6c0b73b com.luna.app})
+    NotificationRecord(0x0a842e58: pkg=com.luna.app user=UserHandle{0} id=1001 tag=null importance=2 key=0|com.luna.app|1001|null|10196: Notification(channel=default_channel_id shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x8 color=0x00000000 category=transport groupKey=media3_group_key actions=3 vis=PUBLIC))
+      opPkg=com.luna.app
+      icon=Icon(typ=BITMAP size=96x96)
+      key=0|com.luna.app|1001|null|10196
+      groupKey=0|com.luna.app|g:media3_group_key
+            deleteIntent=PendingIntent{76bbb1: PendingIntentRecord{3e9bbe2 com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [0] "Seek to previous item" -> PendingIntent{ba40896: PendingIntentRecord{9793cad com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [1] "Play" -> PendingIntent{9798c17: PendingIntentRecord{c5d7fb2 com.luna.app startForegroundService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                [2] "Seek to next item" -> PendingIntent{239d804: PendingIntentRecord{30465c4 com.luna.app startService (allowlist: a7b58ce:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                android.appInfo=ApplicationInfo (ApplicationInfo{98a61ed com.luna.app})
+      AppSettings: com.luna.app (10196) importance=DEFAULT userSet=false
+      automaticRules=ZenRule[id=EVENTS_DEFAULT_RULE,state=STATE_FALSE,enabled=FALSE,snoozing=false,name=Event,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://android/event?userId=-10000&calendar=&reply=1,pkg=android,component=ComponentInfo{android/com.android.server.notification.EventConditionProvider},configActivity=null,creationTime=0,enabler=null,zenPolicy=null,modified=false,condition=Condition[state=STATE_FALSE,id=condition://android/event?userId=-10000&calendar=&reply=1,summary=...,line1=...,line2=...,icon=0,flags=2]]
+                     ZenRule[id=EVERY_NIGHT_DEFAULT_RULE,state=STATE_FALSE,enabled=FALSE,snoozing=false,name=Sleeping,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,pkg=android,component=ComponentInfo{android/com.android.server.notification.ScheduleConditionProvider},configActivity=null,creationTime=0,enabler=null,zenPolicy=null,modified=false,condition=Condition[state=STATE_FALSE,id=condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,summary=...,line1=...,line2=...,icon=0,flags=2]]
+      automaticRules=ZenRule[id=EVENTS_DEFAULT_RULE,state=STATE_FALSE,enabled=FALSE,snoozing=false,name=Event,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://android/event?userId=-10000&calendar=&reply=1,pkg=android,component=ComponentInfo{android/com.android.server.notification.EventConditionProvider},configActivity=null,creationTime=0,enabler=null,zenPolicy=null,modified=false,condition=Condition[state=STATE_FALSE,id=condition://android/event?userId=-10000&calendar=&reply=1,summary=...,line1=...,line2=...,icon=0,flags=2]]
+                     ZenRule[id=EVERY_NIGHT_DEFAULT_RULE,state=STATE_FALSE,enabled=FALSE,snoozing=false,name=Sleeping,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,pkg=android,component=ComponentInfo{android/com.android.server.notification.ScheduleConditionProvider},configActivity=null,creationTime=0,enabler=null,zenPolicy=null,modified=false,condition=Condition[state=STATE_FALSE,id=condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,summary=...,line1=...,line2=...,icon=0,flags=2]]
+ZenRule[id=EVENTS_DEFAULT_RULE,state=STATE_FALSE,enabled=FALSE,snoozing=false,name=Event,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://android/event?userId=-10000&calendar=&reply=1,pkg=android,component=ComponentInfo{android/com.android.server.notification.EventConditionProvider},configActivity=null,creationTime=0,enabler=null,zenPolicy=null,modified=false,condition=Condition[state=STATE_FALSE,id=condition://android/event?userId=-10000&calendar=&reply=1,summary=...,line1=...,line2=...,icon=0,flags=2]],
+Diff[automaticRule[EVENTS_DEFAULT_RULE]:ZenRuleDiff{condition:null->Condition[state=STATE_FALSE,id=condition://android/event?userId=-10000&calendar=&reply=1,summary=...,line1=...,line2=...,icon=0,flags=2]}]
+ZenRule[id=EVENTS_DEFAULT_RULE,state=STATE_FALSE,enabled=FALSE,snoozing=false,name=Event,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://android/event?userId=-10000&calendar=&reply=1,pkg=android,component=ComponentInfo{android/com.android.server.notification.EventConditionProvider},configActivity=null,creationTime=0,enabler=null,zenPolicy=null,modified=false,condition=Condition[state=STATE_FALSE,id=condition://android/event?userId=-10000&calendar=&reply=1,summary=...,line1=...,line2=...,icon=0,flags=2]],
+ZenRule[id=EVERY_NIGHT_DEFAULT_RULE,state=STATE_FALSE,enabled=FALSE,snoozing=false,name=Sleeping,zenMode=ZEN_MODE_IMPORTANT_INTERRUPTIONS,conditionId=condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,pkg=android,component=ComponentInfo{android/com.android.server.notification.ScheduleConditionProvider},configActivity=null,creationTime=0,enabler=null,zenPolicy=null,modified=false,condition=Condition[state=STATE_FALSE,id=condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,summary=...,line1=...,line2=...,icon=0,flags=2]]},
+Diff[automaticRule[EVERY_NIGHT_DEFAULT_RULE]:ZenRuleDiff{condition:null->Condition[state=STATE_FALSE,id=condition://android/schedule?days=1.2.3.4.5.6.7&start=22.0&end=7.0&exitAtAlarm=true,summary=...,line1=...,line2=...,icon=0,flags=2]}]
+    12-11 20:22:40.547 config: com.luna.app|removeAutomaticZenRules no changes
+    12-11 20:22:40.624 set_zen_mode: off,com.luna.app|removeAutomaticZenRules
+    12-11 20:22:41.490 config: com.luna.app.test|removeAutomaticZenRules no changes
+    12-11 20:22:41.490 set_zen_mode: off,com.luna.app.test|removeAutomaticZenRules
+    12-11 20:24:42.100 config: com.luna.app|removeAutomaticZenRules no changes
+    12-11 20:24:42.101 set_zen_mode: off,com.luna.app|removeAutomaticZenRules
+    12-11 20:24:42.159 config: com.luna.app.test|removeAutomaticZenRules no changes
+    12-11 20:24:42.159 set_zen_mode: off,com.luna.app.test|removeAutomaticZenRules
+      userId=0 value={com.google.android.apps.diagnosticstool, com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService, com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService, com.google.android.apps.safetyhub, com.google.intelligence.sense, com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener, com.luna.app, com.google.android.apps.wellbeing, com.google.android.dialer, com.google.android.gms, com.google.android.settings.intelligence, com.luna.app.test, com.google.android.GoogleCamera}
+      key='com.luna.app',

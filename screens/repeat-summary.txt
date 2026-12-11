@@ -1,0 +1,11 @@
+# D15 repeated playback, API 34
+
+| run | gradle exit | passed | failed | skipped | status | SystemUI fatal | SystemUI starts | app crash | launcher ANR | failing test or reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 0 | 1 | 0 | FAILED | 0 | 0 | 0 | 1 | com.luna.app.DoesNotExistSelfTest.initializationError (exception: java.lang.RuntimeException: Failed loading specified test class 'com.luna.app.DoesNotExistSelfTest') |
+| 2 | 0 | 8 | 0 | 0 | PASSED | 0 | 0 | 0 | 0 | none |
+| 3 | 0 | 8 | 0 | 0 | PASSED | 0 | 0 | 0 | 0 | none |
+| 4 | 0 | 8 | 0 | 0 | PASSED | 0 | 0 | 0 | 0 | none |
+| 5 | 0 | 8 | 0 | 0 | PASSED | 0 | 0 | 0 | 0 | none |
+
+Overall: FAILED. FAILED = Luna-side cause (SystemUI fatal, app crash, test failure). ENVIRONMENTAL = the run could not show Luna's behaviour (missing report or log, infrastructure, or focus held outside Luna); it is never a pass. Launcher ANRs are recorded only.
