@@ -1,0 +1,23 @@
+12-11 17:15:46.194  1428  1428 I AlarmManager: set [name: SystemMemoryCache type: 2 triggerAtMillis: 315360036846 windowMillis: -1 intervalMillis: 0]
+12-11 17:15:46.199   520   759 D ConnectivityService: [101 CELLULAR] EVENT_NETWORK_INFO_CHANGED, going from CONNECTING to CONNECTING
+12-11 17:15:46.200   520   619 I WindowManager: ANR in ActivityRecord{c8c2bfb u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 17:15:46.201   989  2724 D NetworkMonitor/101: checkAndRenewResourceConfig: update captive portal https urls to [https://www.google.com/generate_204]
+12-11 17:15:46.201   989  2724 D NetworkMonitor/101: checkAndRenewResourceConfig: update captive portal http urls to [http://connectivitycheck.gstatic.com/generate_204]
+12-11 17:15:46.201   989  2724 D NetworkMonitor/101: checkAndRenewResourceConfig: update captive portal fallback urls to[http://www.google.com/gen_204, http://play.googleapis.com/generate_204]
+12-11 17:15:46.201   989  2724 D NetworkMonitor: Starting on network 101 with capport HTTPS URL [https://www.google.com/generate_204] and HTTP URL [http://connectivitycheck.gstatic.com/generate_204]
+12-11 17:15:46.201  2645  2645 E .android.dialer: Not starting debugger since process cannot load the jdwp agent.
+12-11 17:15:46.206   520   619 W InputDispatcher: Waiting because no window has focus but ActivityRecord{c8c2bfb u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-11 17:15:46.226  1761  1815 I earchbox:search: JIT allocated 71KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.amm.a()
+12-11 17:15:46.231   520   539 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10158; state: DISABLED
+--
+12-11 17:15:57.009   520   591 I Telecom : CallsManager: handlePhoneAccountChanged: phoneAccount=[[X] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***]: TSI.rPA(cap)@AI4🔒
+12-11 17:15:57.013  1486  3459 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.gms.trustlet_onbody, using defaults.
+12-11 17:15:57.017   520  2736 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-11 17:15:57.017   520  2736 E ActivityManager: PID: 1085
+12-11 17:15:57.017   520  2736 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-11 17:15:57.017   520  2736 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-11 17:15:57.017   520  2736 E ActivityManager: ErrorId: 4fdef744-bf25-4455-880b-f7099d624422
+12-11 17:15:57.017   520  2736 E ActivityManager: Frozen: false
+12-11 17:15:57.017   520  2736 E ActivityManager: Load: 9.57 / 2.08 / 0.68
+12-11 17:15:57.017   520  2736 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-11 17:15:57.017   520  2736 E ActivityManager: some avg10=11.53 avg60=2.60 avg300=0.56 total=2162264
