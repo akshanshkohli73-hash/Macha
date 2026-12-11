@@ -1,0 +1,1 @@
+label=Luna settingsFocused=true settingsShowsLuna=true focus=Focus(packageName=com.android.settings, title=App info, windowType=1, layer=0)
