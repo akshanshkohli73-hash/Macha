@@ -1,0 +1,11 @@
+# D15 repeated playback, API 29
+
+| run | gradle exit | passed | failed | skipped | failing test (kind: message) |
+|---|---|---|---|---|---|
+| 1 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (exception: java.lang.IllegalStateException: Previous must be pressed within 3 s of the track start to test the queue move; position was 8937 ms) |
+| 2 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (exception: java.lang.IllegalStateException: Previous must be pressed within 3 s of the track start to test the queue move; position was 4173 ms) |
+| 3 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (exception: java.lang.IllegalStateException: Previous must be pressed within 3 s of the track start to test the queue move; position was 4880 ms) |
+| 4 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (exception: java.lang.IllegalStateException: Previous must be pressed within 3 s of the track start to test the queue move; position was 4913 ms) |
+| 5 | 1 | 7 | 1 | 0 | com.luna.app.PlaybackDeviceTest.notificationShadeButtonsPauseResumeAndSkip (exception: java.lang.IllegalStateException: Previous must be pressed within 3 s of the track start to test the queue move; position was 4029 ms) |
+
+Overall: FAILED. A non-zero Gradle exit, a failed test, or a missing report makes it FAILED.
