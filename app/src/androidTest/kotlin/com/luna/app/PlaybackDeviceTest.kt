@@ -3,6 +3,7 @@ package com.luna.app
 
 import android.content.ComponentName
 import android.media.AudioManager
+import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -247,25 +248,18 @@ class PlaybackDeviceTest {
         val device = UiDevice.getInstance(instrumentation)
         val api = apiLevel()
 
+        // Test tones are 20 s long, and the Previous press must come within 3 s of a track start. So the order is:
+        // shade open on track one, skip to track two with the shade still open, Previous (which restarts track one),
+        // then pause and resume with the remaining track time.
         openShadeShowing(device, tones[0].title, "1-open-playing")
-        mediaAction(device, "pause", "2-pause-lookup").click()
-        waitFor("pause from shade") { !isPlaying }
-
-        openShadeShowing(device, tones[0].title, "3-open-paused")
-        DeviceTestSupport.screenshot("notification-shade-api$api-paused")
-        mediaAction(device, "play", "4-play-lookup").click()
-        waitFor("resume from shade") { isPlaying }
-
-        // Setup: the shade is opened on track one and stays open while the queue moves to track two. The controller
-        // is used only to start the next track; the Previous press below is the action under test.
-        openShadeShowing(device, tones[0].title, "5-open-before-next")
+        // Setup: the controller starts the next track; the shade stays open and must follow it.
         onMain { controller.seekToNextMediaItem() }
         waitFor("second track") { currentIndex == 1 }
         waitFor("second track playing") { isPlaying }
         check(device.wait(Until.hasObject(By.pkg("com.android.systemui").text(tones[1].title)), 5_000)) {
-            "shade did not update to track two while open; nodes in shade-nodes-api$api-6-track2-update"
+            "shade did not update to track two while open; nodes in shade-nodes-api$api-2-track2-update"
         }
-        dumpShadeNodes(device, "shade-nodes-api$api-6-track2-update")
+        dumpShadeNodes(device, "shade-nodes-api$api-2-track2-update")
         dumpNotification("notification-object-api$api-track2")
         val dump = device.executeShellCommand("dumpsys notification --noredact")
         DeviceTestSupport.writeText(
@@ -277,7 +271,7 @@ class PlaybackDeviceTest {
         // media3's seekToPrevious restarts the current item once its position is past 3 s, so Previous can only
         // move the queue during the first 3 s of a track. The position is recorded and checked before the press:
         // if the shade was slow, the test fails here instead of reporting a queue move that never could happen.
-        val previous = mediaAction(device, "previous", "7-previous-lookup")
+        val previous = mediaAction(device, "previous", "3-previous-lookup")
         val positionAtPress = onMain { controller.currentPosition }
         DeviceTestSupport.writeText("previous-precondition-api$api", "positionAtPressMs=$positionAtPress indexAtPress=$currentIndex\n")
         check(positionAtPress < 3_000) {
@@ -286,7 +280,16 @@ class PlaybackDeviceTest {
         previous.click()
         waitFor("queue moves back to track one from shade") { currentIndex == 0 }
         waitFor("first track playing after previous") { isPlaying }
-        openShadeShowing(device, tones[0].title, "8-open-after-previous")
+
+        openShadeShowing(device, tones[0].title, "4-open-after-previous")
+        mediaAction(device, "pause", "5-pause-lookup").click()
+        waitFor("pause from shade") { !isPlaying }
+
+        openShadeShowing(device, tones[0].title, "6-open-paused")
+        DeviceTestSupport.screenshot("notification-shade-api$api-paused")
+        mediaAction(device, "play", "7-play-lookup").click()
+        waitFor("resume from shade") { isPlaying }
+        openShadeShowing(device, tones[0].title, "8-open-after-resume")
         DeviceTestSupport.screenshot("notification-shade-api$api-after-previous")
         device.pressHome()
     }
@@ -300,13 +303,19 @@ class PlaybackDeviceTest {
      * The nodes are dumped on every attempt, so a failure shows what was on screen.
      */
     private fun openShadeShowing(device: UiDevice, title: String, step: String) {
+        val api = apiLevel()
+        if (device.hasObject(By.pkg("com.android.systemui").text(title))) {
+            dumpShadeNodes(device, "shade-nodes-api$api-$step")
+            return
+        }
+        // Fixed short pauses instead of waitForIdle(): on API 34 waitForIdle blocked for its full timeout.
         device.pressHome()
-        device.waitForIdle()
+        SystemClock.sleep(400)
         device.openNotification()
-        device.waitForIdle()
+        SystemClock.sleep(400)
         val shown = device.wait(Until.hasObject(By.pkg("com.android.systemui").text(title)), 10_000)
-        dumpShadeNodes(device, "shade-nodes-api${apiLevel()}-$step")
-        check(shown) { "shade did not show '$title' after opening ($step); nodes in shade-nodes-api${apiLevel()}-$step" }
+        dumpShadeNodes(device, "shade-nodes-api$api-$step")
+        check(shown) { "shade did not show '$title' after opening ($step); nodes in shade-nodes-api$api-$step" }
     }
 
     /**
@@ -323,7 +332,8 @@ class PlaybackDeviceTest {
             "pause" -> Pattern.compile("(?i)pause")
             else -> Pattern.compile("(?i)play")
         }
-        val found = label?.let { device.wait(Until.findObject(By.desc(it)), 5_000) }
+        // The posted label is tried briefly: API 34's Quick Settings card uses its own names ("Previous track").
+        val found = label?.let { device.wait(Until.findObject(By.desc(it)), 1_500) }
             ?: device.wait(Until.findObject(By.desc(pattern)), 5_000)
             ?: device.wait(Until.findObject(By.text(pattern)), 2_000)
         return checkNotNull(found) {
@@ -357,9 +367,14 @@ class PlaybackDeviceTest {
     /** Accessible nodes in SystemUI at this moment, with their description, so the test uses what is real. */
     private fun dumpShadeNodes(device: UiDevice, name: String) {
         val nodes = device.findObjects(By.pkg("com.android.systemui")).orEmpty()
+        // The shade changes while it is read; a node that went stale is recorded as such, not as a test failure.
         val text = nodes.joinToString("\n") { node ->
-            "class=${node.className} text=${node.text} desc=${node.contentDescription} " +
-                "clickable=${node.isClickable} bounds=${node.visibleBounds}"
+            try {
+                "class=${node.className} text=${node.text} desc=${node.contentDescription} " +
+                    "clickable=${node.isClickable} bounds=${node.visibleBounds}"
+            } catch (e: androidx.test.uiautomator.StaleObjectException) {
+                "stale node (changed while dumping)"
+            }
         }
         DeviceTestSupport.writeText(name, text.ifEmpty { "no SystemUI nodes visible" } + "\n")
     }
