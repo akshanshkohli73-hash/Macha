@@ -256,17 +256,10 @@ class PlaybackDeviceTest {
         onMain { controller.seekToNextMediaItem() }
         waitFor("second track") { currentIndex == 1 }
         waitFor("second track playing") { isPlaying }
-        check(device.wait(Until.hasObject(By.pkg("com.android.systemui").text(tones[1].title)), 5_000)) {
-            "shade did not update to track two while open; nodes in shade-nodes-api$api-2-track2-update"
+        if (!device.wait(Until.hasObject(By.pkg("com.android.systemui").text(tones[1].title)), 5_000)) {
+            dumpShadeNodes(device, "shade-nodes-api$api-2-track2-update")
+            throw AssertionError("shade did not update to track two while open; nodes in shade-nodes-api$api-2-track2-update")
         }
-        dumpShadeNodes(device, "shade-nodes-api$api-2-track2-update")
-        dumpNotification("notification-object-api$api-track2")
-        val dump = device.executeShellCommand("dumpsys notification --noredact")
-        DeviceTestSupport.writeText(
-            "dumpsys-notification-api$api-track2",
-            dump.lines().filter { it.contains("com.luna.app") || it.contains("smallIcon") || it.contains("icon=") }
-                .take(200).joinToString("\n") + "\n",
-        )
 
         // media3's seekToPrevious restarts the current item once its position is past 3 s, so Previous can only
         // move the queue during the first 3 s of a track. The position is recorded and checked before the press:
@@ -280,6 +273,7 @@ class PlaybackDeviceTest {
         previous.click()
         waitFor("queue moves back to track one from shade") { currentIndex == 0 }
         waitFor("first track playing after previous") { isPlaying }
+        dumpNotification("notification-object-api$api-after-previous")
 
         openShadeShowing(device, tones[0].title, "4-open-after-previous")
         mediaAction(device, "pause", "5-pause-lookup").click()
@@ -304,18 +298,18 @@ class PlaybackDeviceTest {
      */
     private fun openShadeShowing(device: UiDevice, title: String, step: String) {
         val api = apiLevel()
-        if (device.hasObject(By.pkg("com.android.systemui").text(title))) {
-            dumpShadeNodes(device, "shade-nodes-api$api-$step")
-            return
-        }
+        if (device.hasObject(By.pkg("com.android.systemui").text(title))) return
         // Fixed short pauses instead of waitForIdle(): on API 34 waitForIdle blocked for its full timeout.
         device.pressHome()
         SystemClock.sleep(400)
         device.openNotification()
         SystemClock.sleep(400)
         val shown = device.wait(Until.hasObject(By.pkg("com.android.systemui").text(title)), 10_000)
-        dumpShadeNodes(device, "shade-nodes-api$api-$step")
-        check(shown) { "shade did not show '$title' after opening ($step); nodes in shade-nodes-api$api-$step" }
+        // Evidence is written only on failure: a node dump takes seconds on API 34 and the track budget is 20 s.
+        if (!shown) {
+            dumpShadeNodes(device, "shade-nodes-api$api-$step")
+            throw AssertionError("shade did not show '$title' after opening ($step); nodes in shade-nodes-api$api-$step")
+        }
     }
 
     /**
@@ -323,7 +317,6 @@ class PlaybackDeviceTest {
      * name the shade uses), falling back to a tolerant pattern. The nodes are dumped before the lookup.
      */
     private fun mediaAction(device: UiDevice, kind: String, step: String): UiObject2 {
-        dumpShadeNodes(device, "shade-nodes-api${apiLevel()}-$step")
         val label = DeviceTestSupport.mediaNotification()?.actions
             ?.firstOrNull { it.title?.toString()?.contains(kind, ignoreCase = true) == true }
             ?.title?.toString()
@@ -336,9 +329,12 @@ class PlaybackDeviceTest {
         val found = label?.let { device.wait(Until.findObject(By.desc(it)), 1_500) }
             ?: device.wait(Until.findObject(By.desc(pattern)), 5_000)
             ?: device.wait(Until.findObject(By.text(pattern)), 2_000)
-        return checkNotNull(found) {
-            "shade must show a $kind control (posted label '$label') at $step; nodes in shade-nodes-api${apiLevel()}-$step"
+        if (found == null) {
+            // The nodes are recorded immediately before the failure, so the file shows what was on screen.
+            dumpShadeNodes(device, "shade-nodes-api${apiLevel()}-$step")
+            throw AssertionError("shade must show a $kind control (posted label '$label') at $step; nodes in shade-nodes-api${apiLevel()}-$step")
         }
+        return found
     }
 
     // --- helpers -----------------------------------------------------------------------------

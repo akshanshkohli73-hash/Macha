@@ -69,8 +69,10 @@ def main():
             digest = hashlib.sha256(f.read()).hexdigest()
         # A settled frame may legitimately match the rest frame (the bar has returned), so settled
         # frames are not compared. Every other required frame must differ from every other.
-        if name.endswith("-settled"):
-            print(f"ok  {name}.png  {w}x{h}  sha256={digest[:12]}  (settled: not compared)")
+        # The release frame is captured as the spring returns the bar, so it may match the rest frame too
+        # (the swipe test records it as "may still be moving"; it is not asserted as distinct).
+        if name.endswith("-settled") or name.endswith("-release"):
+            print(f"ok  {name}.png  {w}x{h}  sha256={digest[:12]}  (settled/release: not compared)")
             continue
         if digest in digests:
             problems.append(f"DUPLICATE {name}.png is identical to {digests[digest]}.png")
