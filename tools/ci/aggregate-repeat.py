@@ -48,7 +48,11 @@ def read_run(run_dir: str):
             elif bad is not None:
                 failed += 1
                 text = (bad.get("message") or "") + "\n" + (bad.get("type") or "") + "\n" + (bad.text or "")
-                summary = (bad.get("message") or bad.get("type") or "").strip()[:300]
+                summary = (bad.get("message") or bad.get("type") or "").strip()
+                if not summary:
+                    # Some reports carry the failure only in the stack text; its first line is the message.
+                    summary = next((ln.strip() for ln in (bad.text or "").splitlines() if ln.strip()), "")
+                summary = summary[:300] or "no message in report"
                 failures.append((name, classify(text), summary))
             else:
                 passed += 1

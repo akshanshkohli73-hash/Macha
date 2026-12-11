@@ -29,6 +29,10 @@ ASSERT_ERR_XML = """<?xml version="1.0"?><testsuite name="s" tests="1" failures=
 INFRA_XML = """<?xml version="1.0"?><testsuite name="s" tests="1" failures="1" errors="0" skipped="0">
 <testcase classname="c" name="t"><failure message="DeadSystemException: The system died" type="x">x</failure></testcase></testsuite>"""
 
+EMPTY_MSG_XML = """<?xml version="1.0"?><testsuite name="s" tests="1" failures="1" errors="0" skipped="0">
+<testcase classname="com.luna.app.PlaybackDeviceTest" name="shade"><failure message="" type="">java.lang.AssertionError: Timed out after 15000ms waiting for: queue moves back to track one from shade
+at com.luna.app.PlaybackDeviceTest.waitFor(PlaybackDeviceTest.kt:412)</failure></testcase></testsuite>"""
+
 SKIP_XML = """<?xml version="1.0"?><testsuite name="s" tests="2" failures="0" errors="0" skipped="1">
 <testcase classname="c" name="a"/><testcase classname="c" name="b"><skipped/></testcase></testsuite>"""
 
@@ -94,6 +98,12 @@ class AggregateTests(unittest.TestCase):
         code, _, summary = verdict([(INFRA_XML, 1)])
         self.assertEqual(1, code)
         self.assertIn("(infrastructure:", summary)
+
+    def test_empty_message_uses_first_stack_line(self):
+        code, _, summary = verdict([(EMPTY_MSG_XML, 1)])
+        self.assertEqual(1, code)
+        self.assertIn("Timed out after 15000ms waiting for: queue moves back", summary)
+        self.assertNotIn("(exception: )", summary)
 
     def test_skipped_counted_but_not_red(self):
         code, _, summary = verdict([(SKIP_XML, 0)])

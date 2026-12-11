@@ -256,14 +256,16 @@ class PlaybackDeviceTest {
         mediaAction(device, "play", "4-play-lookup").click()
         waitFor("resume from shade") { isPlaying }
 
-        // Setup: move to track two. The controller is used only to reach the second track; the Previous press
-        // below is the action under test.
+        // Setup: the shade is opened on track one and stays open while the queue moves to track two. The controller
+        // is used only to start the next track; the Previous press below is the action under test.
+        openShadeShowing(device, tones[0].title, "5-open-before-next")
         onMain { controller.seekToNextMediaItem() }
         waitFor("second track") { currentIndex == 1 }
         waitFor("second track playing") { isPlaying }
-        waitFor("notification updated for track two") {
-            DeviceTestSupport.mediaNotification()?.extras?.getCharSequence("android.title")?.toString() == tones[1].title
+        check(device.wait(Until.hasObject(By.pkg("com.android.systemui").text(tones[1].title)), 5_000)) {
+            "shade did not update to track two while open; nodes in shade-nodes-api$api-6-track2-update"
         }
+        dumpShadeNodes(device, "shade-nodes-api$api-6-track2-update")
         dumpNotification("notification-object-api$api-track2")
         val dump = device.executeShellCommand("dumpsys notification --noredact")
         DeviceTestSupport.writeText(
@@ -272,11 +274,19 @@ class PlaybackDeviceTest {
                 .take(200).joinToString("\n") + "\n",
         )
 
-        openShadeShowing(device, tones[1].title, "5-open-track2")
-        mediaAction(device, "previous", "6-previous-lookup").click()
+        // media3's seekToPrevious restarts the current item once its position is past 3 s, so Previous can only
+        // move the queue during the first 3 s of a track. The position is recorded and checked before the press:
+        // if the shade was slow, the test fails here instead of reporting a queue move that never could happen.
+        val previous = mediaAction(device, "previous", "7-previous-lookup")
+        val positionAtPress = onMain { controller.currentPosition }
+        DeviceTestSupport.writeText("previous-precondition-api$api", "positionAtPressMs=$positionAtPress indexAtPress=$currentIndex\n")
+        check(positionAtPress < 3_000) {
+            "Previous must be pressed within 3 s of the track start to test the queue move; position was ${positionAtPress} ms"
+        }
+        previous.click()
         waitFor("queue moves back to track one from shade") { currentIndex == 0 }
         waitFor("first track playing after previous") { isPlaying }
-        openShadeShowing(device, tones[0].title, "7-open-after-previous")
+        openShadeShowing(device, tones[0].title, "8-open-after-previous")
         DeviceTestSupport.screenshot("notification-shade-api$api-after-previous")
         device.pressHome()
     }

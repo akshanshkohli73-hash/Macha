@@ -161,7 +161,9 @@ class MiniPlayerGestureFramesTest {
 
         val stages = LinkedBlockingQueue<String>()
         val captured = Semaphore(0)
+        val workerError = java.util.concurrent.atomic.AtomicReference<Throwable?>(null)
         val worker = Thread {
+          try {
             val downTime = SystemClock.uptimeMillis()
             fun send(action: Int, x: Float) {
                 val e = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
@@ -193,6 +195,12 @@ class MiniPlayerGestureFramesTest {
             send(MotionEvent.ACTION_UP, x0 + direction * 0.70f * width)
             stage("release")
             stages.put("end")
+          } catch (t: Throwable) {
+            // An exception on a worker thread would kill the whole instrumentation process, so the failure is
+            // handed to the test thread and reported as this test's failure.
+            workerError.set(t)
+            stages.put("worker-failed")
+          }
         }
         worker.start()
 
@@ -200,6 +208,9 @@ class MiniPlayerGestureFramesTest {
         while (true) {
             val stage = stages.poll(30, TimeUnit.SECONDS) ?: error("gesture stalled")
             if (stage == "end") break
+            if (stage == "worker-failed") {
+                throw AssertionError("gesture worker failed (injected input was rejected): ${workerError.get()}", workerError.get())
+            }
             if (stage.contains(" fingerPx=")) {
                 // Probe: capture the state without the threshold assertions below.
                 val bounds = barBounds()

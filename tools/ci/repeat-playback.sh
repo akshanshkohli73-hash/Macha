@@ -44,7 +44,8 @@ fi
 mkdir -p evidence/repeat evidence/screens
 : > evidence/repeat/gradle-exits.txt
 for i in $(seq 1 "$RUNS"); do
-  adb shell "rm -f ${EVIDENCE_DIR}/playback-*" > /dev/null 2>&1 || true
+  # Clear the whole evidence folder so each run pulls only its own files (dumps, timelines, screenshots).
+  adb shell "rm -f ${EVIDENCE_DIR}/*" > /dev/null 2>&1 || true
   target="$CLASS"
   if [ "$SELFTEST" = "fail" ] && [ "$i" -eq 1 ]; then target="com.luna.app.DoesNotExistSelfTest"; fi
   ./gradlew --no-daemon --continue :app:connectedDebugAndroidTest \
@@ -55,10 +56,11 @@ for i in $(seq 1 "$RUNS"); do
   dir="evidence/repeat/run-$i"
   mkdir -p "$dir"
   find . -path '*/build/outputs/androidTest-results/*' -name '*.xml' -exec cp {} "$dir"/ \; 2>/dev/null || true
-  for f in $(adb shell "ls ${EVIDENCE_DIR}" 2>/dev/null | tr -d '\r' | grep '^playback-'); do
-    adb pull "${EVIDENCE_DIR}/${f}" "$dir/" > /dev/null 2>&1 || true
+  for f in $(adb shell "ls ${EVIDENCE_DIR}" 2>/dev/null | tr -d '\r'); do
+    adb pull "${EVIDENCE_DIR}/${f}" "$dir/" > /dev/null 2>&1 || echo "::warning::could not pull ${f} for run ${i}"
   done
-  for f in "$dir"/playback-*.txt; do
+  # Text evidence of every run goes to evidence/screens, which publish-evidence.sh pushes to ci-evidence/*.
+  for f in "$dir"/*.txt; do
     [ -f "$f" ] && cp "$f" "evidence/screens/run-${i}-$(basename "$f")"
   done
   # Gradle failure lines per run, so an infrastructure failure is visible without the full log.
@@ -69,6 +71,7 @@ done
 
 adb logcat -d -v threadtime > evidence/repeat/logcat.txt 2>&1 || true
 grep -A12 "FATAL EXCEPTION" evidence/repeat/logcat.txt | head -90 > evidence/repeat/crash-summary.txt || true
+cp evidence/repeat/crash-summary.txt evidence/screens/repeat-crash-summary.txt 2>/dev/null || true
 
 python3 tools/ci/aggregate-repeat.py evidence/repeat "$API_LEVEL" "$RUNS"
 status=$?
