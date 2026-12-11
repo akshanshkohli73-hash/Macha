@@ -1,0 +1,23 @@
+12-11 16:59:51.177  2066  2475 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-11 16:59:51.178  3565  3565 I viders.calenda: The ClassLoaderContext is a special shared library.
+12-11 16:59:51.191  1919  1945 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-11 16:59:51.191  1919  1945 E ActivityManager: PID: 2867
+12-11 16:59:51.191  1919  1945 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-11 16:59:51.191  1919  1945 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 16:59:51.191  1919  1945 E ActivityManager: CPU usage from 16645ms to 0ms ago (2026-12-11 16:59:31.954 to 2026-12-11 16:59:48.598):
+12-11 16:59:51.191  1919  1945 E ActivityManager:   41% 1698/android.hardware.graphics.composer@2.1-service: 0.3% user + 40% kernel / faults: 30 minor 110 major
+12-11 16:59:51.191  1919  1945 E ActivityManager:   38% 1919/system_server: 10% user + 28% kernel / faults: 20653 minor 98 major
+12-11 16:59:51.191  1919  1945 E ActivityManager:   10% 2480/com.android.settings: 0.3% user + 10% kernel / faults: 372 minor 1 major
+12-11 16:59:51.191  1919  1945 E ActivityManager:   10% 2075/com.android.systemui: 4.7% user + 5.6% kernel / faults: 12442 minor 2 major
+--
+12-11 17:00:02.693  2066  3814 I NearbyDiscovery: 	at android.os.Looper.loop(Looper.java:214)
+12-11 17:00:02.693  2066  3814 I NearbyDiscovery: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-11 17:00:02.695  1919  1945 E ActivityManager: ANR in com.google.android.ims
+12-11 17:00:02.695  1919  1945 E ActivityManager: PID: 3630
+12-11 17:00:02.695  1919  1945 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-11 17:00:02.695  1919  1945 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-11 17:00:02.695  1919  1945 E ActivityManager: CPU usage from 13065ms to 0ms ago (2026-12-11 16:59:48.598 to 2026-12-11 17:00:01.665):
+12-11 17:00:02.695  1919  1945 E ActivityManager:   46% 1919/system_server: 8.4% user + 37% kernel / faults: 8059 minor 50 major
+12-11 17:00:02.695  1919  1945 E ActivityManager:   13% 2066/com.google.android.gms.persistent: 6.1% user + 7.5% kernel / faults: 15811 minor 65 major
+12-11 17:00:02.695  1919  1945 E ActivityManager:   9% 2328/com.google.android.gms: 4.5% user + 4.5% kernel / faults: 11361 minor 73 major
+12-11 17:00:02.695  1919  1945 E ActivityManager:   7% 3306/android.process.media: 3.7% user + 3.2% kernel / faults: 12774 minor 2 major
