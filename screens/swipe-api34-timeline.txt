@@ -1,0 +1,59 @@
+rest left=32.0 width=1016.0 hash=b5fa7033fd96
+probe begin-step1 fingerPx=-10.159973 barMoved=-0.0
+probe begin-step2 fingerPx=-20.320007 barMoved=-0.0
+probe begin-step3 fingerPx=-30.480011 barMoved=9.480469
+probe begin-step4 fingerPx=-40.640015 barMoved=19.639648
+probe begin-step5 fingerPx=-50.799988 barMoved=29.799805
+probe begin-step6 fingerPx=-60.95999 barMoved=29.799805
+probe begin-step7 fingerPx=-71.119995 barMoved=39.95996
+probe begin-step8 fingerPx=-81.28 barMoved=39.95996
+begin left=-7.959961 moved=39.95996 hash1=f55009feec2d hash2=f55009feec2d frame=swipe-api34-2-begin
+probe held-step1 fingerPx=-104.774994 barMoved=63.45508
+probe held-step2 fingerPx=-128.26999 barMoved=86.94922
+probe held-step3 fingerPx=-151.76501 barMoved=110.444336
+probe held-step4 fingerPx=-175.26001 barMoved=110.444336
+probe held-step5 fingerPx=-198.755 barMoved=133.93945
+probe held-step6 fingerPx=-222.25 barMoved=133.93945
+probe held-step7 fingerPx=-245.745 barMoved=157.43457
+probe held-step8 fingerPx=-269.24 barMoved=157.43457
+probe held-step9 fingerPx=-292.735 barMoved=180.92969
+probe held-step10 fingerPx=-316.22998 barMoved=204.42383
+probe held-step11 fingerPx=-339.72498 barMoved=227.91895
+probe held-step12 fingerPx=-363.22 barMoved=227.91895
+probe held-step13 fingerPx=-386.715 barMoved=251.41406
+probe held-step14 fingerPx=-410.21 barMoved=251.41406
+probe held-step15 fingerPx=-433.705 barMoved=274.90918
+probe held-step16 fingerPx=-457.19998 barMoved=274.90918
+settle-held barMoved=274.90918
+held left=-242.90918 moved=274.90918 hash1=56c1977f9d25 hash2=56c1977f9d25 frame=swipe-api34-3-drag-held
+release left=32.0 moved=-0.0 hash1=56c1977f9d25 hash2=b5fa7033fd96 frame=swipe-api34-4-release
+settled left=32.0 returnedToRest=true
+probe begin-step1 fingerPx=10.160034 barMoved=0.0
+probe begin-step2 fingerPx=20.320007 barMoved=0.0
+probe begin-step3 fingerPx=30.47998 barMoved=9.480469
+probe begin-step4 fingerPx=40.640015 barMoved=19.639648
+probe begin-step5 fingerPx=50.80005 barMoved=29.799805
+probe begin-step6 fingerPx=60.960022 barMoved=29.799805
+probe begin-step7 fingerPx=71.119995 barMoved=39.95996
+probe begin-step8 fingerPx=81.28003 barMoved=39.95996
+begin left=71.95996 moved=39.95996 hash1=31c0ec85be3a hash2=5c028c0d1728 frame=null
+probe held-step1 fingerPx=104.775024 barMoved=63.45508
+probe held-step2 fingerPx=128.27002 barMoved=63.45508
+probe held-step3 fingerPx=151.76501 barMoved=86.94922
+probe held-step4 fingerPx=175.26001 barMoved=110.444336
+probe held-step5 fingerPx=198.755 barMoved=110.444336
+probe held-step6 fingerPx=222.25 barMoved=133.93945
+probe held-step7 fingerPx=245.745 barMoved=133.93945
+probe held-step8 fingerPx=269.24 barMoved=157.43457
+probe held-step9 fingerPx=292.735 barMoved=157.43457
+probe held-step10 fingerPx=316.22998 barMoved=180.92969
+probe held-step11 fingerPx=339.72498 barMoved=204.42383
+probe held-step12 fingerPx=363.21997 barMoved=227.91895
+probe held-step13 fingerPx=386.71497 barMoved=227.91895
+probe held-step14 fingerPx=410.20996 barMoved=251.41406
+probe held-step15 fingerPx=433.70496 barMoved=251.41406
+probe held-step16 fingerPx=457.19995 barMoved=274.90918
+settle-held barMoved=274.90918
+held left=306.90918 moved=274.90918 hash1=72af088aff4d hash2=72af088aff4d frame=swipe-api34-6-right-held
+release left=32.0 moved=0.0 hash1=da420cc03137 hash2=da420cc03137 frame=null
+settled left=32.0 returnedToRest=true
