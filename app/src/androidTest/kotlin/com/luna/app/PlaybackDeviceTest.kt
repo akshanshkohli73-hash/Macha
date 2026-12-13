@@ -280,9 +280,26 @@ class PlaybackDeviceTest {
         waitFor("second track playing") { isPlaying }
         onMain { controller.pause() }
         waitFor("track two held at its start") { !isPlaying && currentIndex == 1 }
-        if (!device.wait(Until.hasObject(By.pkg("com.android.systemui").text(tones[1].title)), 5_000)) {
+        // Two separate checks, each with its own timing recorded as evidence:
+        //  1. the app's own media notification must show track two (app-side truth, 15 s);
+        //  2. SystemUI must show track two in the shade (15 s).
+        // A slow shade therefore appears as a measured SystemUI delay, not as a silent 5 s budget.
+        val appStart = SystemClock.uptimeMillis()
+        waitFor("notification shows track two") {
+            DeviceTestSupport.mediaNotification()?.extras?.getString(android.app.Notification.EXTRA_TITLE) ==
+                tones[1].title
+        }
+        val appMs = SystemClock.uptimeMillis() - appStart
+        val shadeStart = SystemClock.uptimeMillis()
+        val shownInShade = device.wait(Until.hasObject(By.pkg("com.android.systemui").text(tones[1].title)), 15_000)
+        val shadeMs = SystemClock.uptimeMillis() - shadeStart
+        DeviceTestSupport.writeText(
+            "shade-track2-timing-api$api",
+            "appNotificationMs=$appMs shadeMs=$shadeMs shownInShade=$shownInShade\n",
+        )
+        if (!shownInShade) {
             dumpShadeNodes(device, "shade-nodes-api$api-2-track2-update")
-            throw AssertionError("shade did not show track two; nodes in shade-nodes-api$api-2-track2-update")
+            throw AssertionError("shade did not show track two within 15 s; nodes in shade-nodes-api$api-2-track2-update")
         }
         dumpNotification("notification-object-api$api-track2")
 

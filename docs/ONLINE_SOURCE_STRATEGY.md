@@ -2,6 +2,8 @@
 
 Status: **planning document. No provider is implemented.** Supersedes the strategy sections of `ONLINE_MUSIC_ARCHITECTURE.md`. Written after the owner's correction: InnerTube and JioSaavn remain product objectives, deferred until a legitimate path exists. Nothing here designs a workaround.
 
+> **Update (milestone E, D-C1):** the login wording in `COMPLIANCE.md` §5.2 is amended. Macha uses official OAuth with PKCE in an external browser, or user-issued credentials. It does not store provider login-page session tokens. The sign-in model is in `ACCOUNT_AUTH_ARCHITECTURE.md`. Any earlier mention in this document of a login-page route is superseded.
+
 ## 1. Principles
 
 1. **Local playback is the core.** Online sources are optional, separately enabled, and never required for V1.

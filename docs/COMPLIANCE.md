@@ -38,13 +38,36 @@ reproducible. If a GPL native lib is adopted later, we will comply (source offer
 1. **Never bypass authentication, DRM, subscription restrictions, or access controls.**
 2. **Never redistribute copyrighted audio.** Luna plays only (a) the user's **local files** and
    (b) streams the user is **already entitled to** via a source they configure with their own
-   credentials, using that source's **supported, permitted** API. No scraping, no token theft, no
-   login forms that capture passwords (we open the provider's real login page; we store only the
-   session token the provider returns, in private app storage, exactly as Mochy documents).
+   credentials, using that source's **supported, permitted** API. No scraping and no token theft.
+   **Authentication is limited to:** (i) official OAuth 2.0 with PKCE, through an external browser
+   (Custom Tabs or the default browser), never a WebView (RFC 8252); (ii) documented, user-issued
+   credentials such as API keys or server tokens. Macha stores the result encrypted (§5.5). **Macha
+   never captures or reuses session cookies, WebView sessions, browser request headers or account
+   tokens from a provider's own website or app.** (Amended in milestone E, D-C1; see
+   `docs/ACCOUNT_AUTH_ARCHITECTURE.md`. The earlier wording allowed storing the session token
+   returned after a provider login page; that is withdrawn.)
 3. **No source is bundled with credentials.** Optional streaming is behind a config flag and a
    clean `MusicSource` interface; enabling it is the user's informed choice.
 4. **We document, we do not disguise.** Any optional integration's API, licensing, and auth
    requirements are described in `docs/` and the README. Nothing is hidden.
+
+5. **Credentials and tokens (§5.5).** Tokens and passwords are stored only in the Keystore-encrypted
+   store, are excluded from backup, are never logged, and are removed on disconnect.
+
+### 5.5 Credentials and tokens
+- Stored with an AES-256-GCM key in the Android Keystore (non-exportable). No plaintext on disk, no
+  `allowBackup` path, no logging of tokens, passwords or API keys.
+- OAuth refresh tokens rotate and are revoked at the provider where revocation exists.
+- Disconnect revokes where possible, deletes the local secret and the source's cached metadata, and
+  reports any failed remote revocation.
+- Where a provider's API needs a password on the device (for example Subsonic token-and-salt), the
+  password is stored encrypted, the user is told so, and an API key is preferred where offered.
+
+### 5.6 Account sync
+- No Macha-hosted account or sync service exists in V1.
+- Any future sync is off by default, uses only user-chosen targets, and encrypts data on the device
+  before upload. The provider never holds plaintext.
+- Consequence: no V1 feature requires a backend, so no V1 privacy policy change is needed for sync.
 
 ## 6. Native code & supply chain
 - **v1 contains no C/C++.** FLAC/MP3/AAC decoding is provided by Media3's bundled codecs. This
