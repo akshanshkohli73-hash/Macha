@@ -1,0 +1,23 @@
+12-13 08:34:51.103  2919  3230 I MicroDetectionWorker: onReady
+12-13 08:34:51.109  1912  1940 I ActivityManager: Done dumping
+12-13 08:34:51.109  1912  1940 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-13 08:34:51.109  1912  1940 E ActivityManager: PID: 2919
+12-13 08:34:51.109  1912  1940 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-13 08:34:51.109  1912  1940 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-13 08:34:51.109  1912  1940 E ActivityManager: CPU usage from 14567ms to -1ms ago (2026-12-13 08:34:33.456 to 2026-12-13 08:34:48.023):
+12-13 08:34:51.109  1912  1940 E ActivityManager:   36% 1699/android.hardware.graphics.composer@2.1-service: 0.3% user + 36% kernel / faults: 30 minor
+12-13 08:34:51.109  1912  1940 E ActivityManager:   32% 1912/system_server: 10% user + 21% kernel / faults: 32143 minor 114 major
+12-13 08:34:51.109  1912  1940 E ActivityManager:   21% 2579/com.google.android.apps.nexuslauncher: 3.2% user + 17% kernel / faults: 33014 minor 46 major
+12-13 08:34:51.109  1912  1940 E ActivityManager:   9.8% 2083/com.android.systemui: 3.9% user + 5.9% kernel / faults: 8109 minor 2 major
+--
+12-13 08:35:12.396  4003  4235 I CarrierServices: [94] bbd.handleMessage: RCS is disabled, skipping config update request
+12-13 08:35:12.404  1912  1940 I ActivityManager: Done dumping
+12-13 08:35:12.407  1912  1940 E ActivityManager: ANR in com.google.android.ims
+12-13 08:35:12.407  1912  1940 E ActivityManager: PID: 4003
+12-13 08:35:12.407  1912  1940 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-13 08:35:12.407  1912  1940 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-13 08:35:12.407  1912  1940 E ActivityManager: CPU usage from 23995ms to 0ms ago (2026-12-13 08:34:48.023 to 2026-12-13 08:35:12.019):
+12-13 08:35:12.407  1912  1940 E ActivityManager:   47% 1912/system_server: 11% user + 36% kernel / faults: 18926 minor 85 major
+12-13 08:35:12.407  1912  1940 E ActivityManager:   14% 2064/com.google.android.gms.persistent: 6.1% user + 8.4% kernel / faults: 55022 minor 85 major
+12-13 08:35:12.407  1912  1940 E ActivityManager:   10% 2298/com.google.android.gms: 4.3% user + 5.9% kernel / faults: 25436 minor 107 major
+12-13 08:35:12.407  1912  1940 E ActivityManager:   9.4% 1699/android.hardware.graphics.composer@2.1-service: 0.1% user + 9.2% kernel / faults: 5 minor 127 major
