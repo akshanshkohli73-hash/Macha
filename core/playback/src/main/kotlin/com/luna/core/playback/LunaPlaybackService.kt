@@ -168,8 +168,9 @@ class LunaPlaybackService : MediaSessionService() {
         scope.launch { queue.restore(exo) }
         // Speed: restore the saved value unless the user has already chosen one in this run.
         scope.launch {
-            val saved = playbackSettings.readSpeed() ?: return@launch
-            if (!speedSetByUser) exo.playbackParameters = PlaybackConnection.playbackParametersFor(saved)
+            SpeedRestoreRule.speedToApply(playbackSettings.readSpeed(), speedSetByUser)?.let {
+                exo.playbackParameters = PlaybackConnection.playbackParametersFor(it)
+            }
         }
         // EQ: restore the saved state (a no-op once the user has changed something), then persist every change.
         scope.launch { dsp.restore(EqStateCodec.decode(dspSettings.read())) }
