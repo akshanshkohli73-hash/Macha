@@ -48,7 +48,8 @@ import java.util.concurrent.TimeUnit
  *
  * Both navigation modes are set through Settings.Secure navigation_mode (the value the Settings app writes:
  * 0 = three-button, 2 = gestures) and restored afterwards. The overlay manager is not used: it reported the
- * overlay active while the window kept the previous inset.
+ * overlay active while the window kept the previous inset. The test fails unless the window's inset differs
+ * between the two modes.
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationInsetDeviceTest {
@@ -93,64 +94,74 @@ class NavigationInsetDeviceTest {
         if (::db.isInitialized) db.close()
     }
 
+    /**
+     * D2: the navigation mode must change the inset the window really uses, not only the setting. Both modes are
+     * measured in one test; the bottom inset must differ between them, and in each mode the footer and the mini
+     * player must sit above the bar with the expected gap. A setting that is written but not applied fails here.
+     */
     @Test
-    fun footerAndMiniPlayerStayAboveNavigationBarThreeButton() = checkMode("threebutton")
-
-    @Test
-    fun footerAndMiniPlayerStayAboveNavigationBarGesture() = checkMode("gesture")
-
-    private fun checkMode(mode: String) {
-        val sdk = Build.VERSION.SDK_INT
-        val gesture = mode == "gesture"
-        val expectedSetting = if (gesture) "2" else "0"
+    fun navigationModeChangesTheInsetTheWindowUses() {
         val original = currentNavMode()
         try {
-            setNavMode(expectedSetting)
-            // Wait for the condition, not a sleep: the setting reads back, and the window's bottom inset has
-            // stopped changing for one second. The inset is what the layout really uses.
-            val deadline = System.currentTimeMillis() + 15_000
-            while (System.currentTimeMillis() < deadline && currentNavMode() != expectedSetting) Thread.sleep(200)
-            assertEquals("navigation_mode did not change to $expectedSetting", expectedSetting, currentNavMode())
-            waitForStableNavInset()
-
-            // The same scan the library runs on first launch. Its result is the footer text.
-            instrumentation.runOnMainSync {
-                ViewModelProvider(rule.activity)[LibraryViewModel::class.java].scanDevice()
-            }
-            rule.waitUntil(TimeUnit.SECONDS.toMillis(20)) {
-                rule.onAllNodesWithText("Found", substring = true).fetchSemanticsNodes().isNotEmpty() &&
-                    rule.onAllNodesWithTag(LunaMiniPlayerTestTag).fetchSemanticsNodes().isNotEmpty()
-            }
-            rule.waitForIdle()
-            rule.onNodeWithText("Found", substring = true).assertIsDisplayed()
-            rule.onNodeWithTag(LunaMiniPlayerTestTag).assertIsDisplayed()
-
-            val footer = rule.onNodeWithText("Found", substring = true).fetchSemanticsNode().boundsInRoot
-            val mini = rule.onNodeWithTag(LunaMiniPlayerTestTag).fetchSemanticsNode().boundsInRoot
-            val rootHeight = rule.onRoot().fetchSemanticsNode().size.height.toFloat()
-            val navBottom = navigationBarBottomPx()
-
-            val log = listOf(
-                "mode=$mode navigation_mode=${currentNavMode()} sdk=$sdk",
-                "rootHeightPx=$rootHeight navigationBarBottomPx=$navBottom",
-                // The inset is recorded for both modes, so the evidence shows whether a mode changed the layout.
-                "footer top=${footer.top} bottom=${footer.bottom}",
-                "mini   top=${mini.top} bottom=${mini.bottom}",
-                "gapFooterToMiniPx=${mini.top - footer.bottom}",
-            ).joinToString("\n", postfix = "\n")
-            DeviceTestSupport.writeText("nav-api$sdk-$mode-measure", log)
-            DeviceTestSupport.screenshot("nav-api$sdk-$mode-footer")
-
-            assertTrue("footer must not be covered by the mini player: $log", footer.bottom <= mini.top)
-            assertTrue("footer must be above the navigation bar: $log", footer.bottom <= rootHeight - navBottom)
-            assertTrue("mini player must be above the navigation bar: $log", mini.bottom <= rootHeight - navBottom)
-            assertTrue("footer must be on screen: $log", footer.top >= 0f && footer.bottom > footer.top)
-            // No unnecessary empty space: the gap is the footer's own bottom padding (16 dp), not a large void.
-            val sixteenDp = 16f * rule.activity.resources.displayMetrics.density
-            assertTrue("gap between footer and mini player should be about 16 dp: $log", mini.top - footer.bottom <= sixteenDp + 2f)
+            val three = measureMode("threebutton", "0")
+            val gesture = measureMode("gesture", "2")
+            assertTrue(
+                "navigation mode did not change the bottom inset the window uses: " +
+                    "threebutton=${three.insetPx}px gesture=${gesture.insetPx}px. The setting alone is not proof.",
+                three.insetPx != gesture.insetPx,
+            )
         } finally {
-            if (original != "null" && original.isNotEmpty() && original != expectedSetting) setNavMode(original)
+            if (original.isNotEmpty() && original != "null") setNavMode(original)
         }
+    }
+
+    private class Measurement(val insetPx: Float, val log: String)
+
+    private fun measureMode(mode: String, value: String): Measurement {
+        val sdk = Build.VERSION.SDK_INT
+        setNavMode(value)
+        // Wait for the condition, not a sleep: the setting reads back, and the window's bottom inset has stopped
+        // changing for one second. The inset is what the layout really uses.
+        val deadline = System.currentTimeMillis() + 15_000
+        while (System.currentTimeMillis() < deadline && currentNavMode() != value) Thread.sleep(200)
+        assertEquals("navigation_mode did not change to $value", value, currentNavMode())
+        waitForStableNavInset()
+
+        // The same scan the library runs on first launch. Its result is the footer text.
+        instrumentation.runOnMainSync {
+            ViewModelProvider(rule.activity)[LibraryViewModel::class.java].scanDevice()
+        }
+        rule.waitUntil(TimeUnit.SECONDS.toMillis(20)) {
+            rule.onAllNodesWithText("Found", substring = true).fetchSemanticsNodes().isNotEmpty() &&
+                rule.onAllNodesWithTag(LunaMiniPlayerTestTag).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("Found", substring = true).assertIsDisplayed()
+        rule.onNodeWithTag(LunaMiniPlayerTestTag).assertIsDisplayed()
+
+        val footer = rule.onNodeWithText("Found", substring = true).fetchSemanticsNode().boundsInRoot
+        val mini = rule.onNodeWithTag(LunaMiniPlayerTestTag).fetchSemanticsNode().boundsInRoot
+        val rootHeight = rule.onRoot().fetchSemanticsNode().size.height.toFloat()
+        val navBottom = navigationBarBottomPx()
+
+        val log = listOf(
+            "mode=$mode navigation_mode=${currentNavMode()} sdk=$sdk",
+            "rootHeightPx=$rootHeight navigationBarBottomPx=$navBottom",
+            "footer top=${footer.top} bottom=${footer.bottom}",
+            "mini   top=${mini.top} bottom=${mini.bottom}",
+            "gapFooterToMiniPx=${mini.top - footer.bottom}",
+        ).joinToString("\n", postfix = "\n")
+        DeviceTestSupport.writeText("nav-api$sdk-$mode-measure", log)
+        DeviceTestSupport.screenshot("nav-api$sdk-$mode-footer")
+
+        assertTrue("footer must not be covered by the mini player: $log", footer.bottom <= mini.top)
+        assertTrue("footer must be above the navigation bar: $log", footer.bottom <= rootHeight - navBottom)
+        assertTrue("mini player must be above the navigation bar: $log", mini.bottom <= rootHeight - navBottom)
+        assertTrue("footer must be on screen: $log", footer.top >= 0f && footer.bottom > footer.top)
+        // No unnecessary empty space: the gap is the footer's own bottom padding (16 dp), not a large void.
+        val sixteenDp = 16f * rule.activity.resources.displayMetrics.density
+        assertTrue("gap between footer and mini player should be about 16 dp: $log", mini.top - footer.bottom <= sixteenDp + 2f)
+        return Measurement(navBottom, log)
     }
 
     /** Bottom navigation-bar inset in px, from the window's real insets. */

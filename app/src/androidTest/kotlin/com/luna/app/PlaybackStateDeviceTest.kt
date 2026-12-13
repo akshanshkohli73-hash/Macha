@@ -29,6 +29,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PlaybackStateDeviceTest {
 
+    private val instrumentation = DeviceTestSupport.instrumentation
     private val context = DeviceTestSupport.context
     private val store = PlaybackSettingsStore(context)
 
@@ -40,8 +41,8 @@ class PlaybackStateDeviceTest {
     fun resetSpeed() {
         // Leave the saved speed at 1x for the other tests.
         val conn = appConnection()
-        conn.connect()
-        conn.setSpeed(1f)
+        onMain { conn.connect() }
+        onMain { conn.setSpeed(1f) }
         waitFor("speed reset to 1x", 15_000) { conn.state.value.speed == 1f }
         runBlocking { store.writeSpeed(1f) }
     }
@@ -49,39 +50,39 @@ class PlaybackStateDeviceTest {
     @Test
     fun shuffleAndRepeatReachThePlaybackStateAndMatchMedia3() {
         val conn = appConnection()
-        conn.connect()
-        conn.setShuffle(true)
-        conn.setRepeat(RepeatMode.ONE)
+        onMain { conn.connect() }
+        onMain { conn.setShuffle(true) }
+        onMain { conn.setRepeat(RepeatMode.ONE) }
         waitFor("shuffle on and repeat one in the UI state", 15_000) {
             conn.state.value.shuffle && conn.state.value.repeatMode == RepeatMode.ONE
         }
         assertTrue(conn.state.value.nowPlaying.shuffle)
         assertEquals(RepeatMode.ONE, conn.state.value.repeatMode)
 
-        conn.setShuffle(false)
-        conn.setRepeat(RepeatMode.ALL)
+        onMain { conn.setShuffle(false) }
+        onMain { conn.setRepeat(RepeatMode.ALL) }
         waitFor("shuffle off and repeat all in the UI state", 15_000) {
             !conn.state.value.shuffle && conn.state.value.repeatMode == RepeatMode.ALL
         }
         assertFalse(conn.state.value.shuffle)
         assertEquals(RepeatMode.ALL, conn.state.value.repeatMode)
 
-        conn.setRepeat(RepeatMode.OFF)
+        onMain { conn.setRepeat(RepeatMode.OFF) }
         waitFor("repeat off in the UI state", 15_000) { conn.state.value.repeatMode == RepeatMode.OFF }
     }
 
     @Test
     fun speedIsPersistedAndRestoredAfterServiceRestart() {
         val conn = appConnection()
-        conn.connect()
-        conn.setSpeed(1.5f)
+        onMain { conn.connect() }
+        onMain { conn.setSpeed(1.5f) }
         waitFor("speed 1.5x applied", 15_000) { conn.state.value.speed == 1.5f }
         assertEquals("speed must be saved to DataStore", 1.5f, runBlocking { store.readSpeed() } ?: -1f, 0f)
 
-        conn.release()
+        onMain { conn.release() }
         waitFor("service destroyed after release", 20_000) { !serviceRunning() }
 
-        conn.connect()
+        onMain { conn.connect() }
         waitFor("saved speed restored by the new service", 20_000) { conn.state.value.speed == 1.5f }
         assertEquals(1.5f, conn.state.value.speed, 0f)
     }
@@ -102,8 +103,8 @@ class PlaybackStateDeviceTest {
         assertEquals(2, tones.size)
 
         val conn = appConnection()
-        conn.connect()
-        conn.release()
+        onMain { conn.connect() }
+        onMain { conn.release() }
         waitFor("service destroyed before seeding the queue", 20_000) { !serviceRunning() }
         // onDestroy writes the (empty) queue on an IO thread; let it land before the test seeds its own queue.
         SystemClock.sleep(1_000)
@@ -121,7 +122,7 @@ class PlaybackStateDeviceTest {
             )
         }
         try {
-            conn.connect()
+            onMain { conn.connect() }
             waitFor("saved queue restored into the service", 20_000) { conn.state.value.nowPlaying.queue.size == 2 }
             SystemClock.sleep(1_000)
             val after = runBlocking { tones.map { songDao.getById(it.id)?.playCount ?: -1 } }
@@ -130,6 +131,11 @@ class PlaybackStateDeviceTest {
         } finally {
             runBlocking { entry.queueDao().set(QueueEntity(songIds = emptyList(), index = 0, repeatMode = "OFF", shuffle = false, positionMs = 0L)) }
         }
+    }
+
+    /** MediaController must be used on the main thread (the UI does; tests must too). */
+    private fun onMain(block: () -> Unit) {
+        instrumentation.runOnMainSync { block() }
     }
 
     private fun serviceRunning(): Boolean {
