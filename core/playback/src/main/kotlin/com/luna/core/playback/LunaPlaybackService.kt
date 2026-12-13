@@ -15,6 +15,8 @@ import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.luna.core.audiodsp.DspController
+import com.luna.core.audiodsp.EqStateCodec
+import com.luna.core.data.settings.DspSettingsStore
 import com.luna.core.domain.repository.LibraryRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +41,7 @@ class LunaPlaybackService : MediaSessionService() {
     @Inject lateinit var dsp: DspController
     @Inject lateinit var queue: QueuePersistence
     @Inject lateinit var library: LibraryRepository
+    @Inject lateinit var dspSettings: DspSettingsStore
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val sleepTimer = SleepTimer()
@@ -47,8 +50,8 @@ class LunaPlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var session: MediaSession? = null
 
-    // Not cancelled in onDestroy: the last history write has to finish after the service has gone.
-    private val historyScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // Not cancelled in onDestroy: the last history and EQ writes have to finish after the service has gone.
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
      * One history row per play, written when the play ends (see [PlayHistoryTracker]). Media3 does not fix the
@@ -60,7 +63,7 @@ class LunaPlaybackService : MediaSessionService() {
     private val history = PlayHistoryTracker(
         nowMs = { System.currentTimeMillis() },
         write = { r ->
-            historyScope.launch { library.recordPlay(r.songId, r.startedAtMs, r.listenedMs, r.completed) }
+            ioScope.launch { library.recordPlay(r.songId, r.startedAtMs, r.listenedMs, r.completed) }
         },
     )
 
@@ -149,6 +152,9 @@ class LunaPlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, exo).setCallback(callback).build()
 
         scope.launch { queue.restore(exo) }
+        // EQ: restore the saved state (a no-op once the user has changed something), then persist every change.
+        scope.launch { dsp.restore(EqStateCodec.decode(dspSettings.read())) }
+        dsp.onChange = { state -> ioScope.launch { dspSettings.write(EqStateCodec.encode(state)) } }
         saveJob = scope.launch {
             while (isActive) {
                 delay(SAVE_INTERVAL_MS)
