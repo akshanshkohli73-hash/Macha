@@ -102,14 +102,14 @@ Each cell: status and evidence ID.
 | Feature | Vivi | Echo | Mochy | Current Macha |
 |---|---|---|---|---|
 | InnerTube client [O-01] | Impl. unverified (policy risk) | Impl. unverified (policy risk) | **Not found** | **Not found** |
-| YouTube stream extraction [O-02] | Impl. unverified (policy risk) | Impl. unverified (policy risk) | Not found | **Not feasible** (see ONLINE_MUSIC_ARCHITECTURE §3) |
+| YouTube stream extraction [O-02] | Impl. unverified (policy risk) | Impl. unverified (policy risk) | Not found | **Not permitted today** (deferred objective; see ONLINE_SOURCE_STRATEGY §4) |
 | YouTube cookie sign-in [O-03] | Impl. unverified (policy risk) | Source exists | Not found | **Not found** |
 | Anti-bot PoToken [O-04] | Impl. unverified | Not inspected | Not found | **Not feasible** (bypass) |
 | JioSaavn [O-05] | Impl. unverified; **not permitted** decryption | Source exists | Impl. unverified; unofficial | **Not found** |
 | Spotify [O-06] | Source exists (WebView login) | Source exists | Impl. unverified; unofficial cookie | **Not feasible** (unofficial path) |
 | Apple Music [O-07] | Not inspected | Source exists | Source exists | **Not found** |
-| Navidrome / Subsonic [O-08] | Not inspected | Source exists | **Impl. unverified** (official Subsonic API) | **Not found**. Permitted and recommended (ONLINE §4) |
-| Jellyfin [O-09] | Not inspected | Impl. unverified | Not inspected | **Not found**. Permitted (ONLINE §4) |
+| Navidrome / Subsonic [O-08] | Not inspected | Source exists | **Impl. unverified** (official Subsonic API) | **Not found**. Permitted (ONLINE §2) |
+| Jellyfin [O-09] | Not inspected | Impl. unverified | Not inspected | **Not found**. Permitted (ONLINE §2) |
 | Monochrome [O-10] | Not inspected | Not inspected | Source exists | Not found |
 | Last.fm [O-11] | Source exists | Source exists | Source exists | Not found |
 | Shazam-style recognition [O-12] | Source exists | Source exists | Source exists | Not found |
@@ -120,7 +120,7 @@ Each cell: status and evidence ID.
 | Online playlist read [O-17] | Source exists | Source exists | Not inspected | Not found |
 | Online playlist write [O-18] | Source exists | Not inspected | Not inspected | Not found |
 | Google Drive backup, official [O-19] | Not inspected | Not inspected | Impl. unverified | Not found |
-| Official YouTube Data API with OAuth [O-20] | Not found | Not found | Not found | Not found. Permitted for metadata only (ONLINE §2) |
+| Official YouTube Data API with OAuth [O-20] | Not found | Not found | Not found | Not found. Permitted for metadata only (ONLINE §3) |
 
 ### Metadata and artwork
 

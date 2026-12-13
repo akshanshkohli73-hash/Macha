@@ -1,5 +1,7 @@
 # Online music architecture (discovery draft)
 
+> **Superseded in part.** The owner has retained InnerTube/YouTube and JioSaavn as product objectives, deferred until a legitimate route exists (not removed). The current strategy is in `ONLINE_SOURCE_STRATEGY.md`. Where this document says "excluded" for those two services, read it as "deferred; no permitted route today".
+
 Status: proposal for owner review. No code is written. Nothing here is approved for implementation.
 
 ## 1. Decision
@@ -9,7 +11,7 @@ Macha's online features use only official, documented APIs, or user-owned server
 - call YouTube's internal InnerTube API, copy its client identities, or generate PoTokens;
 - decrypt, scrape or resolve stream URLs for any service that the service does not offer for third-party playback;
 - capture or store passwords, session cookies or WebView cookies from any account (this rules out Vivi's WebView login, Mochy's Spotify `sp_dc` path and the JioSaavn decryption path);
-- bundle any source credentials (`COMPLIANCE.md` §3).
+- bundle any source credentials (`COMPLIANCE.md` §5.3).
 
 These rules come from `docs/COMPLIANCE.md` at `474b5e7`. The reference projects are used to classify features, not as code to copy.
 
@@ -43,7 +45,7 @@ Facts from the sources (fetched 2026-12):
 
 **Third-party brokers** (for example, a hosted service that holds YouTube Music credentials on behalf of listeners): rejected. The policy forbids sharing API credentials with third parties and forbids storing or collecting users' YouTube login data. A vendor that holds those credentials is not a route the policy permits.
 
-## 4. Why InnerTube is excluded
+## 4. Why InnerTube is deferred (no permitted route today)
 
 Vivi and Echo implement YouTube Music's internal API (`innertube/`). It is undocumented, uses client identities that Google may change, and Vivi's code includes PoToken generation and bot-detection mitigation (`utils/potoken/PoTokenGenerator.kt`, `utils/BotDetectionMitigator.kt`). Using these would circumvent access controls, which the compliance rules forbid. The decision does not depend on whether the code works today.
 

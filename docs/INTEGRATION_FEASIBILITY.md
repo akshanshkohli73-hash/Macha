@@ -42,9 +42,9 @@ Consequence: no reference file can be copied into Macha and compile unchanged. A
 | Jellyfin | Echo | Feasible with adaptation | Official API. Auth to be checked against Jellyfin's docs before use. Lower priority than Navidrome |
 | Online search (YouTube Data API) | Official API | Feasible with adaptation | Quota-limited (search 100 calls/day). Metadata only, no playback |
 | YouTube playlist read via OAuth | Official API | Feasible with adaptation | Read the user's own playlists. Watch History is not available |
-| YouTube playback or stream URLs | Vivi, Echo | Blocked by policy | No background players, no offline caching, no separation of audio and video. Not an option |
-| InnerTube client | Vivi, Echo | Blocked by policy | Internal API, anti-bot measures, access-control circumvention |
-| JioSaavn | Vivi, Mochy | Blocked by policy | Vivi's decryption uses a hard-coded key. Mochy's claim of "no DRM" is unverified and does not change the access-control issue for Vivi's path |
+| YouTube playback or stream URLs | Vivi, Echo | Deferred objective; no permitted route today | Official API returns no stream URLs; developer policies restrict background players and offline use |
+| InnerTube client (playback and catalogue) | Vivi, Echo | Deferred objective; no permitted route today | Undocumented internal API with anti-bot measures. Usable only after express permission, a partner agreement, or a reviewed embedded-player route (`ONLINE_SOURCE_STRATEGY.md` §4.4) |
+| JioSaavn | Vivi, Mochy | Deferred objective; requires JioSaavn's written authorisation | Vivi's decryption uses a hard-coded key. Mochy's claim of "no DRM" is unverified and does not change the access-control issue for Vivi's path |
 | Spotify | Mochy (`sp_dc`), Vivi (WebView login) | Blocked by policy | Session-cookie capture and unofficial endpoints |
 | Last.fm scrobbling | Vivi, Echo, Mochy | Feasible with adaptation, later | Last.fm has a documented API with API keys and session auth. Not evaluated in detail; API terms to be checked before any work |
 | Discord Rich Presence | Vivi (`kizzy/`), Echo, Mochy | Requires review | Discord's terms for user tokens are restrictive. Only a documented SDK path could be considered. Not evaluated |

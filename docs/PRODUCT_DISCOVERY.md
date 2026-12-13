@@ -28,7 +28,8 @@ Secondary users are people who run a self-hosted server (Navidrome or Jellyfin) 
 
 ## 4. Non-goals (v1)
 
-- Streaming from YouTube Music, JioSaavn or Spotify by any means that depends on undocumented endpoints, decryption, cookie capture or anti-bot bypass (`COMPLIANCE.md` §3, `ONLINE_MUSIC_ARCHITECTURE.md`).
+- Spotify streaming by unofficial routes (cookie capture). Not an option.
+- Any YouTube Music or JioSaavn playback **until a permitted route exists**. These are deferred retained objectives, not non-goals (`V1_PRODUCT_SPECIFICATION.md` §1). Undocumented endpoints, decryption, cookie capture and anti-bot bypass are excluded regardless (`COMPLIANCE.md` §5.1).
 - Native code, including C/C++ decoders, USB audio and JamesDSP-style scripting (`COMPLIANCE.md` §6).
 - Downloading or caching copyrighted audio from any online service.
 - Showing Lossless, Hi-Res or bitrate badges unless the source provides the data.
@@ -36,7 +37,7 @@ Secondary users are people who run a self-hosted server (Navidrome or Jellyfin) 
 
 ## 5. Principles
 
-- **Only real features.** A control appears only when its feature works end to end. No placeholder buttons (`COMPLIANCE.md` §9).
+- **Only real features.** A control appears only when its feature works end to end. No placeholder buttons (`COMPLIANCE.md` §7).
 - **Truthful status.** A feature is "verified" only when a recorded test run covers it.
 - **Clean-room.** Reference projects inform the design; their code is not copied.
 - **Local first.** Local playback stays the core. Online sources are optional and user-enabled.

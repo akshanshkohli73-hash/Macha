@@ -1,0 +1,86 @@
+# V1 scope decisions
+
+Status: decisions log for the V1 specification. Each row says who decided, what was decided, and what is still open. Nothing here authorises implementation. C.1 is NOT APPROVED.
+
+## 1. Owner-approved decisions
+
+| ID | Decision | Date and source | Notes |
+|---|---|---|---|
+| OD-1 | Macha is a **hybrid** Android music player: complete local experience, supported online sources, optional user-owned servers, one unified experience | Owner, milestone D brief | Not reduced to an offline player |
+| OD-2 | V1 approved features: likes and favourites, playlist management, listening history, playback controls (shuffle, repeat, speed), lyrics experience, equalizer and audio settings | Owner, milestone D brief | Approval does not mean production-ready. Readiness is in `V1_IMPLEMENTATION_PLAN.md` §3 |
+| OD-3 | **YouTube / InnerTube is deferred from V1 implementation, not removed from product vision.** It remains a separately documented future objective | Owner, correction to milestone D | The earlier wording "later" was a misreading and is withdrawn |
+| OD-4 | **JioSaavn fallback remains an original product goal**, subject to a legitimate integration path | Owner, correction to milestone D | Not withdrawn |
+| OD-5 | Minimum Android version target: **API 26** | Owner, milestone D brief | Not yet applied. `minSdk` is still 24 |
+| OD-6 | No YouTube OAuth and no YouTube playlist screens in V1 | Owner, milestone D brief | Consistent with OD-3 |
+| OD-7 | Do not start FloatingNav, a redesigned Now Playing or a redesigned mini-player | Owner scope lock (earlier) | Requirements may be documented; builds stay gated |
+| OD-8 | C.1 remains NOT APPROVED. Feature implementation respects the C.1 gate | Owner, milestone D brief | No approval is given or implied |
+| OD-9 | Metadata-only YouTube integration does **not** satisfy the InnerTube objective | Owner, correction | Recorded so it is not proposed as a substitute |
+
+## 2. Decisions proposed for owner approval
+
+These are recommendations. Each needs an explicit answer before its feature is built.
+
+| ID | Topic | Recommendation | Why it needs a decision |
+|---|---|---|---|
+| D-H1 | Play-counting threshold | Record a play after 30 s audible or 50 % of duration, whichever is shorter | Changes what `play_count` and History mean |
+| D-H2 | Repeat-one history | A new row only when the threshold is met again on the loop | Affects History length |
+| D-H3 | Clear history and play counts | Clear history rows only; `play_count` is kept unless the user opts in | Destructive action design |
+| D-P1 | Speed and pitch | Speed without pitch change by default (pitch 1.0). Pitch-shifting speed as an option is deferred | Changes perceived behaviour |
+| D-P2 | Speed range | 0.5× to 2.0×, 0.25× steps | Product choice |
+| D-E1 | EQ persistence store | Use the existing `EqProfileDao` (Room) for profiles, and a small key-value store for the active state. Confirm whether DataStore is in the catalogue before choosing | Adds a persistence path |
+| D-E2 | EQ and bit-perfect messaging | State "applies to all audio; not bit-perfect" on the screen | Honesty requirement |
+| D-L1 | LRCLIB remote lookup default | **Off** by default, opt-in in Settings | Privacy default. Sends title and artist to a third party |
+| D-L2 | Negative lyric cache duration | 7 days | Product choice |
+| D-N1 | Now Playing build approval | Approve the requirements in `V1_UI_ARCHITECTURE.md` §5 before any build | Owner scope lock applies |
+| D-N2 | Top-level navigation | Option A: tabs inside Library (Songs, Liked, Playlists, History). Option B: a standard Material bottom bar. Recommended: **A** for V1 | A bottom bar is close to the FloatingNav the owner locked out, so the owner must choose |
+| D-N3 | Queue sheet | Included in V1 as part of playback controls | Adds a surface |
+| D-S1 | Sleep timer UI | Recommended in V1 Now Playing overflow menu | Not in the six approved features |
+| D-S2 | Navidrome/Subsonic in V1 | Recommended as V1 Stage B after F1–F6 acceptance | The product identity includes servers, but the six features do not |
+| D-S3 | Jellyfin in V1 | Stage B after Navidrome | Lower priority |
+| D-M1 | `minSdk` change timing | Apply after C.1 closure, as a separate PR, before feature work | Owner approval needed; `minSdk` change is restricted in this milestone |
+| D-C1 | `COMPLIANCE.md` §5.2 wording | Amend so that only official OAuth or documented authorisation tokens are stored. Remove "store the session token the provider returns" from a login page | See §3 below. Owner decision required |
+
+## 3. Policy conflict requiring an owner decision
+
+`docs/COMPLIANCE.md` §5.2 currently says Macha opens "the provider's real login page" and stores "only the session token the provider returns, in private app storage, exactly as Mochy documents".
+
+The owner's brief for this milestone forbids token theft and session-cookie reuse. The two statements can conflict in practice. The conflict matters for any future login-based source.
+
+Recommendation:
+
+1. Amend §5.2 so that Macha uses only **official OAuth flows** and **documented API keys or user-issued server tokens**.
+2. Do not store cookies from any provider's web session.
+3. Do not implement a WebView login for a music service unless the provider documents it as a supported third-party sign-in.
+
+This document does not change `COMPLIANCE.md`. The owner decides (D-C1).
+
+## 4. Deferred decisions (not needed for V1)
+
+| Topic | Deferred until |
+|---|---|
+| Android Auto integration | Stage C, after album and artist browse exist |
+| Home-screen widgets | Post-V1 |
+| Casting | Post-V1, needs a platform and SDK review |
+| Last.fm scrobbling | Post-V1, after the API terms are checked |
+| Google Drive backup | Post-V1. Needs an owner-registered OAuth client and privacy review |
+| Local backup and restore | Post-V1. Needs a schema-export and migration plan first |
+| Upgrades: Kotlin, AGP, Media3, Room, Haze | Separate evaluations, each with its own evidence. Not bundled with features |
+| Smart playlist rules | Post-V1. Needs a rule design |
+| Recommendations shelf | Post-V1 |
+
+## 5. Unresolved questions
+
+1. Does the owner want InnerTube playback as a product feature even if the only permitted route is a formal agreement with YouTube, which the owner may not be able to obtain? If not, the objective should be recorded as "unsupported unless an agreement exists".
+2. Does JioSaavn offer any partner programme that Macha could apply to? Not established in this milestone. The published API policy says access requires credentials issued by JioSaavn.
+3. Which official music services beyond YouTube and JioSaavn should be evaluated for the online-source tier (see `ONLINE_SOURCE_STRATEGY.md` §5)?
+4. Is API 26 CI coverage required before the minSdk change, or after? Recommended: before.
+
+## 6. Explicit approval requirements
+
+No work in the following list starts without a recorded owner approval:
+
+- any change to `minSdk`, Gradle or dependency versions;
+- any build of Now Playing, the mini-player, FloatingNav or top-level navigation;
+- any new network source or any change to `COMPLIANCE.md`;
+- any YouTube, InnerTube or JioSaavn code, including a stub;
+- approval of C.1 (owner only).
