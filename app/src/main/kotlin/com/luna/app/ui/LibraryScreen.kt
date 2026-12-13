@@ -39,6 +39,7 @@ import com.luna.core.designsystem.components.LunaArtwork
 import com.luna.core.designsystem.components.LunaEmptyState
 import com.luna.core.designsystem.components.LunaSectionHeader
 import com.luna.core.designsystem.theme.LocalLunaSpacing
+import com.luna.core.domain.model.Song
 
 /** The audio permission required for this Android version. */
 fun audioPermission(): String =
@@ -51,6 +52,7 @@ fun LibraryScreen(
     /** Space the floating mini player covers at the bottom; the list scrolls above it. */
     bottomInset: Dp = 0.dp,
     viewModel: LibraryViewModel = hiltViewModel(),
+    collections: CollectionsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val songs by viewModel.songs.collectAsState()
@@ -58,6 +60,8 @@ fun LibraryScreen(
     val status by viewModel.status.collectAsState()
     val scanning by viewModel.scanning.collectAsState()
     val spacing = LocalLunaSpacing.current
+
+    var actionSong by remember { mutableStateOf<Song?>(null) }
 
     var hasPermission by remember {
         mutableStateOf(context.checkSelfPermission(audioPermission()) == PackageManager.PERMISSION_GRANTED)
@@ -129,36 +133,15 @@ fun LibraryScreen(
                 contentPadding = PaddingValues(bottom = spacing.xl + bottomInset),
             ) {
                 itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
-                    val isCurrent = playback.nowPlaying.song?.id == song.id
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { viewModel.playFrom(songs, index) }
-                            .padding(horizontal = spacing.l, vertical = spacing.s),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        LunaArtwork(
-                            model = song.artworkUri,
-                            contentDescription = null,
-                            size = 48.dp,
-                            fallbackIcon = Icons.Filled.MusicNote,
-                        )
-                        Column(modifier = Modifier.padding(start = spacing.m).weight(1f)) {
-                            Text(
-                                song.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (isCurrent) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                            )
-                            Text(
-                                listOfNotNull(song.artist, song.album).joinToString(" · "),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
-                    }
+                    SongRow(
+                        song = song,
+                        isCurrent = playback.nowPlaying.song?.id == song.id,
+                        onPlay = { viewModel.playFrom(songs, index) },
+                        trailing = {
+                            LikeButton(song, liked = song.liked) { collections.setLiked(song, it) }
+                            MoreButton(song) { actionSong = song }
+                        },
+                    )
                 }
             }
         }
@@ -173,4 +156,6 @@ fun LibraryScreen(
             )
         }
     }
+
+    actionSong?.let { SongActionsHost(song = it, collections = collections, onDismiss = { actionSong = null }) }
 }
