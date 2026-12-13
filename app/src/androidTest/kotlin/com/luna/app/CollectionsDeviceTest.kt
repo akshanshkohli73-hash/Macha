@@ -121,8 +121,12 @@ class CollectionsDeviceTest {
         // Open the playlist, move the first song down, and check the stored order.
         openTab("Playlists")
         rule.onNodeWithText("Road trip").performClick()
-        rule.onAllNodesWithText(first.title).onFirst().assertIsDisplayed()
+        // The detail loads from the database flow; wait for its first row to exist, then capture before asserting.
+        rule.waitUntil(TimeUnit.SECONDS.toMillis(15)) {
+            rule.onAllNodesWithText(first.title).fetchSemanticsNodes().isNotEmpty()
+        }
         DeviceTestSupport.screenshot("collections-detail-api$sdk")
+        rule.onAllNodesWithText(first.title).onFirst().assertIsDisplayed()
         rule.onNodeWithContentDescription("Move ${first.title} down").performClick()
         waitForStored("reorder stored") {
             runBlocking { library.playlistSongs(id).first().map { it.id } } == listOf(second.id, first.id)
