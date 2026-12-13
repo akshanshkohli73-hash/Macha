@@ -7,6 +7,7 @@ reaches 1.0.
 ## [Unreleased]
 
 ### Added
+- EQ state (bands, preamp, bass boost, bypass) is saved in DataStore and restored when playback starts (`EqStateCodec`, `DspSettingsStore`).
 - Milestone C: glass foundation (`GlassTier`, `LunaGlassSurface`, contrast checks) and the adapted
   mini player (`LunaMiniPlayer`, `MiniPlayerSwipe`), adapted from Vivi `AppleMiniPlayer`
   (GPL-3.0; see `docs/SOURCE_MANIFEST.md`). Haze 1.1.1 is used for blur on API 31+; API 24–30
@@ -15,6 +16,10 @@ reaches 1.0.
 
 ### Fixed
 - Playlist flow no longer re-emits stale results when membership changes.
+- Playback speed no longer changes pitch. `PlaybackParameters(speed)` had set pitch to the same value; pitch is now 1.0.
+- Play history rows record the listened duration (were always 0) and a completed flag. One row per play, written when the play ends.
+- Adding a song that is already in a playlist no longer moves it to the end.
+- Room schema export is on; the v1 schema is committed as the migration baseline (`docs/DATABASE_MIGRATIONS.md`).
 - Mini player on API 31+: the Haze blur path crashed without an opaque `backgroundColor`.
 
 ### Changed
