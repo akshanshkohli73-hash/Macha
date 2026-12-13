@@ -23,6 +23,7 @@ import com.luna.core.data.repository.LibraryRepositoryImpl
 import com.luna.core.data.scan.MediaStoreScanner
 import com.luna.core.domain.model.Song
 import com.luna.core.playback.LunaPlaybackService
+import com.luna.core.playback.PlaybackConnection
 import com.luna.core.playback.MediaMapping
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
@@ -441,6 +442,54 @@ class PlaybackDeviceTest {
         Player.STATE_READY -> "READY"
         Player.STATE_ENDED -> "ENDED"
         else -> "UNKNOWN($state)"
+    }
+
+    /**
+     * Speed through the production path (PlaybackConnection.setSpeed), read back from the player. Regression:
+     * PlaybackParameters(speed) set pitch to the speed too, so 2x also raised the pitch by an octave.
+     */
+    @Test
+    fun speedChangeDoesNotChangePitch() {
+        play(tones, 0)
+        waitFor("playback to start") { isPlaying }
+        val connection = PlaybackConnection(context)
+        try {
+            onMain { connection.connect() }
+            onMain { connection.setSpeed(2f) }
+            waitFor("speed 2x applied to the player") { onMain { controller.playbackParameters.speed } == 2f }
+            val applied = onMain { controller.playbackParameters }
+            assertEquals("speed", 2f, applied.speed, 0.0f)
+            assertEquals("pitch must stay at 1.0 when the speed changes", 1f, applied.pitch, 0.0f)
+        } finally {
+            onMain { connection.setSpeed(1f) }
+            waitFor("speed back to 1x") { onMain { controller.playbackParameters.speed } == 1f }
+        }
+    }
+
+    /**
+     * A finished track writes one history row whose duration is the listened time (it used to be 0), with the
+     * completed flag set. The row is written by the service into the app's real database (luna.db), read here
+     * through a second handle to the same file.
+     */
+    @Test
+    fun finishedTrackWritesHistoryWithListenedDuration() {
+        val startedAfter = System.currentTimeMillis()
+        play(tones, 0)
+        // The first tone is about 20 s; its natural end moves the queue on to the second tone.
+        waitFor("first tone to end", timeoutMs = 45_000) {
+            onMain { controller.currentMediaItem?.mediaId } == tones[1].id
+        }
+        val db = Room.databaseBuilder(context, MusicDatabase::class.java, "luna.db").build()
+        try {
+            fun rows() = runBlocking { db.playHistoryDao().allFlow().first() }
+                .filter { it.songId == tones[0].id && it.playedAtMs >= startedAfter }
+            waitFor("history row for the first tone") { rows().isNotEmpty() }
+            val row = rows().single()
+            assertTrue("listened time should be ~20 s, was ${row.durationMs} ms", row.durationMs in 19_000..21_000)
+            assertTrue("a track that ended naturally is completed", row.completed)
+        } finally {
+            db.close()
+        }
     }
 
     private fun connect(): MediaController {
