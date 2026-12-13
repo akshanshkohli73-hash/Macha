@@ -69,10 +69,13 @@ class LunaPlaybackService : MediaSessionService() {
 
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
-            val id = mediaItem?.mediaId
-            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && history.openSongId != id) {
+            // A replaced queue (or a removed current item) always ends the open play, even when the new item has
+            // the same id: its position restarts, so it is a new play. Track changes that move through the queue
+            // (auto, seek, skip) are handled by onPositionDiscontinuity, which knows the exact position.
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) {
                 history.endActive(naturalEnd = false)
             }
+            val id = mediaItem?.mediaId
             if (id != null) {
                 // Count a play only when playback was requested. Restoring a saved queue loads its items
                 // with playWhenReady = false; those loads must not count as plays.
@@ -90,14 +93,21 @@ class LunaPlaybackService : MediaSessionService() {
             newPosition: Player.PositionInfo,
             reason: Int,
         ) {
-            val oldId = oldPosition.mediaItem?.mediaId
-            val newId = newPosition.mediaItem?.mediaId
-            val leftTrack = oldPosition.mediaItemIndex != newPosition.mediaItemIndex || oldId != newId ||
-                reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION
-            if (leftTrack && oldId != null) {
-                history.end(oldId, oldPosition.positionMs, naturalEnd = reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION)
+            val natural = reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION
+            val movedThroughQueue = natural || reason == Player.DISCONTINUITY_REASON_SEEK ||
+                reason == Player.DISCONTINUITY_REASON_SKIP
+            val changedTrack = oldPosition.mediaItemIndex != newPosition.mediaItemIndex ||
+                oldPosition.mediaItem?.mediaId != newPosition.mediaItem?.mediaId || natural
+            if (movedThroughQueue && changedTrack) {
+                val oldId = oldPosition.mediaItem?.mediaId
+                // Media3 may omit the item in a position; the open play is the track being left in that case.
+                if (oldId != null) {
+                    history.end(oldId, oldPosition.positionMs, naturalEnd = natural)
+                } else {
+                    history.endActive(naturalEnd = natural, positionMs = oldPosition.positionMs)
+                }
+                beginHistoryIfPlaying()
             }
-            beginHistoryIfPlaying()
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
