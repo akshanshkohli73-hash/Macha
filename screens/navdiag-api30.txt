@@ -1,0 +1,22 @@
+sdk: 30
+model: sdk_gphone_x86_64
+fingerprint: google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys
+wm size: Physical size: 1080x2400
+wm density: Physical density: 420
+settings secure navigation_mode: 0
+navbar packages: (none)
+overlay list (navbar lines): (none)
+overlay list error: 
+baseline inset: navBars=126 systemGestures=126 decorHeight=2400 rootInsetsNull=false
+setting=0 after 8s, no recreate: navmode=0 navBars=126 systemGestures=126 decorHeight=2400 rootInsetsNull=false
+setting=0 after recreate: navBars=126 systemGestures=126 decorHeight=2400 rootInsetsNull=false
+setting=2 after 8s, no recreate: navmode=2 navBars=126 systemGestures=126 decorHeight=2400 rootInsetsNull=false
+setting=2 after recreate: navBars=126 systemGestures=126 decorHeight=2400 rootInsetsNull=false
+overlay-gestural enable output: 
+overlay-gestural no recreate: navBars=42 systemGestures=84 decorHeight=2400 rootInsetsNull=false
+overlay-gestural after recreate: navBars=42 systemGestures=84 decorHeight=2400 rootInsetsNull=false
+overlay-gestural overlay state: 
+overlay-threebutton enable output: 
+overlay-threebutton no recreate: navBars=126 systemGestures=126 decorHeight=2400 rootInsetsNull=false
+overlay-threebutton after recreate: navBars=126 systemGestures=126 decorHeight=2400 rootInsetsNull=false
+overlay-threebutton overlay state: 
