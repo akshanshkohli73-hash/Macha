@@ -1,0 +1,11 @@
+12-13 08:22:24.725   524   767 E ConnectivityService: Exception in networkAddRouteParcel for gateway: android.os.ServiceSpecificException: Machine is not on the network (code 64)
+12-13 08:22:24.725   524   767 D ConnectivityService: Setting DNS servers for network 101 to [/10.0.2.3]
+12-13 08:22:24.741   524  3562 E ActivityManager: ANR in com.google.android.gms.persistent
+12-13 08:22:24.741   524  3562 E ActivityManager: PID: 1448
+12-13 08:22:24.741   524  3562 E ActivityManager: Reason: Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+12-13 08:22:24.741   524  3562 E ActivityManager: ErrorId: c78afa61-5187-4015-9de7-689eae142885
+12-13 08:22:24.741   524  3562 E ActivityManager: Frozen: false
+12-13 08:22:24.741   524  3562 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-13 08:22:24.741   524  3562 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-13 08:22:24.741   524  3562 E ActivityManager: some avg10=22.30 avg60=7.59 avg300=1.81 total=6112424
+12-13 08:22:24.741   524  3562 E ActivityManager: full avg10=2.86 avg60=1.38 avg300=0.34 total=1208873
