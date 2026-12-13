@@ -219,11 +219,11 @@ class LunaPlaybackService : MediaSessionService() {
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
         ): MediaSession.ConnectionResult {
-            val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS
-                .buildUpon()
-                .add(SET_SLEEP_TIMER)
-                .add(SET_SPEED)
-                .build()
+            // The service is exported so that system media controls, Bluetooth and assistants can control playback
+            // through the standard commands. Luna's own custom commands (speed, sleep timer) are for this app only.
+            val builder = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+            if (controller.packageName == packageName) builder.add(SET_SLEEP_TIMER).add(SET_SPEED)
+            val commands = builder.build()
             return MediaSession.ConnectionResult.accept(commands, MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS)
         }
 
@@ -233,6 +233,9 @@ class LunaPlaybackService : MediaSessionService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
+            if (controller.packageName != packageName) {
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            }
             if (customCommand.customAction == SET_SPEED.customAction) {
                 val speed = PlaybackConnection.playbackParametersFor(args.getFloat(ARG_SPEED, 1f)).speed
                 speedSetByUser = true
