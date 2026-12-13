@@ -17,6 +17,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.luna.core.audiodsp.DspController
 import com.luna.core.audiodsp.EqStateCodec
 import com.luna.core.data.settings.DspSettingsStore
+import com.luna.core.data.settings.PlaybackSettingsStore
 import com.luna.core.domain.repository.LibraryRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -42,6 +43,7 @@ class LunaPlaybackService : MediaSessionService() {
     @Inject lateinit var queue: QueuePersistence
     @Inject lateinit var library: LibraryRepository
     @Inject lateinit var dspSettings: DspSettingsStore
+    @Inject lateinit var playbackSettings: PlaybackSettingsStore
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val sleepTimer = SleepTimer()
@@ -67,6 +69,9 @@ class LunaPlaybackService : MediaSessionService() {
         },
     )
 
+    /** Set once the user has chosen a speed in this service run; a later restore must not override it. */
+    private var speedSetByUser = false
+
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
             // A replaced queue (or a removed current item) always ends the open play, even when the new item has
@@ -77,10 +82,9 @@ class LunaPlaybackService : MediaSessionService() {
             }
             val id = mediaItem?.mediaId
             if (id != null) {
-                // Count a play only when playback was requested. Restoring a saved queue loads its items
-                // with playWhenReady = false; those loads must not count as plays.
+                // Restoring a saved queue loads its items paused; those loads must not count as plays (PlayCountRule).
                 val playRequested = player?.playWhenReady == true
-                if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT && playRequested) {
+                if (PlayCountRule.shouldCount(reason, playRequested)) {
                     scope.launch { library.incrementPlayCount(id) }
                 }
             }
@@ -162,6 +166,11 @@ class LunaPlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, exo).setCallback(callback).build()
 
         scope.launch { queue.restore(exo) }
+        // Speed: restore the saved value unless the user has already chosen one in this run.
+        scope.launch {
+            val saved = playbackSettings.readSpeed() ?: return@launch
+            if (!speedSetByUser) exo.playbackParameters = PlaybackConnection.playbackParametersFor(saved)
+        }
         // EQ: restore the saved state (a no-op once the user has changed something), then persist every change.
         scope.launch { dsp.restore(EqStateCodec.decode(dspSettings.read())) }
         dsp.onChange = { state -> ioScope.launch { dspSettings.write(EqStateCodec.encode(state)) } }
@@ -212,6 +221,7 @@ class LunaPlaybackService : MediaSessionService() {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS
                 .buildUpon()
                 .add(SET_SLEEP_TIMER)
+                .add(SET_SPEED)
                 .build()
             return MediaSession.ConnectionResult.accept(commands, MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS)
         }
@@ -222,6 +232,13 @@ class LunaPlaybackService : MediaSessionService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction == SET_SPEED.customAction) {
+                val speed = PlaybackConnection.playbackParametersFor(args.getFloat(ARG_SPEED, 1f)).speed
+                speedSetByUser = true
+                player?.playbackParameters = PlaybackConnection.playbackParametersFor(speed)
+                ioScope.launch { playbackSettings.writeSpeed(speed) }
+                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            }
             if (customCommand.customAction == SET_SLEEP_TIMER.customAction) {
                 val minutes = args.getInt(ARG_MINUTES, 0)
                 startSleepTimer(minutes)
@@ -266,6 +283,8 @@ class LunaPlaybackService : MediaSessionService() {
         const val SAVE_INTERVAL_MS = 10_000L
         const val ARG_MINUTES = "minutes"
         const val ARG_REMAINING_MS = "remainingMs"
+        const val ARG_SPEED = "speed"
+        val SET_SPEED = SessionCommand("luna.SET_SPEED", Bundle.EMPTY)
         const val SLEEP_STATE_ACTION = "luna.SLEEP_STATE"
         val SET_SLEEP_TIMER = SessionCommand("luna.SET_SLEEP_TIMER", Bundle.EMPTY)
         val SLEEP_STATE = SessionCommand(SLEEP_STATE_ACTION, Bundle.EMPTY)

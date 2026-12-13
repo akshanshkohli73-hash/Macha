@@ -41,7 +41,11 @@ data class PlaybackUiState(
     val audioFormat: ActualAudioFormat? = null,
     val speed: Float = 1f,
     val sleepTimerRemainingMs: Long? = null,
-)
+) {
+    /** Read from [nowPlaying]; the single copy is refreshed from the Media3 controller, so it cannot drift. */
+    val shuffle: Boolean get() = nowPlaying.shuffle
+    val repeatMode: RepeatMode get() = nowPlaying.repeatMode
+}
 
 /**
  * UI-side handle to the playback service. All commands go through a [MediaController], so the
@@ -69,6 +73,8 @@ class PlaybackConnection @Inject constructor(
             .buildAsync()
         future = f
         f.addListener({
+            // A release() before the connection completed cancels the future; nothing is attached then.
+            if (f.isCancelled) return@addListener
             val c = f.get()
             controller = c
             c.addListener(playerListener)
@@ -96,15 +102,18 @@ class PlaybackConnection @Inject constructor(
 
     fun setShuffle(enabled: Boolean) = withController { it.shuffleModeEnabled = enabled }
 
-    fun setRepeat(mode: RepeatMode) = withController {
-        it.repeatMode = when (mode) {
-            RepeatMode.OFF -> Player.REPEAT_MODE_OFF
-            RepeatMode.ALL -> Player.REPEAT_MODE_ALL
-            RepeatMode.ONE -> Player.REPEAT_MODE_ONE
-        }
-    }
+    fun setRepeat(mode: RepeatMode) = withController { it.repeatMode = repeatModeToPlayer(mode) }
 
-    fun setSpeed(speed: Float) = withController { it.playbackParameters = playbackParametersFor(speed) }
+    /**
+     * Speed is a service-level setting: the service applies it, persists it and restores it on the next start.
+     * The controller does not set [Player.setPlaybackParameters] itself, so a later restore cannot overwrite it.
+     */
+    fun setSpeed(speed: Float) = withController { c ->
+        c.sendCustomCommand(
+            LunaPlaybackService.SET_SPEED,
+            android.os.Bundle().apply { putFloat(LunaPlaybackService.ARG_SPEED, speed) },
+        )
+    }
 
     fun addToQueue(song: Song) = withController { it.addMediaItem(MediaMapping.toMediaItem(song)) }
 
@@ -167,6 +176,24 @@ class PlaybackConnection @Inject constructor(
         }
     }
 
+    /**
+     * Releases the controller and clears the snapshot. Once nothing else is bound, the service is destroyed, which
+     * is how a restart is exercised in tests. The next command or [connect] reconnects.
+     */
+    fun release() {
+        tickerJob?.cancel()
+        tickerJob = null
+        controller?.let {
+            it.removeListener(playerListener)
+            it.release()
+        }
+        future?.let { if (!it.isDone) it.cancel(true) }
+        controller = null
+        future = null
+        pending.clear()
+        _state.value = PlaybackUiState()
+    }
+
     private fun startTicker() {
         if (tickerJob?.isActive == true) return
         tickerJob = scope.launch {
@@ -181,11 +208,7 @@ class PlaybackConnection @Inject constructor(
         val queue = (0 until c.mediaItemCount).map { MediaMapping.toSong(c.getMediaItemAt(it)) }
         val index = c.currentMediaItemIndex
         val current: MediaItem? = if (index >= 0) c.currentMediaItem else null
-        val repeat = when (c.repeatMode) {
-            Player.REPEAT_MODE_ONE -> RepeatMode.ONE
-            Player.REPEAT_MODE_ALL -> RepeatMode.ALL
-            else -> RepeatMode.OFF
-        }
+        val repeat = repeatModeFromPlayer(c.repeatMode)
         val nowPlaying = NowPlaying(
             song = current?.let(MediaMapping::toSong),
             isPlaying = c.isPlaying,
@@ -219,6 +242,18 @@ class PlaybackConnection @Inject constructor(
     companion object {
         const val MIN_SPEED = 0.5f
         const val MAX_SPEED = 2.0f
+
+        fun repeatModeToPlayer(mode: RepeatMode): Int = when (mode) {
+            RepeatMode.OFF -> Player.REPEAT_MODE_OFF
+            RepeatMode.ALL -> Player.REPEAT_MODE_ALL
+            RepeatMode.ONE -> Player.REPEAT_MODE_ONE
+        }
+
+        fun repeatModeFromPlayer(mode: Int): RepeatMode = when (mode) {
+            Player.REPEAT_MODE_ONE -> RepeatMode.ONE
+            Player.REPEAT_MODE_ALL -> RepeatMode.ALL
+            else -> RepeatMode.OFF
+        }
 
         /**
          * Speed without pitch change. `PlaybackParameters(speed)` sets pitch to the same value as speed,
