@@ -1,0 +1,23 @@
+12-13 08:49:48.006  1392  1458 W AsyncOperation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-13 08:49:48.006  1392  1458 W AsyncOperation: 	at java.lang.Thread.run(Thread.java:1012)
+12-13 08:49:48.007   519   623 I WindowManager: ANR in ActivityRecord{509c9de u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-13 08:49:48.007   519  1990 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10156; state: DISABLED
+12-13 08:49:48.010  1432  2436 I DynamiteModule: Considering local module com.google.android.gms.providerinstaller.dynamite:1 and remote module com.google.android.gms.providerinstaller.dynamite:0
+12-13 08:49:48.011  1432  2436 I DynamiteModule: Selected local version of com.google.android.gms.providerinstaller.dynamite
+12-13 08:49:48.017  1432  1450 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-13 08:49:48.023   519   603 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10150; state: ENABLED
+12-13 08:49:48.025  1505  1505 W ActivityThread: getPackageInfo() called with an older ApplicationInfo than the cached version for package com.android.providers.contacts
+12-13 08:49:48.030   519   900 I SoundTriggerMiddlewareLogging: LIST_MODULE [client= "com.google.android.googlequicksearchbox"] () -> [ {Id: 0, Implementor: android, Version: 1} ]
+12-13 08:49:48.030   519   900 E SoundTriggerHelper: Module properties not found for existing moduleId -1
+--
+12-13 08:50:03.541   519  2661 I system_server: libdebuggerd_client: done dumping process 1663
+12-13 08:50:03.557   519  2661 I ActivityManager: Done dumping
+12-13 08:50:03.560   519  2661 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-13 08:50:03.560   519  2661 E ActivityManager: PID: 1087
+12-13 08:50:03.560   519  2661 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-13 08:50:03.560   519  2661 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-13 08:50:03.560   519  2661 E ActivityManager: ErrorId: 1fd55be6-dc5d-40ff-b4d1-ffcf470238e8
+12-13 08:50:03.560   519  2661 E ActivityManager: Frozen: false
+12-13 08:50:03.560   519  2661 E ActivityManager: Load: 6.3 / 1.36 / 0.45
+12-13 08:50:03.560   519  2661 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-13 08:50:03.560   519  2661 E ActivityManager: some avg10=15.42 avg60=3.50 avg300=0.76 total=2357310
