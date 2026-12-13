@@ -1,0 +1,35 @@
+12-13 07:50:04.898   521   521 W Looper  : Slow dispatch took 1754ms main h=android.os.Handler c=<recycled PooledLambda@f0c604c> m=1
+12-13 07:50:04.899   521   521 W ServiceConnector.Impl: mayInterruptIfRunning not supported - ignoring
+12-13 07:50:04.909   521   627 I WindowManager: ANR in ActivityRecord{b4b69a0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-13 07:50:04.909   521  1761 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10120; state: DISABLED
+12-13 07:50:04.913   521   828 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10139; state: DISABLED
+12-13 07:50:04.915   521   539 W Looper  : Slow dispatch took 1822ms android.fg h=android.os.Handler c=com.android.server.om.OverlayManagerService$$ExternalSyntheticLambda0@e609513 m=0
+12-13 07:50:04.919   843   843 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-13 07:50:04.924  1096  1096 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h866dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.104 fontWeightAdjustment=0}
+12-13 07:50:04.924  1096  1096 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-13 07:50:04.924  1096  1096 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ASSETS_PATHS}
+12-13 07:50:04.924  1096  1096 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+--
+12-13 07:50:25.990   843   843 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-13 07:50:25.991   521  2536 E ActivityManager: Aborting stack trace dump (current native pid=469); deadline exceeded.
+12-13 07:50:25.996   521  2536 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-13 07:50:25.996   521  2536 E ActivityManager: PID: 1096
+12-13 07:50:25.996   521  2536 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-13 07:50:25.996   521  2536 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-13 07:50:25.996   521  2536 E ActivityManager: ErrorId: 9538bb46-f769-4fd3-8a41-4326192c607e
+12-13 07:50:25.996   521  2536 E ActivityManager: Frozen: false
+12-13 07:50:25.996   521  2536 E ActivityManager: Load: 6.23 / 1.41 / 0.47
+12-13 07:50:25.996   521  2536 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-13 07:50:25.996   521  2536 E ActivityManager: some avg10=15.10 avg60=3.70 avg300=0.82 total=2548533
+--
+12-13 07:50:26.205   521  2536 I ActivityManager: dumpStackTraces extraPids=null
+12-13 07:50:26.205   521  2536 I ActivityManager: Done dumping
+12-13 07:50:26.206   521  2536 E ActivityManager: ANR in com.google.android.gms.persistent
+12-13 07:50:26.206   521  2536 E ActivityManager: PID: 1427
+12-13 07:50:26.206   521  2536 E ActivityManager: Reason: Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+12-13 07:50:26.206   521  2536 E ActivityManager: ErrorId: 3953c32f-1732-4363-81cb-0778f16a48dd
+12-13 07:50:26.206   521  2536 E ActivityManager: Frozen: false
+12-13 07:50:26.206   521  2536 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-13 07:50:26.206   521  2536 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-13 07:50:26.206   521  2536 E ActivityManager: some avg10=24.05 avg60=9.89 avg300=2.48 total=7868833
+12-13 07:50:26.206   521  2536 E ActivityManager: full avg10=2.43 avg60=1.32 avg300=0.34 total=1285730
