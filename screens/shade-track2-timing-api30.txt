@@ -1,0 +1,1 @@
+appNotificationMs=10 shadeMs=965 shownInShade=true
