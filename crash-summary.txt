@@ -1,0 +1,23 @@
+12-13 07:36:55.986  2391  2628 D IccSmsInterfaceManager: [IccSmsInterfaceManager] Failed to remove GSM cell broadcast channels range 4394 to 4394
+12-13 07:36:55.987  1915  1941 I ActivityManager: Done dumping
+12-13 07:36:55.987  1915  1941 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-13 07:36:55.987  1915  1941 E ActivityManager: PID: 2972
+12-13 07:36:55.987  1915  1941 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-13 07:36:55.987  1915  1941 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-13 07:36:55.987  1915  1941 E ActivityManager: CPU usage from 18781ms to 0ms ago (2026-12-13 07:36:36.158 to 2026-12-13 07:36:54.939):
+12-13 07:36:55.987  1915  1941 E ActivityManager:   42% 1692/android.hardware.graphics.composer@2.1-service: 0.3% user + 42% kernel / faults: 39 minor
+12-13 07:36:55.987  1915  1941 E ActivityManager:   36% 1915/system_server: 10% user + 25% kernel / faults: 18894 minor 110 major
+12-13 07:36:55.987  1915  1941 E ActivityManager:   14% 2066/com.android.systemui: 5.9% user + 8.7% kernel / faults: 13337 minor 15 major
+12-13 07:36:55.987  1915  1941 E ActivityManager:   12% 2475/com.android.settings: 0.5% user + 12% kernel / faults: 172 minor 2 major
+--
+12-13 07:37:09.847  3520  3577 W gle.android.im: Long monitor contention with owner AsyncTask #2 (3581) at boolean android.os.BinderProxy.transactNative(int, android.os.Parcel, android.os.Parcel, int)(BinderProxy.java:-2) waiters=0 in java.lang.String cpr.a() for 8.046s
+12-13 07:37:09.854  1915  1941 I ActivityManager: Done dumping
+12-13 07:37:09.854  1915  1941 E ActivityManager: ANR in com.google.android.ims
+12-13 07:37:09.854  1915  1941 E ActivityManager: PID: 3520
+12-13 07:37:09.854  1915  1941 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-13 07:37:09.854  1915  1941 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-13 07:37:09.854  1915  1941 E ActivityManager: CPU usage from 13789ms to 0ms ago (2026-12-13 07:36:54.939 to 2026-12-13 07:37:08.728):
+12-13 07:37:09.854  1915  1941 E ActivityManager:   41% 1915/system_server: 10% user + 31% kernel / faults: 6998 minor 43 major
+12-13 07:37:09.854  1915  1941 E ActivityManager:   14% 2056/com.google.android.gms.persistent: 7.2% user + 7.5% kernel / faults: 17243 minor 90 major
+12-13 07:37:09.854  1915  1941 E ActivityManager:   8% 2212/com.google.android.gms: 3.9% user + 4% kernel / faults: 10713 minor 36 major
+12-13 07:37:09.854  1915  1941 E ActivityManager:   7.4% 3225/android.process.acore: 2% user + 5.4% kernel / faults: 4526 minor 13 major
