@@ -62,6 +62,12 @@ jobs:
           fi
           exit $code
 
+      - name: Publish Room schema JSON (orphan branch, failure does not fail the build)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/publish-schema.sh
+
       - name: Unit tests (all modules)
         run: |
           ./gradlew --no-daemon testDebugUnitTest test

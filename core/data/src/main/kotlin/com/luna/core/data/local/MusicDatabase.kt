@@ -34,7 +34,7 @@ import com.luna.core.data.local.entity.SongEntity
         EqProfileEntity::class,
     ],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class MusicDatabase : RoomDatabase() {

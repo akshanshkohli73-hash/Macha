@@ -28,6 +28,12 @@ android {
     }
 }
 
+// Room writes one JSON schema per database version here at build time. The files are committed so that
+// every migration can be diffed and tested against the exact previous schema (see docs/DATABASE_MIGRATIONS.md).
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     api(projects.core.domain)
 
