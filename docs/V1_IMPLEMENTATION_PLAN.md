@@ -35,6 +35,8 @@ Priority: P0 must be done before the feature it blocks; P1 approved V1 feature; 
 
 ### M1 Foundation (data and playback state)
 
+> **Status after milestone F:** done: M1.1 (schema export and v1 baseline), M1.2 (in-memory DAO tests), M1.4 (pitch fix, device-checked), M2.2 (duplicate add). Not done: M1.3 (shuffle and repeat are in `NowPlaying`, not yet in `PlaybackUiState`), M1.5 (speed persistence), M1.6 (restore play-count tests). Details: `docs/MILESTONE_F_REPORT.md`.
+
 | Task | Description | Depends on | Priority | Complexity | Effort |
 |---|---|---|---|---|---|
 | M1.1 | Turn on `exportSchema = true`; commit schema v1 JSON | M0 | P0 | S | 0.5 day |
