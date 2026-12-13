@@ -2,6 +2,9 @@ package com.luna.app
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.BeforeClass
@@ -28,6 +31,7 @@ class AppStartupTest {
 
     @Test
     fun launchShowsLibraryAndMiniPlayerHostWithoutCrashing() {
-        rule.onNodeWithText("Library").assertIsDisplayed()
+        // "Library" is both a bottom-navigation label and the screen heading, so assert the clickable tab.
+        rule.onAllNodesWithText("Library").filterToOne(hasClickAction()).assertIsDisplayed()
     }
 }
