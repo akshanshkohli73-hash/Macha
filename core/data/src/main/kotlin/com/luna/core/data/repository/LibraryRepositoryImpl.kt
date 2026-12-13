@@ -100,8 +100,11 @@ class LibraryRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addToPlaylist(playlistId: String, songId: String) {
-        val position = playlistDao.songIdsFor(playlistId).size
-        playlistDao.insertSong(PlaylistSongEntity(playlistId, songId, position))
+        // insertSong REPLACEs on the composite key (playlist_id, song_id), so adding a song that is already
+        // present would move it to the end. A song appears in a playlist at most once, so a repeat add is a no-op.
+        val current = playlistDao.songIdsFor(playlistId)
+        if (songId in current) return
+        playlistDao.insertSong(PlaylistSongEntity(playlistId, songId, current.size))
     }
 
     override suspend fun removeFromPlaylist(playlistId: String, songId: String) {
