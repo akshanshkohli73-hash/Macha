@@ -7,13 +7,13 @@ import com.luna.core.data.local.dao.PlaylistDao
 import com.luna.core.data.local.dao.SongDao
 import com.luna.core.data.local.entity.PlayHistoryEntity
 import com.luna.core.data.local.entity.PlaylistEntity
-import com.luna.core.data.local.entity.PlaylistSongEntity
 import com.luna.core.data.local.assemblePlaylists
 import com.luna.core.data.local.toDomain
 import com.luna.core.data.local.toEntity
 import com.luna.core.domain.model.Album
 import com.luna.core.domain.model.Artist
 import com.luna.core.domain.model.Playlist
+import com.luna.core.domain.model.PlaylistName
 import com.luna.core.domain.model.Song
 import com.luna.core.domain.repository.LibraryRepository
 import kotlinx.coroutines.flow.Flow
@@ -88,10 +88,24 @@ class LibraryRepositoryImpl @Inject constructor(
         )
     }
 
+    override fun playlist(playlistId: String): Flow<Playlist?> =
+        playlists().map { list -> list.firstOrNull { it.id == playlistId } }
+
+    /** Members in playlist order. A song row that is missing from the library is skipped, never shown blank. */
+    override fun playlistSongs(playlistId: String): Flow<List<Song>> =
+        combine(playlist(playlistId), songDao.allFlow()) { playlist, rows ->
+            if (playlist == null) emptyList<Song>() else {
+                val byId = rows.associateBy { it.id }
+                playlist.songIds.mapNotNull { byId[it]?.toDomain() }
+            }
+        }
+
     override suspend fun createPlaylist(name: String, description: String): Playlist {
+        val normalized = PlaylistName.normalize(name)
+            ?: throw IllegalArgumentException("A playlist needs a name")
         val entity = PlaylistEntity(
             id = UUID.randomUUID().toString(),
-            name = name.trim(),
+            name = normalized,
             description = description.trim(),
             createdAt = System.currentTimeMillis(),
         )
@@ -99,27 +113,23 @@ class LibraryRepositoryImpl @Inject constructor(
         return entity.toDomain(emptyList())
     }
 
+    override suspend fun renamePlaylist(playlistId: String, name: String): Boolean {
+        val normalized = PlaylistName.normalize(name) ?: return false
+        playlistDao.rename(playlistId, normalized)
+        return true
+    }
+
+    override suspend fun deletePlaylist(playlistId: String) = playlistDao.deletePlaylistCascade(playlistId)
+
+    // A song appears in a playlist at most once. The DAO checks and inserts in one transaction, so a repeat add
+    // is a no-op and never moves the song to the end.
     override suspend fun addToPlaylist(playlistId: String, songId: String) {
-        // insertSong REPLACEs on the composite key (playlist_id, song_id), so adding a song that is already
-        // present would move it to the end. A song appears in a playlist at most once, so a repeat add is a no-op.
-        val current = playlistDao.songIdsFor(playlistId)
-        if (songId in current) return
-        playlistDao.insertSong(PlaylistSongEntity(playlistId, songId, current.size))
+        playlistDao.addSongIfAbsent(playlistId, songId)
     }
 
-    override suspend fun removeFromPlaylist(playlistId: String, songId: String) {
-        playlistDao.removeSong(playlistId, songId)
-        // Re-densify positions so reorder indices stay contiguous.
-        playlistDao.songIdsFor(playlistId).forEachIndexed { index, id ->
-            playlistDao.updatePosition(playlistId, id, index)
-        }
-    }
+    override suspend fun removeFromPlaylist(playlistId: String, songId: String) =
+        playlistDao.removeSongAndRenumber(playlistId, songId)
 
-    override suspend fun reorderPlaylist(playlistId: String, from: Int, to: Int) {
-        val ids = playlistDao.songIdsFor(playlistId).toMutableList()
-        if (from !in ids.indices || to !in ids.indices || from == to) return
-        val moved = ids.removeAt(from)
-        ids.add(to, moved)
-        ids.forEachIndexed { index, id -> playlistDao.updatePosition(playlistId, id, index) }
-    }
+    override suspend fun reorderPlaylist(playlistId: String, from: Int, to: Int) =
+        playlistDao.moveSong(playlistId, from, to)
 }

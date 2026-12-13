@@ -5,8 +5,11 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
+import com.luna.core.data.local.SongUserState
 import com.luna.core.data.local.entity.AlbumEntity
+import com.luna.core.domain.model.PlaylistOrdering
 import com.luna.core.data.local.entity.ArtistEntity
 import com.luna.core.data.local.entity.EqProfileEntity
 import com.luna.core.data.local.entity.LyricsEntity
@@ -36,6 +39,9 @@ interface SongDao {
 
     @Query("SELECT * FROM songs WHERE liked = 1 ORDER BY title COLLATE NOCASE ASC")
     fun likedFlow(): Flow<List<SongEntity>>
+
+    @Query("SELECT id, liked, play_count AS playCount, last_played_ms AS lastPlayedMs FROM songs WHERE id IN (:ids)")
+    suspend fun userStateFor(ids: List<String>): List<SongUserState>
 
     @Query("UPDATE songs SET liked = :liked WHERE id = :id")
     suspend fun setLiked(id: String, liked: Boolean)
@@ -68,32 +74,77 @@ interface ArtistDao {
     suspend fun getById(id: String): ArtistEntity?
 }
 
+/**
+ * Playlist access. An abstract class (not an interface) so that the multi-row changes below can be
+ * `@Transaction`s: a membership change and the position rewrite that follows it commit together or not at all.
+ */
 @Dao
-interface PlaylistDao {
+abstract class PlaylistDao {
     @Upsert
-    suspend fun upsert(playlist: PlaylistEntity)
+    abstract suspend fun upsert(playlist: PlaylistEntity)
 
     @Query("SELECT * FROM playlists ORDER BY created_at DESC")
-    fun allFlow(): Flow<List<PlaylistEntity>>
+    abstract fun allFlow(): Flow<List<PlaylistEntity>>
 
     /** Every membership row in playlist order. Observed alongside [allFlow] so membership changes re-emit. */
     @Query("SELECT * FROM playlist_songs ORDER BY position ASC")
-    fun membershipsFlow(): Flow<List<PlaylistSongEntity>>
+    abstract fun membershipsFlow(): Flow<List<PlaylistSongEntity>>
 
     @Query("SELECT * FROM playlists WHERE id = :id")
-    suspend fun getById(id: String): PlaylistEntity?
+    abstract suspend fun getById(id: String): PlaylistEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSong(cross: PlaylistSongEntity)
+    @Query("UPDATE playlists SET name = :name WHERE id = :id")
+    abstract suspend fun rename(id: String, name: String)
+
+    @Query("DELETE FROM playlist_songs WHERE playlist_id = :playlistId")
+    abstract suspend fun deleteMemberships(playlistId: String)
+
+    @Query("DELETE FROM playlists WHERE id = :id")
+    abstract suspend fun deletePlaylistRow(id: String)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertMembership(cross: PlaylistSongEntity)
 
     @Query("DELETE FROM playlist_songs WHERE playlist_id = :playlistId AND song_id = :songId")
-    suspend fun removeSong(playlistId: String, songId: String)
+    abstract suspend fun removeMembership(playlistId: String, songId: String)
 
     @Query("SELECT song_id FROM playlist_songs WHERE playlist_id = :playlistId ORDER BY position ASC")
-    suspend fun songIdsFor(playlistId: String): List<String>
+    abstract suspend fun songIdsFor(playlistId: String): List<String>
 
     @Query("UPDATE playlist_songs SET position = :position WHERE playlist_id = :playlistId AND song_id = :songId")
-    suspend fun updatePosition(playlistId: String, songId: String, position: Int)
+    abstract suspend fun updatePosition(playlistId: String, songId: String, position: Int)
+
+    /** Appends [songId] unless it is already a member. Returns false for a repeat add. */
+    @Transaction
+    open suspend fun addSongIfAbsent(playlistId: String, songId: String): Boolean {
+        val current = songIdsFor(playlistId)
+        val next = PlaylistOrdering.append(current, songId) ?: return false
+        insertMembership(PlaylistSongEntity(playlistId, songId, next.lastIndex))
+        return true
+    }
+
+    /** Removes [songId] and renumbers the rest, so positions stay 0..n-1. */
+    @Transaction
+    open suspend fun removeSongAndRenumber(playlistId: String, songId: String) {
+        removeMembership(playlistId, songId)
+        PlaylistOrdering.remove(songIdsFor(playlistId), songId).forEachIndexed { index, id ->
+            updatePosition(playlistId, id, index)
+        }
+    }
+
+    /** Moves the song at [from] to [to] in one transaction. Invalid indices change nothing. */
+    @Transaction
+    open suspend fun moveSong(playlistId: String, from: Int, to: Int) {
+        val next = PlaylistOrdering.move(songIdsFor(playlistId), from, to) ?: return
+        next.forEachIndexed { index, id -> updatePosition(playlistId, id, index) }
+    }
+
+    /** Deletes the playlist and its memberships. Songs themselves are never deleted. */
+    @Transaction
+    open suspend fun deletePlaylistCascade(id: String) {
+        deleteMemberships(id)
+        deletePlaylistRow(id)
+    }
 }
 
 @Dao

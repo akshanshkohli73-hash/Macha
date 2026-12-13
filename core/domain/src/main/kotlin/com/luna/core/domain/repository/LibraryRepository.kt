@@ -28,7 +28,18 @@ interface LibraryRepository {
     /** Writes one history row when a play ends. [listenedMs] is the position reached in the track. */
     suspend fun recordPlay(songId: String, startedAtMs: Long, listenedMs: Long, completed: Boolean)
 
+    /** One playlist, or null once it is deleted. Emits again when its name or members change. */
+    fun playlist(playlistId: String): Flow<Playlist?>
+    /** Members in playlist order. */
+    fun playlistSongs(playlistId: String): Flow<List<Song>>
+
+    /** Throws IllegalArgumentException when [name] is blank. */
     suspend fun createPlaylist(name: String, description: String = ""): Playlist
+    /** Returns false (and changes nothing) when [name] is blank. */
+    suspend fun renamePlaylist(playlistId: String, name: String): Boolean
+    /** Removes the playlist and its memberships. Songs are kept. */
+    suspend fun deletePlaylist(playlistId: String)
+    /** A song already in the playlist is left where it is. */
     suspend fun addToPlaylist(playlistId: String, songId: String)
     suspend fun removeFromPlaylist(playlistId: String, songId: String)
     suspend fun reorderPlaylist(playlistId: String, from: Int, to: Int)

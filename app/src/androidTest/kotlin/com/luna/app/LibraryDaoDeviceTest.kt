@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.luna.core.data.local.MusicDatabase
+import com.luna.core.data.local.keepUserState
 import com.luna.core.data.local.entity.SongEntity
 import com.luna.core.data.repository.LibraryRepositoryImpl
 import kotlinx.coroutines.flow.first
@@ -167,5 +168,73 @@ class LibraryDaoDeviceTest {
         library.incrementPlayCount("b")
         library.incrementPlayCount("a")
         assertEquals(listOf("b", "a"), library.mostPlayed(10).first().map { it.id })
+    }
+
+    @Test
+    fun playlistSongsFollowMembershipOrder() = runBlocking {
+        seed("a", "b", "c")
+        val pl = library.createPlaylist("Order")
+        listOf("c", "a", "b").forEach { library.addToPlaylist(pl.id, it) }
+        assertEquals(listOf("c", "a", "b"), library.playlistSongs(pl.id).first().map { it.id })
+    }
+
+    @Test
+    fun reorderMovesTheSongAndKeepsEveryMember() = runBlocking {
+        seed("a", "b", "c")
+        val pl = library.createPlaylist("Move")
+        listOf("a", "b", "c").forEach { library.addToPlaylist(pl.id, it) }
+        library.reorderPlaylist(pl.id, from = 0, to = 2)
+        assertEquals(listOf("b", "c", "a"), db.playlistDao().songIdsFor(pl.id))
+        // An invalid move changes nothing.
+        library.reorderPlaylist(pl.id, from = 0, to = 9)
+        assertEquals(listOf("b", "c", "a"), db.playlistDao().songIdsFor(pl.id))
+    }
+
+    @Test
+    fun renameKeepsMembersAndRejectsABlankName() = runBlocking {
+        seed("a")
+        val pl = library.createPlaylist("Old")
+        library.addToPlaylist(pl.id, "a")
+        assertTrue(library.renamePlaylist(pl.id, "  New name  "))
+        assertFalse(library.renamePlaylist(pl.id, "   "))
+        val after = library.playlists().first().single { it.id == pl.id }
+        assertEquals("New name", after.name)
+        assertEquals(listOf("a"), after.songIds)
+    }
+
+    @Test
+    fun deleteRemovesThePlaylistAndItsMembershipsButKeepsTheSongs() = runBlocking {
+        seed("a", "b")
+        val keep = library.createPlaylist("Keep")
+        val gone = library.createPlaylist("Gone")
+        listOf("a", "b").forEach { library.addToPlaylist(gone.id, it) }
+        library.addToPlaylist(keep.id, "a")
+
+        library.deletePlaylist(gone.id)
+
+        assertEquals(listOf(keep.id), library.playlists().first().map { it.id })
+        assertTrue(db.playlistDao().songIdsFor(gone.id).isEmpty())
+        assertEquals(listOf("a"), db.playlistDao().songIdsFor(keep.id))
+        assertEquals(setOf("a", "b"), library.songs().first().map { it.id }.toSet())
+        assertEquals(null, library.playlist(gone.id).first())
+    }
+
+    @Test
+    fun aRescanKeepsLikesAndPlayCounts() = runBlocking {
+        // Regression: a rescan wrote the default liked = false and play_count = 0 for every song.
+        seed("a")
+        library.setLiked("a", true)
+        db.songDao().incrementPlayCount("a", 1_000L)
+        db.songDao().incrementPlayCount("a", 2_000L)
+
+        val fresh = song("a").copy(title = "Retitled")
+        val previous = db.songDao().userStateFor(listOf("a")).single()
+        db.songDao().upsertAll(listOf(fresh.keepUserState(previous)))
+
+        val after = db.songDao().getById("a")!!
+        assertEquals("Retitled", after.title)
+        assertTrue(after.liked)
+        assertEquals(2, after.playCount)
+        assertEquals(2_000L, after.lastPlayedMs)
     }
 }

@@ -12,6 +12,7 @@ import com.luna.core.data.local.dao.SongDao
 import com.luna.core.data.local.entity.AlbumEntity
 import com.luna.core.data.local.entity.ArtistEntity
 import com.luna.core.data.local.entity.SongEntity
+import com.luna.core.data.local.keepUserState
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +36,11 @@ class MediaStoreScanner @Inject constructor(
     suspend fun scan(): LunaResult<Int> = withContext(Dispatchers.IO) {
         try {
             val songs = readSongs()
-            songDao.upsertAll(songs)
+            // Read the stored user state first (chunked: SQLite limits the number of bound parameters).
+            val previous = songs.map { it.id }.chunked(400)
+                .flatMap { songDao.userStateFor(it) }
+                .associateBy { it.id }
+            songDao.upsertAll(songs.map { it.keepUserState(previous[it.id]) })
             val albums = songs.mapNotNull { s ->
                 s.albumId?.let { AlbumEntity(it, s.album ?: "Unknown album", s.artist, s.artistId, null, s.artworkUri) }
             }.distinctBy { it.id }
