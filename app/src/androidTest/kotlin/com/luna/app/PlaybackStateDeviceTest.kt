@@ -1,7 +1,11 @@
 package com.luna.app
 
 import android.app.ActivityManager
+import android.content.ComponentName
 import android.os.SystemClock
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.luna.core.data.local.entity.QueueEntity
 import com.luna.core.data.settings.PlaybackSettingsStore
@@ -18,6 +22,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.TimeUnit
 
 /**
  * Shuffle, repeat and speed through the real service, and the speed restore after the service restarts.
@@ -79,8 +84,8 @@ class PlaybackStateDeviceTest {
         waitFor("speed 1.5x applied", 15_000) { conn.state.value.speed == 1.5f }
         assertEquals("speed must be saved to DataStore", 1.5f, runBlocking { store.readSpeed() } ?: -1f, 0f)
 
-        onMain { conn.release() }
-        waitFor("service destroyed after release", 20_000) { !serviceRunning() }
+        stopPlaybackAndReleaseAll(conn)
+        waitFor("service destroyed after release", 30_000) { !serviceRunning() }
 
         onMain { conn.connect() }
         waitFor("saved speed restored by the new service", 20_000) { conn.state.value.speed == 1.5f }
@@ -104,8 +109,8 @@ class PlaybackStateDeviceTest {
 
         val conn = appConnection()
         onMain { conn.connect() }
-        onMain { conn.release() }
-        waitFor("service destroyed before seeding the queue", 20_000) { !serviceRunning() }
+        stopPlaybackAndReleaseAll(conn)
+        waitFor("service destroyed before seeding the queue", 30_000) { !serviceRunning() }
         // onDestroy writes the (empty) queue on an IO thread; let it land before the test seeds its own queue.
         SystemClock.sleep(1_000)
 
@@ -131,6 +136,24 @@ class PlaybackStateDeviceTest {
         } finally {
             runBlocking { entry.queueDao().set(QueueEntity(songIds = emptyList(), index = 0, repeatMode = "OFF", shuffle = false, positionMs = 0L)) }
         }
+    }
+
+    /**
+     * A playing player keeps the service in the foreground, so it is not destroyed when controllers are released.
+     * Stop playback through a fresh controller, then release every controller in this process: the app's singleton
+     * and the test's own. Only then can the service be destroyed.
+     */
+    private fun stopPlaybackAndReleaseAll(conn: PlaybackConnection) {
+        val token = SessionToken(context, ComponentName(context, LunaPlaybackService::class.java))
+        var future: ListenableFuture<MediaController>? = null
+        instrumentation.runOnMainSync { future = MediaController.Builder(context, token).buildAsync() }
+        val controller = future!!.get(20, TimeUnit.SECONDS)
+        onMain {
+            controller.stop()
+            controller.clearMediaItems()
+        }
+        onMain { controller.release() }
+        onMain { conn.release() }
     }
 
     /** MediaController must be used on the main thread (the UI does; tests must too). */
