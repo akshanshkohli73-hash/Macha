@@ -10,7 +10,7 @@ Branch `arena/b20fd95b-macha`. Starting commit `2f62ace` (milestone E). C.1 is *
 | 2 | History duration was always 0 | **Fixed.** One row per play, written when the play ends, with the listened position (`duration_ms`) and a `completed` flag. The play count is still counted at start. Rules are in `PlayHistoryTracker`; the service wiring handles Media3's event order. | `c6e0952`, `b73701e` |
 | 3 | EQ state not persisted | **Fixed.** `EqStateCodec` (exact text codec), `DspController.restore` (no write-back, ignored after a user change), `DspSettingsStore` (DataStore). The service restores once at start and saves each change. | `dde8d2c`, `73fb48b`, `151ba63` |
 | 4 | Room schema export and migration discipline | **Done.** `exportSchema = true`; schema v1 committed (identity `cb0f44376456`); rules in `docs/DATABASE_MIGRATIONS.md`. | `1542155`, `bb26949` |
-| 5 | DAO tests for likes, playlists and history | **Done.** `LibraryDaoDeviceTest`: 15 instrumented tests on in-memory Room. Duplicate add was a real bug (`REPLACE` moved the song), now a no-op. | `06120ce`, `2efd934` |
+| 5 | DAO tests for likes, playlists and history | **Done.** `LibraryDaoDeviceTest`: 12 instrumented tests on in-memory Room. Duplicate add was a real bug (`REPLACE` moved the song), now a no-op. | `06120ce`, `2efd934` |
 | 6 | README "Inspired by" and licensing | **Done.** README section added. Two records corrected: COMPLIANCE §10 claimed a CI header check that does not exist; SOURCE_MANIFEST overstated `MiniPlayerSwipe.kt` as an adaptation. | `ff1372d` |
 | 7 | DSP setters and UI integration points | **Inspected, not redesigned.** Integration points and findings in `docs/EQ_INTEGRATION_POINTS.md`. Setters still have no UI caller (D9). | `8f7da95` |
 
@@ -25,7 +25,7 @@ Also: `CHANGELOG.md` entries under Unreleased (`9f0c137`).
 | JVM: EQ codec | `core/audio-dsp/.../EqStateCodecTest.kt` | 7 | pass |
 | JVM: controller restore and change callback | `core/audio-dsp/.../DspControllerRestoreTest.kt` | 4 | pass |
 | Device: DataStore EQ round trip | `app/.../DspSettingsDeviceTest.kt` | 1 | pass (3 APIs) |
-| Device: likes, playlists, history over in-memory Room | `app/.../LibraryDaoDeviceTest.kt` | 15 | pass (3 APIs) |
+| Device: likes, playlists, history over in-memory Room | `app/.../LibraryDaoDeviceTest.kt` | 12 | pass (3 APIs) |
 | Device: speed through `PlaybackConnection` keeps pitch 1.0 | `app/.../PlaybackDeviceTest.kt` | 1 | pass (3 APIs) |
 | Device: finished track writes a history row with listened duration | `app/.../PlaybackDeviceTest.kt` | 1 | pass (3 APIs) |
 
@@ -36,13 +36,13 @@ No existing C.1 test was weakened. The history device test found a real defect o
 Final code: `b73701e` (device and unit code), with the schema JSON on `bb26949`. CI run `49084497948` on `bb26949`:
 
 - Build, lint and unit tests: **success**. JVM unit tests: 157 tests, 0 failures, 0 errors, across 9 modules. Lint: 92 issues, unchanged (see C.1 blockers).
-- Device tests: **success** on API 29 (34 passed, 1 skipped), API 30 (35 passed) and API 34 (34 passed, 1 skipped). The skip is the API 33+ notification test on APIs below 33.
+- Device tests: **success** on all three APIs. API 29: 34 passed, 1 skipped. API 30: 34 passed, 1 skipped. API 34: 35 passed, 0 skipped. The skipped test is `NotificationPermissionTest` on the APIs where it does not run.
 
 Earlier attempts on the same code, reported as they happened:
 
 - Run `49081771096` (`c10bf09`): build failed on a missing `core:audio-dsp` test dependency. Fixed in `151ba63`.
-- Run `49082007894` (`151ba63`): unit tests passed. History device test failed on all three APIs. Traced to the replaced-queue rule, which skipped the close when the new first item had the same id. Fixed in `b73701e`.
-- Run `49083246132` (`b73701e`): API 30 fully green (35 passed). API 29 failed only at "Verify required screenshots": the gesture and three-button footer frames were byte-identical (see limitations). API 34 failed two tests with the launcher unresponsive (focus lost to "Pixel Launcher isn't responding"; environmental under the FocusGuard rules). Both did not repeat on run `49084497948`.
+- Run `49082007894` (`151ba63`): unit tests passed. History device test failed on all three APIs. Traced to the replaced-queue rule: a restart of the same song id was treated as the same play, so one long play was recorded. Fixed in `b73701e`.
+- Run `49083246132` (`b73701e`): API 30 green (34 passed, 1 skipped). API 29 failed only at "Verify required screenshots": the gesture and three-button footer frames were byte-identical (see limitations). API 34 failed two tests with the launcher unresponsive ("Pixel Launcher isn't responding"). Judged environmental (D7), not a code failure; `FocusGuard.kt` is the test helper that handles focus. Both did not repeat on run `49084497948`.
 - A `workflow_dispatch` rerun on `b73701e` (`49084452651`) was cancelled by the concurrency group when the schema commit was pushed. It has no result and is not counted.
 
 The Room schema generated in CI is byte-identical to the committed baseline (run `49084497948`).
