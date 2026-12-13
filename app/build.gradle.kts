@@ -78,4 +78,7 @@ dependencies {
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.room.runtime)
     androidTestImplementation(libs.androidx.uiautomator)
+    // DSP state (DspController, EqStateCodec) is used directly by DspSettingsDeviceTest. core:playback exposes it
+    // only as an implementation dependency, so the test source set needs its own declaration.
+    androidTestImplementation(projects.core.audioDsp)
 }
