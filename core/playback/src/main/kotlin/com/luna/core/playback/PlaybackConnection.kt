@@ -104,10 +104,7 @@ class PlaybackConnection @Inject constructor(
         }
     }
 
-    fun setSpeed(speed: Float) = withController {
-        val s = speed.coerceIn(MIN_SPEED, MAX_SPEED)
-        it.playbackParameters = androidx.media3.common.PlaybackParameters(s)
-    }
+    fun setSpeed(speed: Float) = withController { it.playbackParameters = playbackParametersFor(speed) }
 
     fun addToQueue(song: Song) = withController { it.addMediaItem(MediaMapping.toMediaItem(song)) }
 
@@ -222,5 +219,13 @@ class PlaybackConnection @Inject constructor(
     companion object {
         const val MIN_SPEED = 0.5f
         const val MAX_SPEED = 2.0f
+
+        /**
+         * Speed without pitch change. `PlaybackParameters(speed)` sets pitch to the same value as speed,
+         * so a 2x speed would also play an octave higher. Pitch 1.0 keeps the pitch and lets Media3's
+         * Sonic time-stretch change only the tempo.
+         */
+        fun playbackParametersFor(speed: Float): androidx.media3.common.PlaybackParameters =
+            androidx.media3.common.PlaybackParameters(speed.coerceIn(MIN_SPEED, MAX_SPEED), 1f)
     }
 }
