@@ -1,0 +1,1 @@
+positionAtPressMs=142 indexAtPress=1
