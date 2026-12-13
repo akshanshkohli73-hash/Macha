@@ -38,9 +38,9 @@ These are recommendations. Each needs an explicit answer before its feature is b
 | D-S2 | Navidrome/Subsonic in V1 | Recommended as V1 Stage B after F1–F6 acceptance | The product identity includes servers, but the six features do not |
 | D-S3 | Jellyfin in V1 | Stage B after Navidrome | Lower priority |
 | D-M1 | `minSdk` change timing | Apply after C.1 closure, as a separate PR, before feature work | Owner approval needed; `minSdk` change is restricted in this milestone |
-| D-C1 | `COMPLIANCE.md` §5.2 wording | Amend so that only official OAuth or documented authorisation tokens are stored. Remove "store the session token the provider returns" from a login page | See §3 below. Owner decision required |
+| D-C1 | `COMPLIANCE.md` §5.2 wording | **Resolved (milestone E).** §5.2 amended: official OAuth 2.0 with PKCE in an external browser, or user-issued credentials only. No WebView login, no cookie or session-token capture or reuse. New §5.5 (credential storage) and §5.6 (sync). Full decision: `ACCOUNT_AUTH_ARCHITECTURE.md`. Two product trade-offs stay open for the owner: Q1 (account or sync in V1; recommendation no) and Q2 (store a Subsonic server password when no API key exists; recommendation yes, encrypted and visible) |
 
-## 3. Policy conflict requiring an owner decision
+## 3. Policy conflict (resolved in milestone E; see status note)
 
 `docs/COMPLIANCE.md` §5.2 currently says Macha opens "the provider's real login page" and stores "only the session token the provider returns, in private app storage, exactly as Mochy documents".
 
@@ -52,7 +52,7 @@ Recommendation:
 2. Do not store cookies from any provider's web session.
 3. Do not implement a WebView login for a music service unless the provider documents it as a supported third-party sign-in.
 
-This document does not change `COMPLIANCE.md`. The owner decides (D-C1).
+**Status (milestone E):** resolved independently in `docs/ACCOUNT_AUTH_ARCHITECTURE.md`. `COMPLIANCE.md` §5.2 is amended to match, because the old wording conflicted with the access-rule policy and left the conflict open. Only the product trade-offs Q1 and Q2 remain for the owner. The original recommendation is kept below for the record.
 
 ## 4. Deferred decisions (not needed for V1)
 

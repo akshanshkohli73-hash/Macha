@@ -31,7 +31,7 @@ Priority: P0 must be done before the feature it blocks; P1 approved V1 feature; 
 | M0.1 | C.1 closure and owner approval | Remediation work | P0 | — | Not estimated here |
 | M0.2 | **minSdk 24 → 26** as its own PR. Remove `SDK_INT < O` guard in `GlyphSmallIconProvider`, remove 24–25 test branches, check `GlassTierPolicy` tests, confirm channel on API 26, add an API 26 CI device job | M0.1, D-M1 owner decision | P0 | S–M | 1–3 days |
 | M0.3 | Confirm the storage permission path on API 26–32 (`READ_EXTERNAL_STORAGE`) with a device run | M0.2 | P0 | S | 0.5–1 day |
-| M0.4 | Settle D-C1 (`COMPLIANCE.md` §5.2 wording) | Owner | P0 for any login-based source only | S | Owner decision |
+| M0.4 | Settle D-C1 (`COMPLIANCE.md` §5.2 wording) | Engineering | Done in milestone E (`ACCOUNT_AUTH_ARCHITECTURE.md`; §5.2 amended, §5.5–5.6 added). Owner decides only Q1 and Q2 | S | Done |
 
 ### M1 Foundation (data and playback state)
 
