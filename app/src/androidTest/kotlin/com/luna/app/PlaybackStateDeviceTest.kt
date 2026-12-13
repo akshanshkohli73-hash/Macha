@@ -3,6 +3,7 @@ package com.luna.app
 import android.app.ActivityManager
 import android.content.ComponentName
 import android.os.SystemClock
+import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -10,6 +11,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.luna.core.common.result.LunaResult
 import com.luna.core.data.settings.PlaybackSettingsStore
 import com.luna.core.domain.model.RepeatMode
+import com.luna.core.domain.model.Song
 import com.luna.core.playback.LunaPlaybackService
 import com.luna.core.playback.MediaMapping
 import com.luna.core.playback.PlaybackConnection
@@ -120,6 +122,114 @@ class PlaybackStateDeviceTest {
                 controller.clearMediaItems()
                 controller.release()
             }
+        }
+    }
+
+    /** Loads the two tones into [controller] (paused or not) and returns the tones in order. */
+    private fun loadTones(controller: MediaController, playNow: Boolean) {
+        onMain {
+            controller.pause()
+            controller.stop()
+            controller.clearMediaItems()
+            controller.setMediaItems(tonesInOrder.map(MediaMapping::toMediaItem), 0, 0L)
+            controller.prepare()
+            if (playNow) controller.play()
+        }
+    }
+
+    private val tonesInOrder: List<Song> by lazy {
+        runBlocking {
+            DeviceTestSupport.awaitToneFilesInMediaStore(expected = 2)
+            val scanned = entry.mediaStoreScanner().scan()
+            assertTrue("scan: $scanned", scanned is LunaResult.Success)
+            entry.libraryRepository().songs().first()
+        }.filter { it.title.startsWith(DeviceTestSupport.TONE_PREFIX) }.sortedBy { it.title }
+    }
+
+    private fun playCounts(): List<Int> {
+        val dao = entry.songDao()
+        return runBlocking { tonesInOrder.map { dao.getById(it.id)?.playCount ?: -1 } }
+    }
+
+    /** M1.6: the user presses Play on a restored (paused) track. That play counts once; pause and resume do not. */
+    @Test
+    fun pressingPlayOnARestoredTrackCountsItOnce() {
+        val controller = connectController()
+        try {
+            loadTones(controller, playNow = false)
+            waitFor("paused queue loaded", 20_000) { onMain { controller.mediaItemCount } == 2 }
+            val before = playCounts()
+            onMain { controller.play() }
+            waitFor("playback after Play", 15_000) { onMain { controller.isPlaying } }
+            waitFor("count of the first track after its first play", 15_000) { playCounts()[0] == before[0] + 1 }
+            assertEquals("the second track was not played", before[1], playCounts()[1])
+
+            onMain { controller.pause() }
+            waitFor("paused", 10_000) { !onMain { controller.isPlaying } }
+            onMain { controller.play() }
+            waitFor("resumed", 10_000) { onMain { controller.isPlaying } }
+            SystemClock.sleep(1_000)
+            assertEquals("pause and resume are not a new play", before[0] + 1, playCounts()[0])
+        } finally {
+            onMain { controller.stop(); controller.clearMediaItems(); controller.release() }
+        }
+    }
+
+    /** M1.6: skipping counts the track the user moves to, once; the track left is not counted again. */
+    @Test
+    fun skippingToTheNextTrackCountsItOnce() {
+        val controller = connectController()
+        try {
+            loadTones(controller, playNow = true)
+            waitFor("playback starts", 15_000) { onMain { controller.isPlaying } }
+            waitFor("first track counted", 15_000) { playCounts()[0] >= 1 }
+            val before = playCounts()
+            onMain { controller.seekToNext() }
+            waitFor("second track is current", 15_000) { onMain { controller.currentMediaItemIndex } == 1 }
+            waitFor("second track counted", 15_000) { playCounts()[1] == before[1] + 1 }
+            SystemClock.sleep(1_000)
+            assertEquals("the track left is not counted again", before[0], playCounts()[0])
+        } finally {
+            onMain { controller.stop(); controller.clearMediaItems(); controller.release() }
+        }
+    }
+
+    /** M1.6: a natural end counts the next track once, not twice (the end and the start are one event). */
+    @Test
+    fun naturalCompletionCountsTheNextTrackOnce() {
+        val controller = connectController()
+        try {
+            loadTones(controller, playNow = true)
+            waitFor("playback starts", 15_000) { onMain { controller.isPlaying } }
+            val before = playCounts()
+            val nearEnd = onMain { controller.duration } - 1_500
+            onMain { controller.seekTo(nearEnd) }
+            waitFor("auto-advance to the second track", 20_000) { onMain { controller.currentMediaItemIndex } == 1 }
+            waitFor("second track counted", 15_000) { playCounts()[1] == before[1] + 1 }
+            SystemClock.sleep(1_000)
+            assertEquals("completion must count the next track exactly once", before[1] + 1, playCounts()[1])
+        } finally {
+            onMain { controller.stop(); controller.clearMediaItems(); controller.release() }
+        }
+    }
+
+    /** M1.6: repeat-one loops the same play; a loop must not add a count. */
+    @Test
+    fun repeatOneLoopDoesNotCountAgain() {
+        val controller = connectController()
+        try {
+            onMain { controller.repeatMode = Player.REPEAT_MODE_ONE }
+            loadTones(controller, playNow = true)
+            waitFor("playback starts", 15_000) { onMain { controller.isPlaying } }
+            val before = playCounts()
+            val nearEnd = onMain { controller.duration } - 1_500
+            onMain { controller.seekTo(nearEnd) }
+            // The loop returns to the start of the same track.
+            waitFor("the track looped", 20_000) { onMain { controller.currentPosition } < 1_000L }
+            SystemClock.sleep(1_000)
+            assertEquals("a repeat-one loop is the same play", before, playCounts())
+        } finally {
+            onMain { controller.repeatMode = Player.REPEAT_MODE_OFF; controller.stop(); controller.clearMediaItems(); controller.release() }
         }
     }
 

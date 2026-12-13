@@ -1,5 +1,6 @@
 package com.luna.app.ui
 
+import com.luna.core.domain.model.displayArtist
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.luna.core.designsystem.components.LunaMiniPlayer
@@ -20,7 +21,7 @@ fun MiniPlayer(
     val song = nowPlaying.song ?: return
     LunaMiniPlayer(
         title = song.title,
-        artist = song.artist,
+        artist = song.displayArtist(),
         artwork = song.artworkUri,
         isPlaying = nowPlaying.isPlaying,
         progress = if (nowPlaying.durationMs > 0) {

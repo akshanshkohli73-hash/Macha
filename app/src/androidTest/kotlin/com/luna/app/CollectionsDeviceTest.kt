@@ -99,10 +99,46 @@ class CollectionsDeviceTest {
     }
 
     @Test
+    fun likedTabShowsAnEmptyStateWhenNothingIsLiked() {
+        openTab("Liked")
+        rule.onNodeWithText("No liked songs yet").assertIsDisplayed()
+        DeviceTestSupport.screenshot("collections-liked-empty-api$sdk")
+    }
+
+    /**
+     * Likes and playlists are user data; a library rescan must not change them. The rescan runs the same
+     * MediaStore scan as the app. Both the like flag and the playlist order must still be there afterwards.
+     */
+    @Test
+    fun likesAndPlaylistOrderSurviveALibraryRescan() {
+        val (first, second) = tones
+        runBlocking {
+            library.setLiked(first.id, true)
+            val id = library.createPlaylist("Rescan check").id
+            library.addToPlaylist(id, first.id)
+            library.addToPlaylist(id, second.id)
+            library.reorderPlaylist(id, 0, 1)
+        }
+        val scanned = runBlocking { entry.mediaStoreScanner().scan() }
+        assertTrue("rescan: $scanned", scanned is LunaResult.Success)
+
+        val liked = runBlocking { library.songs().first().single { it.id == first.id }.liked }
+        assertTrue("like survives a rescan", liked)
+        val id = runBlocking { library.playlists().first().single { it.name == "Rescan check" }.id }
+        assertEquals(
+            "playlist order survives a rescan",
+            listOf(second.id, first.id),
+            runBlocking { library.playlistSongs(id).first().map { it.id } },
+        )
+    }
+
+    @Test
     fun playlistLifecycleCreateAddReorderRenameDelete() {
         val (first, second) = tones
-        // Create from the Playlists tab.
+        // Empty state first (the cleanup in @After leaves no playlists), then create from the same tab.
         openTab("Playlists")
+        rule.onNodeWithText("No playlists yet").assertIsDisplayed()
+        DeviceTestSupport.screenshot("collections-playlists-empty-api$sdk")
         rule.onNodeWithTag(CollectionTags.NewPlaylist).performClick()
         rule.onNodeWithTag("playlist-name-field").performTextInput("Road trip")
         rule.onNodeWithText("Create").performClick()
@@ -121,11 +157,10 @@ class CollectionsDeviceTest {
         // Open the playlist, move the first song down, and check the stored order.
         openTab("Playlists")
         rule.onNodeWithText("Road trip").performClick()
-        // The detail loads from the database flow; wait for its first row to exist, then capture before asserting.
+        // The detail loads from the database flow; wait for its first row to exist before acting on it.
         rule.waitUntil(TimeUnit.SECONDS.toMillis(15)) {
             rule.onAllNodesWithText(first.title).fetchSemanticsNodes().isNotEmpty()
         }
-        DeviceTestSupport.screenshot("collections-detail-api$sdk")
         rule.onAllNodesWithText(first.title).onFirst().assertIsDisplayed()
         rule.onNodeWithContentDescription("Move ${first.title} down").performClick()
         waitForStored("reorder stored") {
@@ -138,6 +173,9 @@ class CollectionsDeviceTest {
         rule.onNodeWithText("Save").performClick()
         waitForStored("rename stored") { runBlocking { library.playlist(id).first()?.name == "Long drive" } }
         rule.onNodeWithText("Long drive").assertIsDisplayed()
+        // Captured after the rename and the reorder have both been stored.
+        rule.onAllNodesWithText(second.title).onFirst().assertIsDisplayed()
+        DeviceTestSupport.screenshot("collections-detail-api$sdk")
 
         // Delete: the playlist goes, its songs stay in the library.
         rule.onNodeWithContentDescription("Delete playlist").performClick()

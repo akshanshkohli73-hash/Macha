@@ -67,3 +67,10 @@ sealed interface SearchResult {
         override val key get() = "playlist:${playlist.id}"
     }
 }
+
+/**
+ * The artist as a person reads it. MediaStore stores "<unknown>" for files without artist tags; that placeholder
+ * is shown as "Unknown artist". The stored value is not changed, because lyrics lookup and recommendations use it.
+ */
+fun Song.displayArtist(): String =
+    artist.trim().let { if (it.isEmpty() || it == "<unknown>") "Unknown artist" else it }

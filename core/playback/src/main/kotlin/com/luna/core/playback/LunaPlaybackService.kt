@@ -69,6 +69,12 @@ class LunaPlaybackService : MediaSessionService() {
         },
     )
 
+    private val pendingPlayCount = PendingPlayCount()
+
+    private fun countPlay(songId: String) {
+        scope.launch { library.incrementPlayCount(songId) }
+    }
+
     /** Set once the user has chosen a speed in this service run; a later restore must not override it. */
     private var speedSetByUser = false
 
@@ -82,11 +88,10 @@ class LunaPlaybackService : MediaSessionService() {
             }
             val id = mediaItem?.mediaId
             if (id != null) {
-                // Restoring a saved queue loads its items paused; those loads must not count as plays (PlayCountRule).
+                // Restoring a saved queue loads its items paused; those loads are not plays until the user starts
+                // them (PendingPlayCount), and each play is counted once.
                 val playRequested = player?.playWhenReady == true
-                if (PlayCountRule.shouldCount(reason, playRequested)) {
-                    scope.launch { library.incrementPlayCount(id) }
-                }
+                pendingPlayCount.onTransition(id, reason, playRequested)?.let(::countPlay)
             }
             beginHistoryIfPlaying()
             persistNow()
@@ -122,6 +127,7 @@ class LunaPlaybackService : MediaSessionService() {
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) {
+                pendingPlayCount.onPlayStarted(player?.currentMediaItem?.mediaId)?.let(::countPlay)
                 beginHistoryIfPlaying()
             } else {
                 player?.let { history.update(it.currentPosition) }

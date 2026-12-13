@@ -61,6 +61,7 @@ import com.luna.core.designsystem.theme.LocalLunaSpacing
 import com.luna.core.domain.model.Playlist
 import com.luna.core.domain.model.PlaylistName
 import com.luna.core.domain.model.Song
+import com.luna.core.domain.model.displayArtist
 import androidx.compose.material3.CircularProgressIndicator as Spinner
 
 /** Test tags for the collection screens (used by the device tests). */
@@ -100,7 +101,7 @@ fun SongRow(
                 maxLines = 1,
             )
             Text(
-                listOfNotNull(song.artist, song.album).joinToString(" · "),
+                listOfNotNull(song.displayArtist(), song.album).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -427,7 +428,7 @@ fun SongActionsSheet(
     ) {
         Column(modifier = Modifier.padding(horizontal = spacing.l).padding(bottom = spacing.xl)) {
             Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-            Text(song.artist, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(song.displayArtist(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(spacing.m))
             OutlinedButton(onClick = onToggleLike, modifier = Modifier.fillMaxWidth()) {
                 Icon(if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, contentDescription = null)
