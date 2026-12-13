@@ -47,19 +47,77 @@ class LunaPlaybackService : MediaSessionService() {
     private var player: ExoPlayer? = null
     private var session: MediaSession? = null
 
+    // Not cancelled in onDestroy: the last history write has to finish after the service has gone.
+    private val historyScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * One history row per play, written when the play ends (see [PlayHistoryTracker]). Media3 does not fix the
+     * order of onMediaItemTransition and onPositionDiscontinuity, so the rules below hold in either order:
+     *  - a discontinuity that leaves the open track closes it with the exact position;
+     *  - a replaced queue (PLAYLIST_CHANGED) closes the old play with the last known position;
+     *  - a play begins when playback is actually running, not when the item is merely loaded.
+     */
+    private val history = PlayHistoryTracker(
+        nowMs = { System.currentTimeMillis() },
+        write = { r ->
+            historyScope.launch { library.recordPlay(r.songId, r.startedAtMs, r.listenedMs, r.completed) }
+        },
+    )
+
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
-            val id = mediaItem?.mediaId ?: return
-            // Count a play only when playback was requested. Restoring a saved queue loads its items
-            // with playWhenReady = false; those loads must not count as plays.
-            val playRequested = player?.playWhenReady == true
-            if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT && playRequested) {
-                scope.launch { library.incrementPlayCount(id) }
+            val id = mediaItem?.mediaId
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && history.openSongId != id) {
+                history.endActive(naturalEnd = false)
             }
+            if (id != null) {
+                // Count a play only when playback was requested. Restoring a saved queue loads its items
+                // with playWhenReady = false; those loads must not count as plays.
+                val playRequested = player?.playWhenReady == true
+                if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT && playRequested) {
+                    scope.launch { library.incrementPlayCount(id) }
+                }
+            }
+            beginHistoryIfPlaying()
             persistNow()
         }
 
-        override fun onIsPlayingChanged(isPlaying: Boolean) = persistNow()
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int,
+        ) {
+            val oldId = oldPosition.mediaItem?.mediaId
+            val newId = newPosition.mediaItem?.mediaId
+            val leftTrack = oldPosition.mediaItemIndex != newPosition.mediaItemIndex || oldId != newId ||
+                reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION
+            if (leftTrack && oldId != null) {
+                history.end(oldId, oldPosition.positionMs, naturalEnd = reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION)
+            }
+            beginHistoryIfPlaying()
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED) {
+                history.endActive(naturalEnd = true, positionMs = player?.currentPosition)
+            }
+        }
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying) {
+                beginHistoryIfPlaying()
+            } else {
+                player?.let { history.update(it.currentPosition) }
+            }
+            persistNow()
+        }
+    }
+
+    private fun beginHistoryIfPlaying() {
+        val p = player ?: return
+        if (!p.isPlaying) return
+        val item = p.currentMediaItem ?: return
+        history.begin(item.mediaId, MediaMapping.toSong(item).durationMs)
     }
 
     override fun onCreate() {
@@ -94,7 +152,10 @@ class LunaPlaybackService : MediaSessionService() {
         saveJob = scope.launch {
             while (isActive) {
                 delay(SAVE_INTERVAL_MS)
-                if (exo.isPlaying) persistNow()
+                if (exo.isPlaying) {
+                    history.update(exo.currentPosition)
+                    persistNow()
+                }
             }
         }
     }
@@ -108,7 +169,10 @@ class LunaPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        player?.let { queue.save(it) }
+        player?.let {
+            history.endActive(naturalEnd = false, positionMs = it.currentPosition)
+            queue.save(it)
+        }
         saveJob?.cancel()
         sleepJob?.cancel()
         scope.cancel()

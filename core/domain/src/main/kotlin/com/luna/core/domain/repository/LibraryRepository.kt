@@ -22,7 +22,11 @@ interface LibraryRepository {
     suspend fun getSong(id: String): Song?
     suspend fun upsertSong(song: Song)
     suspend fun setLiked(songId: String, liked: Boolean)
+    /** Counts a play when it starts. Does not write history; see [recordPlay]. */
     suspend fun incrementPlayCount(songId: String)
+
+    /** Writes one history row when a play ends. [listenedMs] is the position reached in the track. */
+    suspend fun recordPlay(songId: String, startedAtMs: Long, listenedMs: Long, completed: Boolean)
 
     suspend fun createPlaylist(name: String, description: String = ""): Playlist
     suspend fun addToPlaylist(playlistId: String, songId: String)

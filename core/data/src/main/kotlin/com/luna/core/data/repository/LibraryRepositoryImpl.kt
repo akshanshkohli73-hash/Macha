@@ -74,14 +74,16 @@ class LibraryRepositoryImpl @Inject constructor(
         songDao.setLiked(songId, liked)
 
     override suspend fun incrementPlayCount(songId: String) {
-        val now = System.currentTimeMillis()
-        songDao.incrementPlayCount(songId, now)
+        songDao.incrementPlayCount(songId, System.currentTimeMillis())
+    }
+
+    override suspend fun recordPlay(songId: String, startedAtMs: Long, listenedMs: Long, completed: Boolean) {
         historyDao.insert(
             PlayHistoryEntity(
                 songId = songId,
-                playedAtMs = now,
-                durationMs = 0,
-                completed = false,
+                playedAtMs = startedAtMs,
+                durationMs = listenedMs.coerceAtLeast(0L),
+                completed = completed,
             ),
         )
     }
