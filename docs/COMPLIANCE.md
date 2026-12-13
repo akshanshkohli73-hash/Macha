@@ -96,4 +96,5 @@ reproducible. If a GPL native lib is adopted later, we will comply (source offer
 
 ## 10. Contributor obligations
 - `CONTRIBUTING.md` requires: sign-off (DCO) or clear license grant, no copied third-party code
-  without attribution, and adherence to GPL-3.0. CI checks license headers on new Kotlin files.
+  without attribution, and adherence to GPL-3.0. **Correction (milestone F):** no CI check of licence
+  headers exists. Headers are reviewed by hand against `docs/SOURCE_MANIFEST.md`. A check is not yet built.

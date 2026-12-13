@@ -30,7 +30,7 @@ Licence of all adapted code here: **GPL-3.0** (Vivi Music). Luna is GPL-3.0-or-l
 | Original path | `app/src/main/kotlin/com/music/vivi/ui/player/AppleMiniPlayer.kt`, the `detectHorizontalDragGestures` block and the `onDragEnd` decision (lines around 164–225 at `66cae8d`) |
 | Adapted parts | The rule for committing a skip: a distance threshold plus a velocity threshold, and a swipe direction that only changes track when a track exists in that direction. |
 | Luna modifications | Written as a pure function, so it is unit-tested (`MiniPlayerSwipeTest`). Distance threshold is 25% of the bar width (Vivi uses 50 px and an auto-swipe threshold from a sensitivity curve). Velocity is the drag fling velocity in px/s. Damped movement (`dampedStep`) replaces Vivi's "can return to centre" branch. |
-| Licence status | GPL-3.0 adaptation, header of the source file is referenced in the Luna file's header. |
+| Licence status | Idea-level inspiration only (milestone F review). No Vivi code is in this file; the Luna file says so. Listed here for transparency, not as a code adaptation. |
 
 ## Files reviewed and not adapted
 

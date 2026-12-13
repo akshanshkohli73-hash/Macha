@@ -80,6 +80,23 @@ instrumented tests on API 30 and 34 emulators. CI has **not been run on this bra
 No API keys are bundled or required. The optional lyrics provider reads its base URL and
 User-Agent from `core/lyrics/build.gradle.kts`. Remote lyrics are off unless the user enables them.
 
+## Inspired by and acknowledgements
+
+Luna was shaped by three open-source GPL-3.0 music players. It is not affiliated with or endorsed by any of them.
+
+- **VIVI Music** (`vivizzz007/vivi-music`, GPL-3.0). Luna adapts one component: the mini-player layout
+  (`core/design-system/.../components/LunaMiniPlayer.kt`), with the original header kept in the file. Its
+  skip-or-not decision for a swipe is an idea that Luna re-implements (`MiniPlayerSwipe.kt`).
+- **Echo Music** (`EchoMusicApp/Echo-Music`, GPL-3.0). Studied for architecture and for the on-device
+  recommendation idea. No Echo code is in Luna.
+- **Mochy Music** (`realidkroo/Mochy-Music`, GPL-3.0). Studied for the idea of pluggable music sources.
+  Luna re-implements it cleanly (`core/domain/.../source/MusicSource.kt`). No Mochy code is in Luna.
+
+The Haze blur library (Apache-2.0) is a runtime dependency. Every adapted file, its original path and
+commit, and what Luna changed are listed in [`docs/SOURCE_MANIFEST.md`](./docs/SOURCE_MANIFEST.md).
+Full attribution and dependency licences are in [`NOTICE.md`](./NOTICE.md). The ideas taken from each
+project are credited in [`docs/FEATURE_MATRIX.md`](./docs/FEATURE_MATRIX.md).
+
 ## Legal
 
 - Luna is licensed under **GPL-3.0-or-later** (see [`LICENSE`](./LICENSE)).
