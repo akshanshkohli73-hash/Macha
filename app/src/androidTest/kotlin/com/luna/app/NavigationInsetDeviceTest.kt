@@ -40,16 +40,18 @@ import org.junit.runner.RunWith
 import java.util.concurrent.TimeUnit
 
 /**
- * D2: the library footer must not be covered by the mini player, and both must stay above the
- * navigation bar. The footer is shown by the real scan (LibraryViewModel.scanDevice, the same call the
- * library makes on first run); the test calls it through the activity's ViewModel store, so the text is
- * present deterministically. Positions come from the real layout (boundsInRoot), and the navigation-bar
- * inset is read from the window. Nothing is compared against a fixed margin.
+ * D2: the navigation mode must change the bottom inset the window really uses, and the layout must follow it.
  *
- * Both navigation modes are set through Settings.Secure navigation_mode (the value the Settings app writes:
- * 0 = three-button, 2 = gestures) and restored afterwards. The overlay manager is not used: it reported the
- * overlay active while the window kept the previous inset. The test fails unless the window's inset differs
- * between the two modes.
+ * Root cause (established with NavModeDiagnosticTest, CI run 49098227902, evidence branch
+ * ci-evidence/run-49098227902-api{29,30,34}, file screens/navdiag-api*.txt): writing the secure setting
+ * navigation_mode does NOT change the bar in these emulator images; the inset stayed identical for 0 and 2 on
+ * every API. Switching the navigation-bar interaction overlay does change it, immediately and without a recreate:
+ *   API 29/30: three-button 126 px, gestural 42 px.   API 34: gestural 63 px, three-button 126 px.
+ * So this test switches the overlay (com.android.internal.systemui.navbar.gestural / .threebutton) and restores
+ * the original one afterwards.
+ *
+ * The test fails unless: the gesture bar is shorter than the three-button bar, the mini player moves with the bar,
+ * and the library footer and the mini player sit above the bar with the expected gap in each mode.
  */
 @RunWith(AndroidJUnit4::class)
 class NavigationInsetDeviceTest {
@@ -63,6 +65,11 @@ class NavigationInsetDeviceTest {
     private lateinit var db: MusicDatabase
     private lateinit var controller: MediaController
     private lateinit var tones: List<Song>
+
+    private enum class NavStyle(val overlay: String, val label: String) {
+        GESTURE("com.android.internal.systemui.navbar.gestural", "gesture"),
+        THREE_BUTTON("com.android.internal.systemui.navbar.threebutton", "threebutton"),
+    }
 
     companion object {
 
@@ -94,38 +101,48 @@ class NavigationInsetDeviceTest {
         if (::db.isInitialized) db.close()
     }
 
-    /**
-     * D2: the navigation mode must change the inset the window really uses, not only the setting. Both modes are
-     * measured in one test; the bottom inset must differ between them, and in each mode the footer and the mini
-     * player must sit above the bar with the expected gap. A setting that is written but not applied fails here.
-     */
     @Test
-    fun navigationModeChangesTheInsetTheWindowUses() {
-        val original = currentNavMode()
+    fun navigationModeChangesTheInsetTheWindowUsesAndTheLayoutFollowsIt() {
+        val sdk = Build.VERSION.SDK_INT
+        val original = navigationBarBottomPx()
+        // The three-button bar is 48 dp; gesture bars are shorter. The original mode is restored by this size.
+        val originalStyle = if (original >= 0.75f * 48f * density()) NavStyle.THREE_BUTTON else NavStyle.GESTURE
+        val log = StringBuilder("sdk=$sdk originalInsetPx=$original originalStyle=${originalStyle.label}\n")
         try {
-            val three = measureMode("threebutton", "0")
-            val gesture = measureMode("gesture", "2")
+            val gesture = measureMode(NavStyle.GESTURE, log)
+            val three = measureMode(NavStyle.THREE_BUTTON, log)
+            DeviceTestSupport.writeText("nav-api$sdk-summary", log.toString())
             assertTrue(
-                "navigation mode did not change the bottom inset the window uses: " +
-                    "threebutton=${three.insetPx}px gesture=${gesture.insetPx}px. The setting alone is not proof.",
-                three.insetPx != gesture.insetPx,
+                "the navigation bar must change size between the modes: gesture=${gesture.insetPx}px " +
+                    "threebutton=${three.insetPx}px\n$log",
+                gesture.insetPx != three.insetPx,
+            )
+            assertTrue(
+                "a gesture bar must be shorter than the three-button bar: gesture=${gesture.insetPx}px " +
+                    "threebutton=${three.insetPx}px",
+                gesture.insetPx < three.insetPx,
+            )
+            assertTrue(
+                "the mini player must move with the navigation bar: gesture bottom=${gesture.miniBottom} " +
+                    "threebutton bottom=${three.miniBottom}",
+                gesture.miniBottom != three.miniBottom,
             )
         } finally {
-            if (original.isNotEmpty() && original != "null") setNavMode(original)
+            restoreStyle(originalStyle, original, log)
+            DeviceTestSupport.writeText("nav-api$sdk-summary", log.toString())
         }
     }
 
-    private class Measurement(val insetPx: Float, val log: String)
+    private class Measurement(val insetPx: Float, val miniBottom: Float)
 
-    private fun measureMode(mode: String, value: String): Measurement {
+    private fun measureMode(style: NavStyle, log: StringBuilder): Measurement {
         val sdk = Build.VERSION.SDK_INT
-        setNavMode(value)
-        // Wait for the condition, not a sleep: the setting reads back, and the window's bottom inset has stopped
-        // changing for one second. The inset is what the layout really uses.
-        val deadline = System.currentTimeMillis() + 15_000
-        while (System.currentTimeMillis() < deadline && currentNavMode() != value) Thread.sleep(200)
-        assertEquals("navigation_mode did not change to $value", value, currentNavMode())
+        log.append("applying ${style.label} (${style.overlay}): ")
+            .append(device.executeShellCommand("cmd overlay enable-exclusive --user 0 ${style.overlay}").trim())
+            .append('\n')
         waitForStableNavInset()
+        // Read the window's inset before the layout is measured, so both describe the same state.
+        val navBottom = navigationBarBottomPx()
 
         // The same scan the library runs on first launch. Its result is the footer text.
         instrumentation.runOnMainSync {
@@ -142,27 +159,39 @@ class NavigationInsetDeviceTest {
         val footer = rule.onNodeWithText("Found", substring = true).fetchSemanticsNode().boundsInRoot
         val mini = rule.onNodeWithTag(LunaMiniPlayerTestTag).fetchSemanticsNode().boundsInRoot
         val rootHeight = rule.onRoot().fetchSemanticsNode().size.height.toFloat()
-        val navBottom = navigationBarBottomPx()
 
-        val log = listOf(
-            "mode=$mode navigation_mode=${currentNavMode()} sdk=$sdk",
+        val entry = listOf(
+            "mode=${style.label} sdk=$sdk",
             "rootHeightPx=$rootHeight navigationBarBottomPx=$navBottom",
             "footer top=${footer.top} bottom=${footer.bottom}",
             "mini   top=${mini.top} bottom=${mini.bottom}",
             "gapFooterToMiniPx=${mini.top - footer.bottom}",
         ).joinToString("\n", postfix = "\n")
-        DeviceTestSupport.writeText("nav-api$sdk-$mode-measure", log)
-        DeviceTestSupport.screenshot("nav-api$sdk-$mode-footer")
+        log.append(entry)
+        DeviceTestSupport.writeText("nav-api$sdk-${style.label}-measure", entry)
+        DeviceTestSupport.screenshot("nav-api$sdk-${style.label}-footer")
 
-        assertTrue("footer must not be covered by the mini player: $log", footer.bottom <= mini.top)
-        assertTrue("footer must be above the navigation bar: $log", footer.bottom <= rootHeight - navBottom)
-        assertTrue("mini player must be above the navigation bar: $log", mini.bottom <= rootHeight - navBottom)
-        assertTrue("footer must be on screen: $log", footer.top >= 0f && footer.bottom > footer.top)
+        assertTrue("footer must not be covered by the mini player: $entry", footer.bottom <= mini.top)
+        assertTrue("footer must be above the navigation bar: $entry", footer.bottom <= rootHeight - navBottom)
+        assertTrue("mini player must be above the navigation bar: $entry", mini.bottom <= rootHeight - navBottom)
+        assertTrue("footer must be on screen: $entry", footer.top >= 0f && footer.bottom > footer.top)
         // No unnecessary empty space: the gap is the footer's own bottom padding (16 dp), not a large void.
-        val sixteenDp = 16f * rule.activity.resources.displayMetrics.density
-        assertTrue("gap between footer and mini player should be about 16 dp: $log", mini.top - footer.bottom <= sixteenDp + 2f)
-        return Measurement(navBottom, log)
+        val sixteenDp = 16f * density()
+        assertTrue("gap between footer and mini player should be about 16 dp: $entry", mini.top - footer.bottom <= sixteenDp + 2f)
+        return Measurement(navBottom, mini.bottom)
     }
+
+    /** Puts the original overlay back and waits until the window reports the original inset again. */
+    private fun restoreStyle(style: NavStyle, original: Float, log: StringBuilder) {
+        log.append("restoring ${style.label}: ")
+            .append(device.executeShellCommand("cmd overlay enable-exclusive --user 0 ${style.overlay}").trim())
+            .append('\n')
+        val deadline = System.currentTimeMillis() + 15_000
+        while (System.currentTimeMillis() < deadline && navigationBarBottomPx() != original) Thread.sleep(200)
+        log.append("restored inset=${navigationBarBottomPx()} original=$original\n")
+    }
+
+    private fun density(): Float = rule.activity.resources.displayMetrics.density
 
     /** Bottom navigation-bar inset in px, from the window's real insets. */
     private fun navigationBarBottomPx(): Float {
@@ -173,12 +202,6 @@ class NavigationInsetDeviceTest {
                 ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom?.toFloat() ?: 0f
         }
         return px
-    }
-
-    private fun currentNavMode(): String = device.executeShellCommand("settings get secure navigation_mode").trim()
-
-    private fun setNavMode(value: String) {
-        device.executeShellCommand("settings put secure navigation_mode $value")
     }
 
     /** Waits until the bottom navigation inset has not changed for one second, bounded to 15 s. */
