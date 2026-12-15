@@ -1,0 +1,23 @@
+12-15 15:01:49.239  1075  1132 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}
+12-15 15:01:49.241   519   753 E WifiStaIfaceAidlImpl: installApfPacketFilter failed with service-specific exception: android.os.ServiceSpecificException:  (code 4)
+12-15 15:01:49.242   519   617 I WindowManager: ANR in ActivityRecord{9449639 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-15 15:01:49.243   519   617 W InputDispatcher: Waiting because no window has focus but ActivityRecord{9449639 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-15 15:01:49.244  1075  1132 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.gm/com.google.android.gm.ConversationListActivityGmail}
+12-15 15:01:49.246  1075  1132 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity}
+12-15 15:01:49.250  1075  1132 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.google.android.dialer/com.google.android.dialer.extensions.GoogleDialtactsActivity}
+12-15 15:01:49.255  1075  1132 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.android.chrome/com.google.android.apps.chrome.Main}
+12-15 15:01:49.262  1379  1379 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-15 15:01:49.262  1379  1379 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.nearby.sharing.START_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-15 15:01:49.264   827   827 D ThemeOverlayController: Writing boot animation colors 2: ff4bb6e8
+--
+12-15 15:01:59.374  1515  1717 I LmManager: LmManager$1.onSuccess():76 Bundled delight sync success
+12-15 15:01:59.374  1515  1634 I SuperDelight: SuperDelightManager$2.onSuccess():635 bundled_delight sync success, adding to data file manager
+12-15 15:01:59.385   519  2817 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-15 15:01:59.385   519  2817 E ActivityManager: PID: 1075
+12-15 15:01:59.385   519  2817 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-15 15:01:59.385   519  2817 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-15 15:01:59.385   519  2817 E ActivityManager: ErrorId: 486b0b2d-e6b0-4761-854a-ef107d17a821
+12-15 15:01:59.385   519  2817 E ActivityManager: Frozen: false
+12-15 15:01:59.385   519  2817 E ActivityManager: Load: 7.78 / 1.69 / 0.55
+12-15 15:01:59.385   519  2817 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-15 15:01:59.385   519  2817 E ActivityManager: some avg10=10.64 avg60=2.41 avg300=0.52 total=2394874
