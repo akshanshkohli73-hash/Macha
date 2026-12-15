@@ -1,0 +1,11 @@
+12-15 14:04:29.807  3243  3272 I BugleRcsEngine: [43] omj.shouldUseCarrierServicesApkForV1Apis: Checking if using CarrierServices.apk is possible. Enabled: true, isAtLeastM: true, runningInsideBugle: true
+12-15 14:04:29.806  1907  1933 I ActivityManager: Done dumping
+12-15 14:04:29.807  1907  1933 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-15 14:04:29.807  1907  1933 E ActivityManager: PID: 2841
+12-15 14:04:29.807  1907  1933 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-15 14:04:29.807  1907  1933 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-15 14:04:29.807  1907  1933 E ActivityManager: CPU usage from 14172ms to 0ms ago (2026-12-15 14:04:14.404 to 2026-12-15 14:04:28.576):
+12-15 14:04:29.807  1907  1933 E ActivityManager:   38% 1907/system_server: 13% user + 24% kernel / faults: 20541 minor 115 major
+12-15 14:04:29.807  1907  1933 E ActivityManager:   36% 1712/android.hardware.graphics.composer@2.1-service: 0.2% user + 36% kernel / faults: 30 minor
+12-15 14:04:29.807  1907  1933 E ActivityManager:   11% 2065/com.android.systemui: 5% user + 6% kernel / faults: 7327 minor 2 major
+12-15 14:04:29.807  1907  1933 E ActivityManager:   10% 2549/com.google.android.apps.nexuslauncher: 1.7% user + 8.2% kernel / faults: 13393 minor 28 major
