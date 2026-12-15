@@ -126,7 +126,8 @@ fun LunaApp(
                 Spacer(Modifier.height(navHeight))
             }
 
-            MiniPlayer(
+            // Hidden while Now Playing is open: the full-screen layer replaces it, so the two never compete for input.
+            if (!nowPlayingOpen) MiniPlayer(
                 nowPlaying = playback.nowPlaying,
                 onTogglePlayPause = viewModel::togglePlayPause,
                 onPrevious = viewModel::previous,
