@@ -1,5 +1,7 @@
 # Macha UI acceptance criteria (Stage B)
 
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
 > **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
 
 
@@ -39,7 +41,7 @@ Global criteria apply to every stage.
 
 | ID | Criterion | Evidence |
 |---|---|---|
-| AC-NP-01 | Speed chips: six values (0.5, 0.75, 1, 1.25, 1.5, 2) are all inside the screen bounds in portrait 360×640 and landscape 640×360, at 100% and 200% font scale. | Device test with `boundsInRoot`; screenshots |
+| AC-NP-01 | Speed chips: six values (0.5, 0.75, 1, 1.25, 1.5, 2) are all inside the screen bounds in portrait 360×640 and landscape 640×360, at 100% and 200% font scale. | Device test with `boundsInRoot`; screenshots **Stage D: SUPERSEDED.** Criterion is now seven speed values, 0.50 to 2.00 in 0.25 steps (D-P2; freeze AC-P-01, AC-P-04). |
 | AC-NP-02 | Landscape phone: every transport, shuffle, repeat and speed control is inside the screen without scrolling (D2). | Device test: visibility, not only enabled state |
 | AC-NP-03 | Selecting a speed calls `setSpeed` and the selected chip has a selected semantic state. Pitch is unchanged (1.0). | Device test; unit test on `playbackParametersFor` |
 | AC-NP-04 | Seek bar: dragging shows the dragged value; release seeks once; the value has a semantic description. | Device test (existing `seekShuffleRepeatAndSpeedChangePlayback` plus value check) |
@@ -104,7 +106,7 @@ Global criteria apply to every stage.
 
 | ID | Criterion | Evidence |
 |---|---|---|
-| AC-LIB-01 | A file removed from the device no longer appears in Songs, Liked, Albums, Artists or playlist views after a rescan, without deleting the file. (Requires G-F.) | Device test with a removed test file; unit test |
+| AC-LIB-01 | A file removed from the device no longer appears in Songs, Liked, Albums, Artists or playlist views after a rescan, without deleting the file. (Requires G-F.) | Device test with a removed test file; unit test **Stage D:** D-GF decided. Removal happens only after a successful scan, and playlist and like references are kept (freeze §7.6). |
 | AC-LIB-02 | The scan status line shows "Scanning…" during a scan and the count and time after it. | Device test |
 | AC-LIB-03 | Album and artist counts match the number of songs in the library (no zeros when songs exist). | Unit test on the scan result; device test |
 | AC-LIB-04 | Albums grid shows artwork and counts; tapping opens the album; Play starts track 1; Shuffle turns shuffle on. | Device test |
@@ -119,10 +121,10 @@ Global criteria apply to every stage.
 
 | ID | Criterion | Evidence |
 |---|---|---|
-| AC-NAV-01 | Bottom destinations match the owner-approved set (N-1, Option B). The selected destination is announced with its selected state. | Device test; owner approval recorded |
+| AC-NAV-01 | Bottom destinations match the owner-approved set (N-1, Option B). The selected destination is announced with its selected state. | Device test; owner approval recorded **Stage D: SUPERSEDED in part.** Five destinations in order Library, Search, Playlists, History, Liked (D-N2; freeze AC-N-01). |
 | AC-NAV-02 | Back from a detail returns to its list with the scroll position kept; back from a non-default tab goes to the default tab; back from the default tab exits. | Device test |
 | AC-NAV-03 | Back from Now Playing closes to the mini player; back from a sheet closes the sheet first. | Device test |
-| AC-NAV-04 | Launch restores the last tab (new preference; no schema change). | Device test |
+| AC-NAV-04 | Launch restores the last tab (new preference; no schema change). | Device test **Stage D note:** consistent with freeze AC-N-02, which requires per-destination state restoration across process death. |
 
 ---
 
@@ -204,10 +206,10 @@ Global criteria apply to every stage.
 
 | ID | Criterion | Evidence |
 |---|---|---|
-| AC-THEME-01 | Default is the Macha palette, with dynamic colour available as an option (V-1). | Device test; owner approval |
-| AC-THEME-02 | Black theme uses surface `#000000` and keeps all text contrast ≥ 4.5 : 1 (§2.2 of the visual system). | Unit test on the scheme; screenshot |
+| AC-THEME-01 | Default is the Macha palette, with dynamic colour available as an option (V-1). | Device test; owner approval **Stage D: SUPERSEDED.** Macha palette is the default, and Android dynamic colour is an explicit opt-in, never automatic (D-V1; freeze AC-V-01, AC-V-02). |
+| AC-THEME-02 | Black theme uses surface `#000000` and keeps all text contrast ≥ 4.5 : 1 (§2.2 of the visual system). | Unit test on the scheme; screenshot **Stage D:** the AMOLED option is decided (D-V2; freeze AC-V-05). |
 | AC-THEME-03 | Reduce transparency removes blur on every glass surface. | Unit test on `GlassTierPolicy`; device test |
-| AC-THEME-04 | Light theme is not offered until every top-level screen and Now Playing has been reviewed in light mode. | Screenshot review recorded |
+| AC-THEME-04 | Light theme is not offered until every top-level screen and Now Playing has been reviewed in light mode. | Screenshot review recorded **Stage D:** still open (freeze Q-8). |
 
 ---
 

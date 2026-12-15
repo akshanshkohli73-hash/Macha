@@ -1,5 +1,7 @@
 # Macha V1 product specification
 
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
 Status: **planning specification for owner review. No implementation has started. C.1 is NOT APPROVED.**
 Base: `arena/b20fd95b-macha`. Evidence labels are defined in §9.
 
@@ -96,7 +98,7 @@ Each criterion is testable. "Device" means an instrumented run on API 26, 30 and
 - A1.2 **[gate]** The Liked screen lists exactly the songs with `liked = 1`, sorted by title, and updates without restart when a song is unliked.
 - A1.3 Liked state survives process death and app restart.
 - A1.4 Liking a song that is in the queue or playing updates its control state within one frame of the write (no stale icon).
-- A1.5 A song deleted from MediaStore and removed from the library also disappears from Liked (no orphan rows).
+- A1.5 A song deleted from MediaStore and removed from the library also disappears from Liked (no orphan rows). **Stage D (D-GF):** a song that a successful scan no longer finds is hidden from Liked, but its like reference is kept (freeze §7.4). "No orphan rows" is refined accordingly.
 - A1.6 Liked state is not exported or sent anywhere (no network).
 
 ### F2 Playlist management
@@ -114,7 +116,7 @@ Each criterion is testable. "Device" means an instrumented run on API 26, 30 and
 ### F3 Listening history
 
 - A3.1 **[gate]** The History screen lists plays, most recent first. A song played twice appears twice (one row per play), each with its time.
-- A3.2 **[gate]** A play is recorded only after a defined threshold (proposed: 30 seconds of audible playback or 50 percent of duration, whichever is shorter; owner decision in `V1_SCOPE_DECISIONS.md` D-H1). Skipping a song in the first seconds does not record a play. Today's behaviour (record on every counted transition) changes and must be called out in the release notes.
+- A3.2 **[gate]** A play is recorded only after a defined threshold (proposed: 30 seconds of audible playback or 50 percent of duration, whichever is shorter; owner decision in `V1_SCOPE_DECISIONS.md` D-H1). Skipping a song in the first seconds does not record a play. Today's behaviour (record on every counted transition) changes and must be called out in the release notes. **Stage D: decided** as 30 seconds or 50 percent of duration, whichever comes first (D-H1; freeze §6).
 - A3.3 Each recorded row stores real `duration_ms` (time actually played) and `completed` (reached the end). Rows with `duration_ms = 0` no longer appear after the change.
 - A3.4 Repeat-one does not record a new row on each loop unless the threshold is met again for that loop (owner decision D-H2).
 - A3.5 Restoring a saved queue on launch records nothing (existing behaviour, keep it covered by a test).
@@ -126,7 +128,7 @@ Each criterion is testable. "Device" means an instrumented run on API 26, 30 and
 
 - A4.1 **[gate]** Shuffle toggles shuffle mode. The control shows its state (on or off) to TalkBack. Shuffle state is read from the playback service, not kept only in the UI.
 - A4.2 **[gate]** Repeat cycles off → all → one. Each state has a distinct icon and content description.
-- A4.3 **[gate]** Speed offers a bounded set of values (proposed 0.5× to 2.0×, in 0.25× steps, default 1.0×). The chosen speed applies to the current track and to later tracks in the session.
+- A4.3 **[gate]** Speed offers a bounded set of values (proposed 0.5× to 2.0×, in 0.25× steps, default 1.0×). The chosen speed applies to the current track and to later tracks in the session. **Stage D: decided** as seven values, 0.50× to 2.00× in 0.25× steps (D-P2; freeze §5). Default 1.0×.
 - A4.4 **[gate]** Speed does **not** change pitch by default. Today `setSpeed` calls `PlaybackParameters(s)`, which sets pitch equal to speed. The fix must set pitch to 1.0 explicitly, and the device test must confirm that the output is not pitch-shifted. Pitch-shifting speed, if wanted, is a separate option (D-P1).
 - A4.5 Shuffle, repeat and speed survive a process restart. Shuffle and repeat already persist through `QueueEntity`; speed must be added to the persisted state.
 - A4.6 The queue sheet shows the upcoming order, removes an item, and reorders an item (these use existing `removeFromQueue` and `moveInQueue`).

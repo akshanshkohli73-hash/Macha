@@ -1,5 +1,7 @@
 # Master roadmap
 
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
 Status: **revised to the owner-approved direction (milestone D and its correction).** Planning only. No phase after M0 starts without owner approval. **C.1 is NOT APPROVED**, and C.1 closure is the first gate.
 
 Detailed tasks, dependencies and effort: `V1_IMPLEMENTATION_PLAN.md`. Scope and decisions: `V1_SCOPE_DECISIONS.md`. Product: `V1_PRODUCT_SPECIFICATION.md`.
@@ -17,11 +19,11 @@ Minimum Android version: **API 26** (target approved, not yet applied).
 
 | Gate | Status | Blocks |
 |---|---|---|
-| **G1: C.1 approval** (owner) | **NOT APPROVED** | All feature implementation |
-| **G2: minSdk 26 decision** (owner) | Approved as target; not applied | Removal of API 24–25 code; API 26 CI |
+| **G1: C.1 approval** (owner) | **NOT APPROVED** | All feature implementation **Stage D: remains NOT APPROVED.** |
+| **G2: minSdk 26 decision** (owner) | Approved as target; not applied | Removal of API 24–25 code; API 26 CI **Stage D: OWNER-APPROVED** (D-M1, API 26). Not applied in Stage D (freeze §8). |
 | **G3: Now Playing approval** (owner, D-N1) | Requirements documented; build gated | Lyrics tab, controls surface, like in Now Playing |
-| **G4: Navigation decision** (owner, D-N2) | Option B: standard bottom navigation with separate destinations (owner direction, Stage C); destination set open (N-1) | Any new screen |
-| **G5: History and lyrics policy** (owner, D-H*, D-L*) | Recommended defaults documented | F3 and F5 behaviour |
+| **G4: Navigation decision** (owner, D-N2) | Option B: standard bottom navigation with separate destinations (owner direction, Stage C); destination set open (N-1) | Any new screen **Stage D:** five destinations in order (D-N2; freeze §3). |
+| **G5: History and lyrics policy** (owner, D-H*, D-L*) | Recommended defaults documented | F3 and F5 behaviour **Stage D:** D-H1 OWNER-APPROVED. D-H2 and D-H3 remain open (freeze §11). |
 | **G6: Compliance wording** (owner, D-C1) | Recommended amendment to `COMPLIANCE.md` §5.2 | Any login-based source |
 | **G7: Legitimate route for InnerTube / JioSaavn** (owner) | None available | Any YouTube or JioSaavn playback code |
 

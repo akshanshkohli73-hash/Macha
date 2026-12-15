@@ -1,5 +1,7 @@
 # Macha complete UI architecture (Stage B)
 
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
 > **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
 
 
@@ -172,13 +174,13 @@ DataStore (Preferences) stores two things: `playback_settings` (speed only, key 
 
 | # | Conflict | Sources | Action |
 |---|---|---|---|
-| G-1 | **D-N2 (top-level navigation) is recorded as an open owner decision, and the shipped app uses Option B (bottom bar).** `V1_SCOPE_DECISIONS.md` D-N2 and `V1_UI_ARCHITECTURE.md` §3 say the owner must choose, recommended Option A. `UI_AUDIT.md`, `MILESTONE_G_REPORT.md` and `C1_STATUS_MILESTONE_E.md` say D-N2 is complete or owner-approved | Owner decision needed (see §4.2). This document does not reopen it, per the earlier instruction; it records the conflict |
+| G-1 | **D-N2 (top-level navigation) is recorded as an open owner decision, and the shipped app uses Option B (bottom bar).** `V1_SCOPE_DECISIONS.md` D-N2 and `V1_UI_ARCHITECTURE.md` §3 say the owner must choose, recommended Option A. `UI_AUDIT.md`, `MILESTONE_G_REPORT.md` and `C1_STATUS_MILESTONE_E.md` say D-N2 is complete or owner-approved | Owner decision needed (see §4.2). This document does not reopen it, per the earlier instruction; it records the conflict **Stage D:** five destinations decided (freeze §3). |
 | G-2 | `COMPLIANCE.md` §3 says "No code copying, clean-room approach". `SOURCE_MANIFEST.md` records `LunaMiniPlayer.kt` as a GPL-3.0 adaptation of Vivi's `AppleMiniPlayer.kt` | Update `COMPLIANCE.md` §3 to say that manifest-listed files are adaptations, with headers kept |
 | G-3 | `SOURCE_MANIFEST.md` says mini-player bar taps are not wired. Tap opens Now Playing (test `miniPlayerTapOpensNowPlayingAndBackClosesIt`) | Correct the manifest entry |
 | G-4 | `UI_AUDIT.md` says tap-to-open is NOT IMPLEMENTED | Correct the row |
 | G-5 | Echo's vendored `backdrop/` header cites `github.com/Kyant0/backdrop` (not found). The live repository is `Kyant0/AndroidLiquidGlass` | Verify the file-to-upstream mapping before any reuse (not done) |
 | G-6 | `NOTICE.md` says adapted files are listed in `SOURCE_MANIFEST.md`. The DSP files (`core/dsp-core`, `core/audio-dsp`) are not listed, and `COMPLIANCE.md` §3 says DSP ideas were re-implemented | Check git history of those files and record the answer |
-| G-7 | `V1_SCOPE_DECISIONS.md` OD-5 and D-M1: minSdk 26 approved, applied after C.1 closure. Code is still `minSdk = 24` in all modules | Gated (see §3) |
+| G-7 | `V1_SCOPE_DECISIONS.md` OD-5 and D-M1: minSdk 26 approved, applied after C.1 closure. Code is still `minSdk = 24` in all modules | Gated (see §3) **Stage D:** D-M1 OWNER-APPROVED as API 26 (freeze §8). Not applied in Stage D. |
 
 ### 2.2 Stage A corrections
 
@@ -190,13 +192,13 @@ These corrections are to `UI_SCREEN_REDESIGN_PLAN.md` and the Stage A documents,
 | A-2 | Shuffle, repeat and speed are shown on the Library | Not on Library. They are in Now Playing only |
 | A-3 | Listed `LunaSectionHeader` as the only shared component besides `LunaArtwork` and `LunaEmptyState` | `LunaComponents.kt` also has `LunaCard`, `LunaLoadingBlock` (both unused) and `lunaContentPadding` |
 | A-4 | "Shimmer library is a candidate" | `com.valentinilk.shimmer` is declared in the catalogue and used by no module. `LunaLoadingBlock` is a hand-written shimmer |
-| A-5 | Speed chips "0.75× to 2×" are the design | Matches code, but conflicts with D-P2 (see §5.3) |
+| A-5 | Speed chips "0.75× to 2×" are the design | Matches code, but conflicts with D-P2 (see §5.3) **Stage D: SUPERSEDED.** Seven steps (D-P2; freeze §5). |
 
 ### 2.3 Implementation gaps found in code that the Stage A documents did not record
 
 | # | Finding | Effect |
 |---|---|---|
-| I-1 | `MainActivity` calls `LunaTheme {}` with defaults. On Android 12+ `useDynamicColor = true`, so the Macha seed palette `#6C5CE7` is **not** shown on modern devices. Theme config is never read from storage | The brand palette is invisible on API 31+. Decision V-1 (§4.3) |
+| I-1 | `MainActivity` calls `LunaTheme {}` with defaults. On Android 12+ `useDynamicColor = true`, so the Macha seed palette `#6C5CE7` is **not** shown on modern devices. Theme config is never read from storage | The brand palette is invisible on API 31+. Decision V-1 (§4.3) **Stage D:** still true in code (verified: `LunaThemeConfig.useDynamicColor = true` by default, no theme persistence). Precedence now decided (freeze §4). |
 | I-2 | `LunaThemeConfig.density` scales spacing, but nothing sets it | Dead setting |
 | I-3 | `LunaMotion` tokens are unused. Animation durations are inline | Motion rules are not enforced (§ visual system §7) |
 | I-4 | Album `song_count` and artist `album_count` are never computed | Any counts displayed are 0 |
@@ -220,8 +222,8 @@ Stage A (`UI_SCREEN_REDESIGN_PLAN.md`, `UI_IMPLEMENTATION_ROADMAP.md`) should be
 | OD-7 scope lock | `V1_SCOPE_DECISIONS.md` §1 | "Do not start FloatingNav, a redesigned Now Playing or a redesigned mini-player." Requirements may be documented; builds stay gated |
 | Build gate | `V1_SCOPE_DECISIONS.md` (list before §3) | No build of Now Playing, mini-player, FloatingNav or top-level navigation without recorded owner approval |
 | D-N1 | Now Playing approval | Approved by the owner (the earlier UI Phase 1 brief asked for the D-N1 implementation). The redesign of Now Playing therefore needs a **new** approval for changes beyond D-N1 |
-| D-N2 | Top-level navigation | Option B (owner direction, Stage C). Destination set open (N-1) | Conflict recorded in `V1_SCOPE_DECISIONS.md` (Stage C correction) |
-| D-M1 / OD-5 | minSdk 26 | Apply after C.1 closure, as a separate PR, before feature work |
+| D-N2 | Top-level navigation | Option B (owner direction, Stage C). Destination set open (N-1) | Conflict recorded in `V1_SCOPE_DECISIONS.md` (Stage C correction) **Stage D:** five destinations confirmed (freeze §3). |
+| D-M1 / OD-5 | minSdk 26 | Apply after C.1 closure, as a separate PR, before feature work **Stage D:** OWNER-APPROVED as API 26 (freeze §8). |
 | C.1 | Owner only | NOT APPROVED. Stability work (`docs/C1_*`) stays separate from this redesign |
 | D-L1 | Remote lyrics default | Off by default, opt-in in Settings. Requires a Settings toggle |
 | D-S1 | Sleep timer UI | Recommended in the Now Playing overflow menu. Not in the six approved features |
@@ -277,14 +279,14 @@ flowchart TD
   NPO --> ADDPL[Add to playlist sheet]
 ```
 
-Candidate bottom destinations for owner decision N-1 (recommended): **Library (Songs, Albums, Artists segments) · Search · Playlists · History · Liked**. The shipped set is Library, Liked, Playlists.
+Candidate bottom destinations for owner decision N-1 (recommended): **Library (Songs, Albums, Artists segments) · Search · Playlists · History · Liked**. The shipped set is Library, Liked, Playlists. **Stage D: SUPERSEDED.** Decided: five destinations Library, Search, Playlists, History, Liked (freeze §3).
 
 Trade-offs:
 - Option B keeps the bottom bar. What changes is the destination set (N-1), not the bar itself.
 - Home is not in the candidate set. If the owner wants a Home surface, it is a destination (N-1) or a Library segment.
 - Search may be a bottom destination or a top-bar action (N-1).
 
-**Owner decision N-1:** adopt the structure above, or the D-N2 list exactly, or keep the shipped three-destination bottom bar. Recommended: the structure above.
+**Owner decision N-1:** adopt the structure above, or the D-N2 list exactly, or keep the shipped three-destination bottom bar. Recommended: the structure above. **Stage D: decided** (five destinations, D-N2; freeze §3).
 
 ### 4.3 Transitions
 
@@ -314,11 +316,11 @@ This matches the current `BackHandler` behaviour for Now Playing and playlist de
 
 | ID | Decision | Recommendation | Evidence |
 |---|---|---|---|
-| N-1 | Bottom destination set (Option B; see §4.2) | Recommended set in §4.2 | Owner decision |
-| V-1 | Brand palette versus Android 12+ dynamic colour | Default to the Macha seed palette. Offer dynamic colour as a setting | I-1: the seed is invisible on API 31+ |
-| V-2 | AMOLED true-black dark theme | Add `Black` as a dark variant (surface `#000000`). Keep `#0E0E12` as default | Current dark surface is not black |
-| P-1 | Speed steps | 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2× (see §5.3) | D-P2 recommends 0.5–2.0 in 0.25 steps; code has 0.75–2 |
-| P-2 | Play-count rule | Keep the implemented rule until D-H1 is decided | D-H1 (30 s or 50%) is a proposal, not approved |
+| N-1 | Bottom destination set (Option B; see §4.2) | Recommended set in §4.2 | Owner decision **Stage D: SUPERSEDED.** Decided: five destinations Library, Search, Playlists, History, Liked (D-N1/D-N2; freeze §3). |
+| V-1 | Brand palette versus Android 12+ dynamic colour | Default to the Macha seed palette. Offer dynamic colour as a setting | I-1: the seed is invisible on API 31+ **Stage D: SUPERSEDED.** Decided by D-V1: manual and artwork-derived themes with precedence; Macha palette fallback; no automatic Android dynamic colour (freeze §4). |
+| V-2 | AMOLED true-black dark theme | Add `Black` as a dark variant (surface `#000000`). Keep `#0E0E12` as default | Current dark surface is not black **Stage D: SUPERSEDED.** Decided by D-V2: AMOLED-friendly dark option (freeze §4). |
+| P-1 | Speed steps | 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2× (see §5.3) | D-P2 recommends 0.5–2.0 in 0.25 steps; code has 0.75–2 **Stage D: SUPERSEDED.** Decided by D-P2: seven steps 0.50 to 2.00 (freeze §5). |
+| P-2 | Play-count rule | Keep the implemented rule until D-H1 is decided | D-H1 (30 s or 50%) is a proposal, not approved **Stage D: SUPERSEDED.** Decided by D-H1: 30 s or 50 % of duration (freeze §6). |
 | L-1 | Remote lyrics toggle | Ship the Settings toggle, default off (D-L1) | Recorded decision; not implemented |
 | E-1 | Equaliser scope | Presets, bass boost, enable, then band editing | D-E1 and D-E2 |
 | S-1 | Sleep timer in overflow | Yes (D-S1) | Recorded recommendation |
@@ -329,7 +331,7 @@ This matches the current `BackHandler` behaviour for Now Playing and playlist de
 
 ### 5.3 Speed steps
 
-Current: `SpeedSteps = [0.75, 1, 1.25, 1.5, 2]` (`NowPlayingPolicy.kt`). The service range is 0.5–2.0. D-P2 recommends 0.5–2.0 in 0.25 steps. The current chip set omits 0.5 and 1.75 and cannot reach values the service allows. Recommended set for owner approval: 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 (six chips). A six-chip row needs a wider layout or a horizontal scroller, which is part of the Now Playing redesign.
+Current: `SpeedSteps = [0.75, 1, 1.25, 1.5, 2]` (`NowPlayingPolicy.kt`). The service range is 0.5–2.0. D-P2 recommends 0.5–2.0 in 0.25 steps. The current chip set omits 0.5 and 1.75 and cannot reach values the service allows. Recommended set for owner approval: 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 (six chips). A six-chip row needs a wider layout or a horizontal scroller, which is part of the Now Playing redesign. **Stage D: SUPERSEDED.** Target is seven steps, 0.50 to 2.00 (D-P2; freeze §5).
 
 ---
 

@@ -1,5 +1,7 @@
 # Macha screen-by-screen specification
 
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
 > **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
 
 
@@ -21,7 +23,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 
 | ID | Screen or surface | Current status | Priority | Stage |
 |---|---|---|---|---|
-| S01 | App shell and navigation | PARTIAL (bottom bar, 3 tabs) | P1 | 4 (after N-1) |
+| S01 | App shell and navigation | PARTIAL (bottom bar, 3 tabs) | P1 | 4 (after N-1) **Stage D:** five destinations decided (freeze §3). The status column still describes the shipped three-destination bar. |
 | S02 | Home | NOT IMPLEMENTED | P1 | 4 |
 | S03 | Songs (Library tab, with segments) | PARTIAL | P0 for defects; P1 for segments | 1, 4 |
 | S04 | Albums grid | NOT IMPLEMENTED | P1 | 4 |
@@ -70,7 +72,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 ### S01 Application shell and navigation
 
 1. **Purpose.** Host every top-level destination and overlay, and keep the mini player and system bars correct.
-2. **Layout.** Top app bar with the section title, a search icon and a settings icon (Library destinations). Bottom navigation bar with separate destinations (Option B). The candidate destination set is owner decision N-1 (recommended: Library, Search, Playlists, History, Liked). The mini player sits above the bottom bar and the system inset.
+2. **Layout.** Top app bar with the section title, a search icon and a settings icon (Library destinations). Bottom navigation bar with separate destinations (Option B). The candidate destination set is owner decision N-1 (recommended: Library, Search, Playlists, History, Liked). The mini player sits above the bottom bar and the system inset. **Stage D:** five destinations in order (D-N2; freeze §3).
 3. **Components.** `LunaAppScaffold` (new, wraps `Scaffold`), `LunaTopBar` (new), `LunaNavigationBar` (existing `NavigationBar`, extended), `LunaMiniPlayer` (exists), `NowPlayingOverlay` (exists as `NowPlayingRoute`, gains transition).
 4. **Entry and exit.** Launch opens the default destination (or the last one, saved). Exit with back from the default destination.
 5. **Interactions.** Tap a destination to switch. Horizontal swipe between destinations is not part of v1.
@@ -112,7 +114,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 9. **Accessibility.** Rows read as: title, artist, duration, liked state. Segment control announces selected segment. Sort changes are announced.
 10. **Small and landscape.** Single-column list on all sizes. On tablet 600 dp and above, the list stays one column with a wider row. Mini player clearance keeps the last row visible.
 11. **Backend (existing).** `LibraryRepository.songs()` (sorted by title in DAO), `albums()`, `artists()`, `setLiked`, `PlaybackConnection.play(songs, startIndex)`, `LibraryViewModel.scanDevice()`, `playbackState`.
-12. **Backend (missing).** Sort by artist, album, date added, play count (repository function sorts the list; no schema change). I-5: the scanner must delete rows for removed files, or songs stay visible. I-4: album and artist counts.
+12. **Backend (missing).** Sort by artist, album, date added, play count (repository function sorts the list; no schema change). I-5: the scanner must delete rows for removed files, or songs stay visible. I-4: album and artist counts. **Stage D:** D-GF decided: soft removal only after a successful scan, with playlist and like references kept (freeze §7).
 13. **Tests.** Unit: sort comparators (stable, case-insensitive). Device: sort changes order; liked filter; scan with a removed file no longer shows it (after I-5); row play starts the expected track. Screenshots: populated, scanning, empty, permission denied.
 
 ### S04 Albums grid
@@ -402,7 +404,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
    - Play or pause toggles; previous restarts the track if past 3 s (proposed, matches common behaviour; confirm; current behaviour is `seekToPreviousMediaItem`).
    - Seek: drag then commit on release (existing). Display stays at the dragged value until commit.
    - Shuffle and repeat cycle as today (`nextRepeat`), with state announced.
-   - Speed chips: the six steps in visual spec §5.3 (P-1), selecting one calls `setSpeed`.
+   - Speed chips: the six steps in visual spec §5.3 (P-1), selecting one calls `setSpeed`. **Stage D: SUPERSEDED.** Seven steps, 0.50 to 2.00 (D-P2; freeze §5).
    - Like toggles `setLiked` with an optimistic update already in the ViewModel.
    - Long-press the artwork toggles nothing (no hidden gestures).
    - Overflow opens S23.
@@ -573,7 +575,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 ### S30 Appearance
 
 1. **Purpose.** Theme, colour and density.
-2. **Layout.** Radio group "Theme": System, Light, Dark, Black (AMOLED). Switch "Use device colours (Android 12 and later)" (default off, per V-1 recommendation). Density: Comfortable, Compact, Spacious. Switch "Reduce transparency". Switch "Reduce motion" (follows the system; shows the system value and a note, not a second switch).
+2. **Layout.** Radio group "Theme": System, Light, Dark, Black (AMOLED). Switch "Use device colours (Android 12 and later)" (default off, per V-1 recommendation). Density: Comfortable, Compact, Spacious. Switch "Reduce transparency". Switch "Reduce motion" (follows the system; shows the system value and a note, not a second switch). **Stage D:** consistent with D-V1/D-V2. The Artwork mode and the precedence rule are in freeze §4; Light stays subject to Q-8.
 3. **Components.** `LunaRadioGroup` (new), `LunaSwitchRow`, `LunaThemePreview` (new, shows a mini player and a row in the chosen theme).
 4. **Entry and exit.** From S29.
 5. **Interactions.** Changing theme applies at once (no restart). Preview updates live.

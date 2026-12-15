@@ -1,5 +1,7 @@
 # Macha visual design system (Stage B)
 
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
 > **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
 
 
@@ -71,9 +73,9 @@ Result: the current palette passes at the default and at pure black. Contrast is
 | Option | Status | Notes |
 |---|---|---|
 | Dark (default) | Current | Surface `#0E0E12`. Keep as default. |
-| Black (AMOLED) | Proposed (V-2) | Surface `#000000`, surfaceVariant unchanged so that cards still separate. Saves power on OLED. Pass on contrast (table above). |
+| Black (AMOLED) | Proposed (V-2) | Surface `#000000`, surfaceVariant unchanged so that cards still separate. Saves power on OLED. Pass on contrast (table above). **Stage D: OWNER-APPROVED (D-V2).** |
 | Light | Current scheme, not user-selectable | Keep it as an option (S30). Not the default. Requires a visual review of every screen before it is offered. |
-| Device colours (dynamic) | Current default on Android 12+ (I-1) | **Proposed change (V-1):** off by default, offered as a setting. Reason: with dynamic colour on, the Macha palette never reaches a modern device. |
+| Device colours (dynamic) | Current default on Android 12+ (I-1) | **Proposed change (V-1):** off by default, offered as a setting. Reason: with dynamic colour on, the Macha palette never reaches a modern device. **Stage D: SUPERSEDED (D-V1).** Android dynamic colour is never automatic. The precedence rule is in freeze §4. |
 
 ### 2.5 Colour rules
 
@@ -168,9 +170,9 @@ Current line: 24 sp, Medium, full opacity. Previous and next lines: 18 sp, 60% o
 
 `LunaThemeConfig.density` exists and scales spacing, but nothing sets it (I-2). Proposed: keep three levels (Comfortable is default, Compact and Spacious as options) in S30. Density scales only spacing, never type size, to protect touch targets (48 dp minimum regardless of density).
 
-### 5.3 Speed chips (proposed P-1)
+### 5.3 Speed chips (proposed P-1) **Stage D: SUPERSEDED.** Seven chips, 0.50 to 2.00 (D-P2; freeze §5).
 
-Six chips: 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×. Each chip is at least 48 dp high and 56 dp wide. Six chips at 56 dp plus gaps need about 380 dp. On a 360 dp screen, the row must wrap to two rows of three, or use a horizontal scroller with the selected chip kept in view. Device defect D1 (chips clipped at the bottom in portrait) must be fixed by this change, with a bounds test.
+Six chips: 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×. Each chip is at least 48 dp high and 56 dp wide. Six chips at 56 dp plus gaps need about 380 dp. On a 360 dp screen, the row must wrap to two rows of three, or use a horizontal scroller with the selected chip kept in view. Device defect D1 (chips clipped at the bottom in portrait) must be fixed by this change, with a bounds test. **Stage D: SUPERSEDED.** Seven chips (0.50 to 2.00, D-P2). Fit at 360 dp needs a scroller or two rows; see freeze §5.4 AC-P-04.
 
 ### 5.4 Elevation
 
@@ -210,7 +212,7 @@ For each component: current status (verified), the proposed behaviour, and the R
 | Segmented control (`LunaSegmentedControl`) | None (tabs use `NavigationBar`) | Material 3 segmented button for Songs, Albums, Artists | Own |
 | Tab row (`LunaTabRow`) | None | Only for segment-level content (Songs, Albums, Artists) if needed. Not a top-level control under Option B | Own |
 | Top app bar (`LunaTopBar`) | None (text and icons inline) | Large title on top-level tabs, standard on detail, with search and settings icons on Library | Own |
-| Bottom navigation | `NavigationBar` (3 items, Option B) | Kept. The destination set is owner decision N-1 | Own (existing) |
+| Bottom navigation | `NavigationBar` (3 items, Option B) | Kept. The destination set is owner decision N-1 | Own (existing) **Stage D:** five destinations (D-N2; freeze §3). The count of items is no longer three. |
 | Dialog (`LunaDialog`) | `PlaylistNameDialog`, `ConfirmDialog` private | Extract. Material 3 AlertDialog, 560 dp max | Own |
 | Sheet (`LunaSheet`) | `SongActionsSheet` private | Extract. Material 3 ModalBottomSheet, drag handle, 560 dp max width on tablet | Own |
 | Sheet action (`LunaSheetAction`) | Inline | 56 dp row: icon, label, optional trailing | Own |
@@ -334,8 +336,8 @@ Support up to 200% font scale. At 200%, lists grow, Now Playing scrolls only in 
 
 | Change | Visual only? | Notes |
 |---|---|---|
-| Dynamic colour off by default (V-1) | Visual | Changes what users see on Android 12+ |
-| Black theme option (V-2) | Visual | Settings-driven |
+| Dynamic colour off by default (V-1) | Visual | Changes what users see on Android 12+ **Stage D:** decided (D-V1). |
+| Black theme option (V-2) | Visual | Settings-driven **Stage D:** decided (D-V2). |
 | Speed chips to six (P-1) | Visual and policy | Policy change is UI only (`NowPlayingPolicy`) |
 | Destination set of the bottom navigation (N-1) | Navigation (visual and behaviour) | Needs owner approval; the bar itself stays (Option B) |
 | Backdrop in Now Playing | Visual | Uses existing artwork data |

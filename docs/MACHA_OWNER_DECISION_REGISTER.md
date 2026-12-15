@@ -1,6 +1,8 @@
 # Macha owner decision register
 
-Status: living register (Stage C, 2026-12-08). It records every decision that touches product, navigation, compliance, dependencies or scope, with its status and the evidence for that status.
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
+Status: living register (Stage C, 2026-12-08; updated Stage D, 2026-12-08). It records every decision that touches product, navigation, compliance, dependencies or scope, with its status and the evidence for that status.
 
 **Rule.** A status of "Approved" is only given where the owner's approval is recorded in the repository or in the owner's brief for this session. Nothing here invents an approval. Where documents conflict, the conflict is recorded and the owner is asked to confirm.
 
@@ -14,13 +16,13 @@ Status vocabulary: **Approved** · **Owner direction** (stated by the owner in t
 | OD-2 | V1 features: likes, playlists, history, playback controls (shuffle, repeat, speed), lyrics, equaliser and audio settings | Approved | `V1_SCOPE_DECISIONS.md` OD-2 | F1–F6 are the V1 core. Approval does not mean production-ready |
 | OD-3 | YouTube / InnerTube is deferred from V1 implementation, not removed from the vision | Approved | `V1_SCOPE_DECISIONS.md` OD-3 | Keep as a retained objective; no code until a permitted route (G7) |
 | OD-4 | JioSaavn fallback remains an original product goal, subject to a legitimate integration path | Approved | `V1_SCOPE_DECISIONS.md` OD-4 | Keep as a retained objective; no code until written authorisation |
-| OD-5 | Minimum Android API 26 | Approved as target; **not applied** (`minSdk` 24 in six modules) | `V1_SCOPE_DECISIONS.md` OD-5; `app/build.gradle.kts` | Discrepancy recorded. Apply through D-M1 |
+| OD-5 | Minimum Android API 26 | Approved as target; **not applied** (`minSdk` 24 in six modules) | `V1_SCOPE_DECISIONS.md` OD-5; `app/build.gradle.kts` | Discrepancy recorded. Apply through D-M1 **Stage D:** D-M1 approves this target (freeze §8). Still not applied. |
 | OD-6 | No YouTube OAuth and no YouTube playlist screens in V1 | Approved | `V1_SCOPE_DECISIONS.md` OD-6 | Excludes F-91 from V1 |
 | OD-7 | Do not start FloatingNav, a redesigned Now Playing, or a redesigned mini-player | Approved (owner scope lock) | `V1_SCOPE_DECISIONS.md` OD-7 | Requirements may be documented; builds stay gated. Blocks F-31 |
 | OD-8 | C.1 remains NOT APPROVED; feature implementation respects the C.1 gate | Approved (as a statement) | `V1_SCOPE_DECISIONS.md` OD-8 | C.1 is not approved by this register or by Stage C |
 | OD-9 | Metadata-only YouTube integration does not satisfy the InnerTube objective | Approved (correction) | `V1_SCOPE_DECISIONS.md` OD-9 | Do not propose it as a substitute |
 | D-N1 | Dedicated full-screen Now Playing experience | Approved (owner direction; requirements in `V1_UI_ARCHITECTURE.md` §5; shipped in `NowPlayingScreen.kt`) | Owner brief (Stage C); `V1_SCOPE_DECISIONS.md` D-N1 (wording predates approval); commit `1e40222` | Changes beyond the approved requirements need new approval |
-| D-N2 | Top-level navigation: **Option B, standard bottom navigation with separate destinations** | **Owner direction (Stage C brief).** Shipped as Option B (`LunaApp.kt`, `NavigationBar`) | Owner brief; `V1_SCOPE_DECISIONS.md` D-N2 (still lists A and B as open, recorded as a conflict); `UI_AUDIT.md`; `MILESTONE_G_REPORT.md` | Stage B's tab proposal is withdrawn. Which destinations (N-1) is still open |
+| D-N2 | Top-level navigation: **Option B, standard bottom navigation with separate destinations** | **Owner direction (Stage C brief).** Shipped as Option B (`LunaApp.kt`, `NavigationBar`) | Owner brief; `V1_SCOPE_DECISIONS.md` D-N2 (still lists A and B as open, recorded as a conflict); `UI_AUDIT.md`; `MILESTONE_G_REPORT.md` | Stage B's tab proposal is withdrawn. Which destinations (N-1) is still open **Stage D:** five destinations confirmed in this order (freeze §3). Option B is the shipped bar type; the destination set changes from three to five. |
 | D-N3 | Queue sheet included in V1 as part of playback controls | Recorded (V1 scope) | `V1_SCOPE_DECISIONS.md` D-N3 | Queue UI is in the F4/F7 scope |
 | D-C1 | Sign-in wording: OAuth 2.0 with PKCE in an external browser, or user-issued credentials only; no WebView login; no cookie or session-token capture or reuse | Resolved (milestone E) | `V1_SCOPE_DECISIONS.md` D-C1; `COMPLIANCE.md` §5.2 | Governs any future sign-in |
 | D-L1 | LRCLIB remote lyric lookup **off by default**, opt-in in Settings | Recorded (decision). Not yet built (remote is hard-coded off in `NowPlayingViewModel`) | `V1_SCOPE_DECISIONS.md` D-L1 | Build the Settings toggle (M2) |
@@ -35,13 +37,13 @@ Status vocabulary: **Approved** · **Owner direction** (stated by the owner in t
 
 | ID | Decision | Options and recommendation | Evidence and conflict | Implication if left open |
 |---|---|---|---|---|
-| **G8** | **Product name.** The code is "Luna" (`app_name`, `com.luna`, `AppIdentityEvidenceTest`). Docs, the branch name and the brief say "Macha" | Options: (a) keep Macha in docs and rename the code to Macha; (b) keep Luna in code and rename the docs and branch; (c) choose a new name. **No recommendation until the owner decides.** The rename was committed on this branch as `d2bd972` (2026-12-08) | `d2bd972` renamed the identity; `NOTICE.md` and `AndroidManifest.xml` changed in the same commit | Attribution text, store listing, licence notices and release names are uncertain. Stage C made no rename |
-| **N-1** | **Which destinations the bottom navigation shows** (D-N2 is Option B; the set is not yet defined) | (a) Current three: Library, Liked, Playlists. (b) Five: Library (with Songs, Albums, Artists segments), Search, Playlists, History, Liked. **Recommended: (b),** within the usual bottom-bar limit of five (to verify against the M3 navigation bar page) | Shipped: three (`LunaApp.kt`). Stage B proposed tabs; withdrawn | Affects S01, S02, S15, S16 placement |
-| **V-1** | **Colour scheme default:** Macha palette, or Android dynamic colour on API 31+ | Recommended: Macha palette by default; dynamic colour as a user option (Settings → Appearance) | `MainActivity` uses defaults; dynamic colour is on by default on Android 12+ (I-1) | Brand palette is not visible on modern devices |
-| **V-2** | **Black (AMOLED) dark theme option** | Recommended: add as an option; keep dark as default | Contrast checked in Stage B (16.28 : 1 on black for onSurface) | Visual only |
+| **G8** | **Product name.** The code is "Luna" (`app_name`, `com.luna`, `AppIdentityEvidenceTest`). Docs, the branch name and the brief say "Macha" | Options: (a) keep Macha in docs and rename the code to Macha; (b) keep Luna in code and rename the docs and branch; (c) choose a new name. **No recommendation until the owner decides.** The rename was committed on this branch as `d2bd972` (2026-12-08) | `d2bd972` renamed the identity; `NOTICE.md` and `AndroidManifest.xml` changed in the same commit | Attribution text, store listing, licence notices and release names are uncertain. Stage C made no rename **Stage D: SUPERSEDED. OWNER-APPROVED: Macha** is the product identity (D-G8). See `MACHA_OWNER_DECISION_FREEZE.md` §2. The application ID migration is documented and not executed. |
+| **N-1** | **Which destinations the bottom navigation shows** (D-N2 is Option B; the set is not yet defined) | (a) Current three: Library, Liked, Playlists. (b) Five: Library (with Songs, Albums, Artists segments), Search, Playlists, History, Liked. **Recommended: (b),** within the usual bottom-bar limit of five (to verify against the M3 navigation bar page) | Shipped: three (`LunaApp.kt`). Stage B proposed tabs; withdrawn | Affects S01, S02, S15, S16 placement **Stage D: SUPERSEDED. OWNER-APPROVED: five destinations, Library, Search, Playlists, History, Liked** (D-N1/D-N2; freeze §3). |
+| **V-1** | **Colour scheme default:** Macha palette, or Android dynamic colour on API 31+ | Recommended: Macha palette by default; dynamic colour as a user option (Settings → Appearance) | `MainActivity` uses defaults; dynamic colour is on by default on Android 12+ (I-1) | Brand palette is not visible on modern devices **Stage D: SUPERSEDED. OWNER-APPROVED (D-V1):** manual and artwork-derived themes with a precedence rule; Macha palette is the fallback; Android dynamic colour is not applied automatically (freeze §4). |
+| **V-2** | **Black (AMOLED) dark theme option** | Recommended: add as an option; keep dark as default | Contrast checked in Stage B (16.28 : 1 on black for onSurface) | Visual only **Stage D: SUPERSEDED. OWNER-APPROVED (D-V2):** manual AMOLED-friendly dark option (freeze §4). |
 | **V-3** | **Light theme offered to users** | Recommended: not offered until every top-level screen has been reviewed in light mode | Scheme exists; no review | Visual only |
-| **P-1 / D-P2** | **Speed steps and range.** Shipped chips 0.75, 1, 1.25, 1.5, 2 (service 0.5–2.0). D-P2 recommends 0.5–2.0 in 0.25 steps | Recommended: six chips 0.5, 0.75, 1, 1.25, 1.5, 2 (Stage B visual §5.3) | `NowPlayingPolicy.SpeedSteps`; `V1_SCOPE_DECISIONS.md` D-P2 | Chips do not match D-P2; D1 defect is tied to this |
-| **D-H1** | **Play-count rule.** Proposal: 30 s or 50% of duration, whichever is shorter. Shipped: transition-based rule | Keep the shipped rule until decided, or adopt D-H1. A change alters what `play_count` and History mean | `V1_SCOPE_DECISIONS.md` D-H1; `PlayCountRule.kt`; `PendingPlayCount` | Affects F3 history and stats (F-43) |
+| **P-1 / D-P2** | **Speed steps and range.** Shipped chips 0.75, 1, 1.25, 1.5, 2 (service 0.5–2.0). D-P2 recommends 0.5–2.0 in 0.25 steps | Recommended: six chips 0.5, 0.75, 1, 1.25, 1.5, 2 (Stage B visual §5.3) | `NowPlayingPolicy.SpeedSteps`; `V1_SCOPE_DECISIONS.md` D-P2 | Chips do not match D-P2; D1 defect is tied to this **Stage D: SUPERSEDED. OWNER-APPROVED (D-P2):** seven steps 0.50, 0.75, 1.00, 1.25, 1.50, 1.75, 2.00; pitch 1.0 (freeze §5). |
+| **D-H1** | **Play-count rule.** Proposal: 30 s or 50% of duration, whichever is shorter. Shipped: transition-based rule | Keep the shipped rule until decided, or adopt D-H1. A change alters what `play_count` and History mean | `V1_SCOPE_DECISIONS.md` D-H1; `PlayCountRule.kt`; `PendingPlayCount` | Affects F3 history and stats (F-43) **Stage D: SUPERSEDED. OWNER-APPROVED:** a play counts after 30 s or 50 % of duration, whichever comes first (freeze §6). Interpretations to confirm: freeze §6.3. |
 | **D-H2** | Repeat-one history: a new row only when the threshold is met again on the loop | Open | `V1_SCOPE_DECISIONS.md` D-H2 | Affects history length |
 | **D-H3** | "Clear history" removes history rows only; `play_count` is kept unless the user opts in | Recommended: as written | `V1_SCOPE_DECISIONS.md` D-H3 | Needed before S16 clear action |
 | **D-E1** | EQ persistence: `EqProfileDao` for profiles; key-value store for active state; confirm DataStore | Recommended: DataStore for active state (already in use, `eq_state_v1`); DAO for named profiles | `DspSettingsStore`; `V1_SCOPE_DECISIONS.md` D-E1 | Named profiles need a DAO query only |
@@ -49,10 +51,10 @@ Status vocabulary: **Approved** · **Owner direction** (stated by the owner in t
 | **D-S1** | Sleep timer UI in the Now Playing overflow (V1) | Recommended: yes | `V1_SCOPE_DECISIONS.md` D-S1; service and tests exist | Feature is built but unreachable |
 | **D-S2** | Navidrome/Subsonic as Stage B after F1–F6 acceptance | Recommended: yes | `V1_SCOPE_DECISIONS.md` D-S2; `ONLINE_SOURCE_STRATEGY.md` §3.1 (class B) | Server support is not in V1 |
 | **D-S3** | Jellyfin after Navidrome | Recommended: yes, lower priority | `V1_SCOPE_DECISIONS.md` D-S3; `ONLINE_SOURCE_STRATEGY.md` §3.2 | Same |
-| **D-M1** | minSdk 26 applied after C.1 closure, as its own PR | Recommended: as stated | `V1_SCOPE_DECISIONS.md` D-M1; `MASTER_ROADMAP` G2 | Code is 24; approved target is 26 |
+| **D-M1** | minSdk 26 applied after C.1 closure, as its own PR | Recommended: as stated | `V1_SCOPE_DECISIONS.md` D-M1; `MASTER_ROADMAP` G2 | Code is 24; approved target is 26 **Stage D: SUPERSEDED. OWNER-APPROVED (D-M1):** minSdk 26 (freeze §8). Not applied in Stage D. Gating wording to confirm (Q-10). |
 | **G1 / C.1** | C.1 closure | **Owner only. NOT APPROVED. Not changed in Stage C** | `V1_SCOPE_DECISIONS.md` OD-8; `C1_STATUS_MILESTONE_E.md` | Blocks feature implementation (roadmap M2 and later) |
 | **G-E** | Observer-only playback-state listener for errors and buffering (I-7) | Recommended: approve as observer only (no change to playback decisions, counting, queue, focus) | `MACHA_UI_IMPLEMENTATION_ROADMAP.md` (Stage B) gate G-E | Playback errors remain silent |
-| **G-F** | Missing files: hide them in the library view, or delete rows (I-5) | Recommended: hide by existence check, keep rows so playlists are not damaged | `MediaStoreScanner` never deletes | Ghost songs remain |
+| **G-F** | Missing files: hide them in the library view, or delete rows (I-5) | Recommended: hide by existence check, keep rows so playlists are not damaged | `MediaStoreScanner` never deletes | Ghost songs remain **Stage D: SUPERSEDED. OWNER-APPROVED (D-GF):** automatic removal only after a successful scan (freeze §7). Needs a Room migration, not performed in Stage D. |
 | **G-G / D-L1 build** | Remote lyrics Settings toggle wording and disclosure text | Recommended: as in Stage B screen spec S33 | D-L1 | Remote lyrics remain unreachable |
 | **V1-REC-1** | Local search in V1 | Recommended: yes (F-45) | Upstream: every project has search; Macha has none. Not one of the six approved features | Search remains absent |
 | **V1-REC-2** | Albums and artists in V1 | Recommended: yes (F-46, F-47) | Data and DAOs exist; not in the six features | Browsing is song-only |
@@ -113,6 +115,8 @@ Status vocabulary: **Approved** · **Owner direction** (stated by the owner in t
 
 ## 5. Next actions for the owner
 
+> Stage D: items 1, 2, 3 and 5 (G-F) are decided in section 6. Remaining actions are the Q-1 to Q-12 questions in `MACHA_OWNER_DECISION_FREEZE.md` §11, and the C.1 decision.
+
 1. Answer **G8** (product name) first. Naming affects attribution, store text and notices.
 2. Answer **N-1** (bottom destinations) and **V-1** (colour default).
 3. Answer **P-1** (speed steps) and **D-H1** (play-count rule).
@@ -120,3 +124,20 @@ Status vocabulary: **Approved** · **Owner direction** (stated by the owner in t
 5. Decide **G-E** and **G-F** (playback observer; deleted files).
 6. Decide **DEP-1** (unused dependencies) and **DEP-2** (credential storage, before M5).
 7. Confirm **C.1** status separately. Stage C did not change it.
+
+## 6. Stage D decisions (OWNER-APPROVED, 2026-12-08)
+
+Recorded in `MACHA_OWNER_DECISION_FREEZE.md`. These are not reopened here. Interpretations that need confirmation are listed in freeze §6.3 and §7.3–7.4.
+
+| ID | Decision | Status | Section |
+|---|---|---|---|
+| D-G8 | Product identity is Macha (public name, app name, docs, UI). Application ID migration documented, not executed | OWNER-APPROVED | freeze §2 |
+| D-N1 / D-N2 | Five bottom destinations in order Library, Search, Playlists, History, Liked (Option B). Full-screen Now Playing kept | OWNER-APPROVED | freeze §3 |
+| D-V1 / D-V2 | Artwork-derived and manual themes with precedence; Macha palette fallback; no automatic Android dynamic colour; AMOLED dark option | OWNER-APPROVED | freeze §4 |
+| D-P2 | Speed 0.50 to 2.00 in 0.25 steps (seven values); pitch 1.0 | OWNER-APPROVED | freeze §5 |
+| D-H1 | Play counted after 30 s or 50 % of duration, whichever comes first | OWNER-APPROVED | freeze §6 |
+| D-GF | Missing files removed automatically after a successful scan only | OWNER-APPROVED | freeze §7 |
+| D-M1 | Minimum Android API 26 (not applied in Stage D) | OWNER-APPROVED | freeze §8 |
+| C.1 | Closure | **NOT APPROVED** (unchanged) | freeze §13 |
+
+Still open after Stage D: D-H2 (repeat-one history), D-H3 (clear history keeps play counts), V-3 (light theme offered), Albums and Artists segments in Library, Phase 2 application ID timing, D-M1 gating wording, DEP-1, DEP-2, SRC-1 to SRC-7, LIC-1 to LIC-4. See freeze §11.

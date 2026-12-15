@@ -1,5 +1,7 @@
 # Macha master product roadmap (Stage C consolidation)
 
+> **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
+
 Status: plan. Consolidates `UPSTREAM_FEATURE_CATALOG.md`, `MACHA_COMPLETE_FEATURE_GAP_ANALYSIS.md`, `MACHA_FEATURE_PRIORITY_MATRIX.md`, `UPSTREAM_REUSE_AND_LICENCE_REPORT.md`, and the Stage B specifications. Nothing here is approved for build by itself. Each milestone names its gate. **C.1 is NOT APPROVED.** Implementation starts only after the gates in §2 are met.
 
 This roadmap is intended to be the single plan for implementation. Features are not to be rediscovered, and the architecture is not to be redesigned halfway through. Where an item needs a decision, it is in `MACHA_OWNER_DECISION_REGISTER.md` and is not assumed.
@@ -22,11 +24,11 @@ This roadmap is intended to be the single plan for implementation. Features are 
 | G1 / C.1 closure | **NOT APPROVED** | No feature implementation until closed (`MASTER_ROADMAP` G1). M2 and later are blocked |
 | G2 / D-M1 minSdk 26 | Approved as target; not applied | Separate PR after C.1 closure, before feature work (M1) |
 | G3 / D-N1 Now Playing | Approved (owner direction; the shipped screen follows it) | Now Playing changes beyond the approved requirements need new approval |
-| G4 / D-N2 navigation | **Option B: standard bottom navigation with separate destinations** (owner direction, Stage C). Option A is not the decision | The number and identity of bottom destinations is an owner decision (N-1 in the register). Stage B's tab proposal is withdrawn |
-| G5 / D-H1, D-H2, D-H3 history | D-H1 is a proposal (not approved); the shipped rule is transition-based | No change to counting until decided |
+| G4 / D-N2 navigation | **Option B: standard bottom navigation with separate destinations** (owner direction, Stage C). Option A is not the decision | The number and identity of bottom destinations is an owner decision (N-1 in the register). Stage B's tab proposal is withdrawn **Stage D:** five destinations in order Library, Search, Playlists, History, Liked (D-N2; freeze §3). |
+| G5 / D-H1, D-H2, D-H3 history | D-H1 is a proposal (not approved); the shipped rule is transition-based | No change to counting until decided **Stage D: SUPERSEDED for D-H1.** D-H1 is OWNER-APPROVED (30 s or 50 %; freeze §6). D-H2 and D-H3 remain open. |
 | G6 / D-C1 sign-in wording | Resolved (milestone E): OAuth 2.0 with PKCE in an external browser, or user-issued credentials only | Any sign-in must follow it |
 | G7 / InnerTube and JioSaavn routes | No permitted route | Blocks F-90, F-92, F-93 |
-| G8 / Product name | **Open.** Code says "Luna"; docs and brief say "Macha" | Must be decided before any user-facing naming, store listing, or licence-notice change |
+| G8 / Product name | **Open.** Code says "Luna"; docs and brief say "Macha" | Must be decided before any user-facing naming, store listing, or licence-notice change **Stage D: SUPERSEDED.** Decided: Macha (D-G8; freeze §2). |
 | OD-7 scope lock | FloatingNav, redesigned Now Playing or mini-player redesign are locked (requirements may be documented) | Blocks F-31 |
 | D-S1, D-S2, D-S3 | Recommended, not approved (sleep timer UI; Navidrome; Jellyfin) | V1-rec and Stage B items wait for approval |
 
@@ -39,7 +41,7 @@ This roadmap is intended to be the single plan for implementation. Features are 
 
 ## 4. Screen inventory
 
-Screen IDs follow `MACHA_SCREEN_BY_SCREEN_SPEC.md`. Navigation is Option B (bottom bar). The bottom destinations are an owner decision (N-1, §12); the table shows where each screen lives under the recommended set.
+Screen IDs follow `MACHA_SCREEN_BY_SCREEN_SPEC.md`. Navigation is Option B (bottom bar). The bottom destinations are an owner decision (N-1, §12); the table shows where each screen lives under the recommended set. **Stage D: SUPERSEDED.** Decided: five destinations (D-N2; freeze §3).
 
 | ID | Screen | Status now | Milestone | Navigation placement |
 |---|---|---|---|---|
@@ -109,7 +111,7 @@ Principles: the schema is frozen (version 1, `exportSchema = true`); changes are
 | Pitch control | F-06 | New playback parameter path | No | D-P1 decision and G1 |
 | Album and artist counts | F-46, F-47 | Compute during scan (or in query); fix I-4 | No (existing columns) | G-F for scan changes |
 | Songs by album, by artist | S05, S07 | New DAO queries on `album_id`, `artist_id`, ordered by `track_number` | No | None |
-| Deleted-file removal from view | F-35, I-5 | Filter by existence or delete rows (decision G-F). Must not drop playlist membership unintentionally | No (if filter) / No (if delete rows) | G-F owner decision |
+| Deleted-file removal from view | F-35, I-5 | Filter by existence or delete rows (decision G-F). Must not drop playlist membership unintentionally | No (if filter) / No (if delete rows) | G-F owner decision **Stage D:** D-GF decided: soft removal only after a successful scan, references kept (freeze §7). |
 | History list with timestamps and day grouping | F-41, S16 | New repository function over `play_history` | No | D-H3 for clear |
 | Clear history | S16 | DAO delete on `play_history` only; keep `play_count` (D-H3) | No | D-H3 |
 | Recently added | S17 | DAO query ordered by `date_added` | No | None |
@@ -119,7 +121,7 @@ Principles: the schema is frozen (version 1, `exportSchema = true`); changes are
 | EQ profiles (named) | F-15 | DAO `Flow` query on `eq_profiles` | No | D-E1 (confirmed DataStore for active state) |
 | Remote lyrics toggle | F-65, S33 | Settings store value read by `NowPlayingViewModel` instead of constant `false` | No | D-L1 (default off, approved) |
 | App preferences (theme, density, reduce transparency, last tab, remote lyrics) | S30, S33, S01 | New DataStore file (same pattern as `PlaybackSettingsStore`) | No | None (no dependency) |
-| Theme persistence in `MainActivity` | I-1, F-77, F-79 | Read stored `LunaThemeConfig` | No | V-1 decision |
+| Theme persistence in `MainActivity` | I-1, F-77, F-79 | Read stored `LunaThemeConfig` | No | V-1 decision **Stage D:** V-1 decided (D-V1; freeze §4). Theme persistence is still absent in code (verified). |
 | Playlist export (local) | F-40 | Serialiser for CSV and M3U of local playlist data | No | Owner (V1-rec) |
 | Local-file EQ import | F-16 | `ParametricEQParser.parse` on a picked file (Storage Access Framework; no new permission) | No | None (V1-rec) |
 | Stats and recap | F-43, F-44 | Queries over `play_history`; sharing through OS share sheet | No | D-H1 |
@@ -178,7 +180,7 @@ Rules:
 | Commons Clause code | React Bits | Do not reuse code | Decided |
 | Unknown provenance | Echo backdrop (dead upstream URL) | Verify before any reuse | Open |
 | Macha's own provenance | `core/dsp-core`, `audio-dsp` | Public formula source; record; keep | Open (G-6) |
-| Attribution text | Name change "Luna"/"Macha" in notices | Owner decision G8 | Open |
+| Attribution text | Name change "Luna"/"Macha" in notices | Owner decision G8 | Open **Stage D:** G8 decided as Macha (D-G8). |
 | Compliance class E routes in upstreams | JioSaavn, InnerTube, Spotify cookies, Discord token, vibrafp, canvases, Monochrome host | Not adopted | Decided |
 | Policy wording in COMPLIANCE §3 vs NOTICE | Stage A F2 | Corrected in this stage (decision register) | Corrected |
 
@@ -215,7 +217,7 @@ Each milestone has an exit criterion. A milestone does not start until its gate 
 
 | Milestone | Scope | Gate | Exit criterion |
 |---|---|---|---|
-| **M0 Governance** (docs only) | Correct documentation contradictions (§14); record decisions; set the product name question; confirm N-1 and V-1 | None | Decision register complete; owner has answered G8, N-1, V-1 |
+| **M0 Governance** (docs only) | Correct documentation contradictions (§14); record decisions; set the product name question; confirm N-1 and V-1 | None | Decision register complete; owner has answered G8, N-1, V-1 **Stage D:** G8, N-1, V-1, V-2, P-1, D-H1, G-F and D-M1 decided (freeze). Items still open are freeze §11. |
 | **M1 Foundation** | minSdk 26 (D-M1, separate PR); device verification of notifications, focus, headphones, Bluetooth (manual checklist); CI remains green | G1 (C.1 closure) for minSdk; verification is allowed now | minSdk 26 applied; manual checklist recorded with results and screenshots |
 | **M2 V1 core** | F1–F6 UI (history, EQ, sleep timer, queue move and play next, lyrics verification with fixtures, remote lyrics toggle); Now Playing defects D1, D2; playback error and buffering (I-7); counts (I-4); theme persistence (I-1); shell on Option B; shared components | G1 closed; D-N2 Option B confirmed; N-1 destination set approved | All F1–F6 acceptance criteria met on device (API 29 and 34); no unconnected controls; screenshots reviewed |
 | **M3 V1 recommended set** | Local search (F-45); albums and artists (F-46, F-47); format info (F-21); AutoEQ local import (F-16 part of F6); gestures (F-32, if approved); Black theme (F-79); onboarding card (F-82); About and licences (F-89); appearance settings | Owner approval for each item (V1-rec) | Each approved item meets its acceptance criteria; licences screen lists every upstream and bundled notice |
@@ -236,5 +238,24 @@ Release naming: the milestone labels above are internal. The release names depen
 | `V1_PRODUCT_SPECIFICATION.md` (F6) | "EQ state is in memory only" corrected (state persists via DataStore, `eq_state_v1`) | `DspSettingsStore.kt`, `LunaPlaybackService.kt` |
 | `COMPLIANCE.md` §3 | "No code copying, clean-room approach" conflicted with `SOURCE_MANIFEST.md` and `NOTICE.md` | Corrected to the adaptation rule (headers kept, manifest entry) |
 | `SOURCE_MANIFEST.md` and `UI_AUDIT.md` | Stale statement that the mini-player tap is not wired | Device test `miniPlayerTapOpensNowPlayingAndBackClosesIt` |
-| Stage B documents (`MACHA_COMPLETE_UI_ARCHITECTURE.md`, `MACHA_SCREEN_BY_SCREEN_SPEC.md`, `MACHA_VISUAL_DESIGN_SYSTEM.md`, `MACHA_UI_*`) | Tab-based navigation proposal (N-1) withdrawn in favour of Option B; the destination set is an owner decision | Owner brief (D-N2 Option B) |
+| Stage B documents (`MACHA_COMPLETE_UI_ARCHITECTURE.md`, `MACHA_SCREEN_BY_SCREEN_SPEC.md`, `MACHA_VISUAL_DESIGN_SYSTEM.md`, `MACHA_UI_*`) | Tab-based navigation proposal (N-1) withdrawn in favour of Option B; the destination set is an owner decision | Owner brief (D-N2 Option B) **Stage D:** the tab-based recommendation is superseded by Option B (Stage C) and the five-destination set (Stage D). |
 | Name in docs | Product name conflict recorded (G8); no rename performed | `d2bd972`, `AppIdentityEvidenceTest` |
+
+## 15. Stage D decisions and sequencing
+
+Stage D froze seven owner decisions (`MACHA_OWNER_DECISION_FREEZE.md`) and wrote the implementation contract (`MACHA_IMPLEMENTATION_CONTRACT.md`). The sequence below is the owner's Stage D §7 order, with dependencies:
+
+| Step | Work | Gate |
+|---|---|---|
+| 0a | Owner confirms Q-9 (application ID timing) and Q-10 (minSdk gating) | Owner |
+| 0b | minSdk 26 PR and identity Phase 1 | Q-10 |
+| 1 | Design and theme foundation (D-V1/D-V2) | Q-7, Q-8 for scope |
+| 2 | Now Playing layout defects | **[C.1]** for playback changes |
+| 3 | Five navigation destinations (D-N1/D-N2) | None for UI |
+| 4 | Search and History over existing data | Q-1 |
+| 5 | Equaliser and sleep-timer UI | D-E1 |
+| 6 | Library reconciliation and metadata defects (D-GF) | Room migration plan; Q-5, Q-6 |
+| 7 | Playback speed (D-P2) and play-count rule (D-H1) | **[C.1]** |
+| 8 | Verification across API 26 devices and Mi A2 | Device evidence |
+
+**C.1 remains NOT APPROVED.** No roadmap row is marked done by Stage D. No test in Stage D has passed.
