@@ -1,0 +1,24 @@
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: FATAL EXCEPTION: Blocking Thread #4
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: Process: com.google.android.gm, PID: 2642
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: android.os.DeadObjectException
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at android.content.ContentProviderProxy.call(ContentProviderNative.java:762)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at android.content.ContentProviderClient.call(ContentProviderClient.java:601)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at android.content.ContentProviderClient.call(ContentProviderClient.java:589)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at qwz.k(PG:8)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at aaaa.a(PG:4)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at zxe.g(PG:9)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at zxa.invokeSuspend(PG:4)
+12-15 18:00:33.731  2642  3186 E AndroidRuntime: 	at zxa.invoke(PG:2)
+12-15 18:00:30.349   519  3377 I ActivityManager: dumpStackTraces extraPids=null
+12-15 18:00:30.349   519  3377 I ActivityManager: Done dumping
+12-15 18:00:30.351   519  3377 E ActivityManager: ANR in com.google.android.gms.persistent
+12-15 18:00:30.351   519  3377 E ActivityManager: PID: 1423
+12-15 18:00:30.351   519  3377 E ActivityManager: Reason: Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }
+12-15 18:00:30.351   519  3377 E ActivityManager: ErrorId: 969554ec-25b0-40e8-a1ed-c44fa6ba9d7a
+12-15 18:00:30.351   519  3377 E ActivityManager: Frozen: false
+12-15 18:00:30.351   519  3377 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-15 18:00:30.351   519  3377 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-15 18:00:30.351   519  3377 E ActivityManager: some avg10=22.79 avg60=7.05 avg300=1.64 total=5481012
+12-15 18:00:30.351   519  3377 E ActivityManager: full avg10=4.36 avg60=1.59 avg300=0.37 total=1321527
