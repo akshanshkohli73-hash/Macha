@@ -74,7 +74,7 @@ This section is a recommendation. Stage D does not change `applicationId`, names
 | Phase | Change | Type | Recommendation | Risk |
 |---|---|---|---|---|
 | **Phase 1** (display identity) | `app_name` to Macha; UI and notification text; `ic_stat_luna` renamed; lyrics user agent to `Macha/…`; docs | Resource and string changes | Do first, as its own PR, after C.1 closure as the owner decides | Low. No data loss. The `AppIdentityEvidenceTest` expectations must change with it |
-| **Phase 2** (`applicationId`) | `applicationId` `com.luna.app` to `com.macha.app` | Gradle and manifest identifier | Do as a separate PR, before the first public release, with explicit owner approval | **High for installed users.** Android treats it as a different app: no in-place upgrade. Room database and DataStore (playlists, likes, history, play counts, EQ, speed) are not carried over. No export or import path exists in the code. Users must uninstall and reinstall |
+| **Phase 2** (`applicationId`) | `applicationId` `com.luna.app` to `com.macha.app` | Gradle and manifest identifier | Do as a separate PR, before the first public release, with explicit owner approval | **High for installed users.** Android treats it as a different app: no in-place upgrade. Room database and DataStore (playlists, likes, history, play counts, EQ, speed) are not carried over. No export or import path exists in the code. Users must uninstall and reinstall **Stage D.1:** the local database file is `luna.db`, the only release is a pre-release, and the data at risk is listed in audit §7.2. |
 | **Phase 3** (Kotlin namespace) | `com.luna.*` packages to `com.macha.*` | Large refactor | Optional. Not recommended now. The 2026-12-08 rename touched 89 files; a second rename doubles review risk with no user benefit | Medium. Merge conflicts with every feature branch |
 
 - **Recommended order:** Phase 1 now (with the next identity PR), Phase 2 only when the owner accepts the data-loss consequence and before a public release, Phase 3 not scheduled.
@@ -129,7 +129,7 @@ C.1 gate for playback-touching navigation changes. Search and History depend on 
   1. A manual theme chosen by the user (Macha dark, Macha light if enabled, AMOLED black) is always applied. Artwork colour never overrides it.
   2. If the user has selected the **artwork-derived** mode, the palette is taken from the current artwork.
   3. If the artwork is unavailable, or colour extraction fails or returns no usable colour, the **Macha palette** is used.
-  4. **Android system dynamic colour (Material You, API 31+) never replaces the Macha palette automatically.** It may only exist as an explicit user opt-in, and the default is off.
+  4. **Android system dynamic colour (Material You, API 31+) never replaces the Macha palette automatically.** In V1 it is **not offered**: D-V1 allows extra modes only as recorded proposals (Stage D.1, Q-7 resolved). It can be proposed later.
 - **D-V2:** a manual AMOLED-friendly dark option (true black surfaces) is provided. The default dark theme stays Macha dark.
 
 ### 4.2 Verified current state
@@ -205,12 +205,12 @@ The approved wording needs these interpretations to be testable. They do not cha
 
 | Case | Proposed rule (Interpretation, confirm) |
 |---|---|
-| What is measured | **Listened time**: time the track actually plays (not media position, and not wall-clock time while paused) |
+| What is measured | **Content time heard**: track audio advanced while playing, not media position and not wall-clock time. Corrected in Stage D.1 (audit §3.3): wall-clock time would mix units with the 50 % test |
 | Threshold | `min(30 s, 50 % of duration)`. For a 20 s track the threshold is 10 s. For a 3-minute track it is 30 s |
 | Unknown or zero duration | Use 30 s |
 | Pause and resume | Pauses do not accumulate. Listened time continues on resume |
 | Seek | A forward seek does not add listened time. The counter is not reset by a seek backward |
-| Playback speed | Listened time is measured at real time (1 s of wall-clock playback = 1 s of listened time, regardless of speed). **Confirm.** The alternative (scale by speed) is not recommended |
+| Playback speed | Content time scales with speed: at 2× the threshold is reached in half the real time. Corrected in Stage D.1 (audit §3.3) |
 | Repeat-one | The loop continues the same play. No second count within the same play (see D-H2 in §11) |
 | Track change | Resets the counter. The new track starts its own count |
 | Paused restore | A restored track loaded paused is counted only when the user starts it and the threshold is met |
@@ -226,7 +226,7 @@ The approved wording needs these interpretations to be testable. They do not cha
 - **AC-H-02** A track of 20 s is counted once at 10 s.
 - **AC-H-03** Pausing does not advance the counter. Resuming continues it.
 - **AC-H-04** A forward seek past the threshold does not count by itself.
-- **AC-H-05** Repeat-one does not produce a second count in the same play.
+- **AC-H-05** Repeat-one does not produce a second count in the same play. Until Q-2 is answered, a loop iteration is not counted and no second history row is written (audit §3.4).
 - **AC-H-06** Changing track resets the counter.
 - **AC-H-07** `play_count` and the history row are written from the same event (tested together).
 - **AC-H-08** A restored, paused queue does not count until the user starts a track and the threshold is met.
@@ -243,6 +243,8 @@ Missing files are **removed from the library automatically, only after a success
 ### 7.2 Verified current state
 - `core/data/.../scan/MediaStoreScanner.kt:36-56`: `scan()` reads songs, upserts them, then upserts albums and artists. **It never removes a song that has disappeared.** Missing files stay in the library. Recorded as a current-state gap.
 - `SecurityException` maps to `LunaError.AuthRequired` and returns failure. No deletion occurs on that path (correct).
+- **Null cursor (verified, Stage D.1):** `readSongs()` wraps the query in `?.use`, so a null cursor returns an empty list with no error. It must become a failure (audit §4.2).
+- **Cascade and likes (verified, Stage D.1):** `playlist_songs.song_id` cascades from `songs`, and `songs.liked` is on the song row. A hard delete would remove playlist memberships and likes, so removal must be soft (audit §4.2).
 - No DAO `DELETE` for songs exists. The only deletes are for playlists and playlist songs (`MusicDaos.kt:99-108`) and a generic `@Delete` (`MusicDaos.kt:191`).
 - `MusicDatabase` is Room **version 1** with `exportSchema = true`. Any new column or marker is a **schema change with a migration**, which Stage D does not perform.
 
@@ -258,7 +260,7 @@ A scan is successful only if all of these hold:
 - **Playlists and likes are kept.** `playlist_songs` rows and like state keep their references. The playlist shows the entry as unavailable and can drop it on request.
 - **Restore:** if a file with the same identity returns in a later successful scan, its marker is cleared and its references work again.
 - **Hard purge:** not in Stage D. If the owner wants it, a later rule deletes long-missing rows, with its own decision.
-- **Identity matching:** match by MediaStore id and content URI, with path as a secondary key. This is a question (§11) because MediaStore ids can change after a rescan on some devices.
+- **Identity matching:** the MediaStore `_ID` with its content URI (Stage D.1, Q-6 resolved). No file path is stored, so a path fallback would need a schema change and is deferred (audit §4.3). Whether ids stay stable across rescans on target devices must be verified on device.
 
 ### 7.5 Scope and gates
 - Requires a Room migration (version 1 to 2) with exported schema and migration tests. **Not performed in Stage D.**
@@ -325,6 +327,8 @@ See §2. The application ID migration is **not executed**. Stage D changes no pa
 - Deleting outdated documents (they are marked superseded instead).
 
 ## 11. Remaining questions (non-contradicting)
+
+> **Stage D.1 status.** Each question is classified in `MACHA_STAGE_D1_AUDIT.md` §2. Q-6 is resolved (MediaStore `_ID`). Q-7 and Q-8 are resolved by D-V1 (not offered in V1). Q-4 and Q-5 are resolved as implementation rules. Q-1, Q-2 (default in place), Q-3, Q-9, Q-10, Q-11 and Q-12 remain owner decisions. New items are in §11.1.
 These do not contradict the seven decisions. Each needs an owner answer before the related work.
 
 | ID | Question | Related decision | Recommended |
@@ -342,6 +346,15 @@ These do not contradict the seven decisions. Each needs an owner answer before t
 | Q-11 | DEP-1 unused dependencies (`shimmer`, `reorderable`, `material3-adaptive-navigation-suite`) | none | Owner decision (unchanged) |
 | Q-12 | DEP-2 encrypted credential storage before M5 | none | Owner decision (unchanged) |
 
+### 11.1 Added in Stage D.1
+
+| ID | Question | Status | Blocks |
+|---|---|---|---|
+| R-1 | History shows only counted plays, or every play (D-H1 consistency) | Owner decision (audit §3.5) | History content |
+| Q-13 | Does the C.1 gate cover all feature implementation (OD-8, roadmap G1) or only playback-touching work (Stage D brief)? | **Owner decision, unresolved** | Start of any implementation (audit §10) |
+| D-E1 | EQ persistence store (open in register) | Owner decision | Stage 5 |
+| D-S1 | Sleep-timer UI in the Now Playing overflow (open in register) | Owner decision | Stage 5 |
+
 ## 12. Superseded items (Stage C to Stage D)
 Each item below is marked superseded in the named document. No history is deleted.
 
@@ -358,7 +371,7 @@ Each item below is marked superseded in the named document. No history is delete
 | D-N2 conflict (A vs B) | Recorded conflict | **Resolved: Option B, five destinations** | `V1_SCOPE_DECISIONS.md` D-N2 row |
 
 ## 13. C.1 status
-**C.1 remains NOT APPROVED.** Stage D does not approve it. Playback-touching work (speed, play count, service changes, Android Auto) remains gated. Non-playback work (theme, navigation, Search, History, library reconciliation) is not gated by C.1 unless the owner says so, but the D-M1 wording is listed in §8.5 and Q-10.
+**C.1 remains NOT APPROVED.** Stage D does not approve it. Playback-touching work (speed, play count, service changes, Android Auto) is gated under every reading. Whether non-playback feature work is gated is **open (Q-13)**: OD-8 and roadmap G1 gate all feature implementation, while the Stage D brief gated only playback-touching work. Until Q-13 is answered, treat feature implementation as gated (audit §10, §12).
 
 ## 14. Unverifiable items at this stage
 - Mi A2 behaviour of any change in this document: **not verified**. The device's Android version must be recorded (`adb shell getprop ro.build.version.sdk`) before any claim.

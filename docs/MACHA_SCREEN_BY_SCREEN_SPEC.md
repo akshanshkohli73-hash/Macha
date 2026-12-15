@@ -575,7 +575,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 ### S30 Appearance
 
 1. **Purpose.** Theme, colour and density.
-2. **Layout.** Radio group "Theme": System, Light, Dark, Black (AMOLED). Switch "Use device colours (Android 12 and later)" (default off, per V-1 recommendation). Density: Comfortable, Compact, Spacious. Switch "Reduce transparency". Switch "Reduce motion" (follows the system; shows the system value and a note, not a second switch). **Stage D:** consistent with D-V1/D-V2. The Artwork mode and the precedence rule are in freeze §4; Light stays subject to Q-8.
+2. **Layout.** Radio group "Theme": System, Light, Dark, Black (AMOLED). Switch "Use device colours (Android 12 and later)" (default off, per V-1 recommendation). Density: Comfortable, Compact, Spacious. Switch "Reduce transparency". Switch "Reduce motion" (follows the system; shows the system value and a note, not a second switch). **Stage D:** consistent with D-V1/D-V2. The Artwork mode and the precedence rule are in freeze §4; Light and the dynamic-colour switch are not offered in V1 (D-V1; Q-7 and Q-8 resolved in the Stage D.1 audit).
 3. **Components.** `LunaRadioGroup` (new), `LunaSwitchRow`, `LunaThemePreview` (new, shows a mini player and a row in the chosen theme).
 4. **Entry and exit.** From S29.
 5. **Interactions.** Changing theme applies at once (no restart). Preview updates live.

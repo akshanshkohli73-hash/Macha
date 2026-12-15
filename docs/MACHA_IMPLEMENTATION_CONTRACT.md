@@ -50,10 +50,10 @@ Acceptance: AC-N-01 to AC-N-07 (freeze §3.4).
 | Field | Content |
 |---|---|
 | Verified current state | `LunaThemeConfig.useDynamicColor = true` by default (`core/design-system/.../theme/Theme.kt:19-24`); `MainActivity.kt:21` `LunaTheme { }` uses defaults, so **Android dynamic colour is applied by default on API 31+** (violates the precedence rule). **No theme preference is persisted** (the doc comment claims DataStore; no key exists). `ArtworkPalette` exists in `core/design-system/.../components`. No AMOLED theme. `darkTheme` follows the system |
-| Required final state | Theme modes: Macha dark (default), AMOLED black (`#000000` surfaces), artwork-derived (per-artwork palette), with Macha light deferred (Q-8). Precedence: manual choice > artwork mode (only when chosen) > Macha palette fallback. Android dynamic colour: explicit opt-in only, default off (Q-7). Choice persisted in DataStore; applied to all screens at once |
+| Required final state | Theme modes: Macha dark (default), AMOLED black (`#000000` surfaces), artwork-derived (per-artwork palette), with Light not offered in V1 (Q-8 resolved by D-V1). Precedence: manual choice > artwork mode (only when chosen) > Macha palette fallback. no Android dynamic colour in V1 (D-V1 extra-mode rule; Q-7 resolved in Stage D.1). Choice persisted in DataStore; applied to all screens at once |
 | Modules | `:core:design-system` (`theme/Theme.kt`, `theme/Color.kt`, `components/ArtworkPalette`); `:core:data` (DataStore key for theme settings, new file alongside `PlaybackSettingsStore.kt`); `:app` (`MainActivity.kt` reads the setting; Settings UI) |
 | Persistence implications | New DataStore preferences keys (no Room change). Keys must be versioned (for example `theme_v1`) and missing keys default to Macha dark. Restoration before first frame where possible (preference read is async: plan a loading default) |
-| UI implications | Settings → Appearance: Theme (Macha, AMOLED, Artwork), Dynamic colour opt-in if Q-7 says yes. Contrast must hold for all text and icons. Now Playing and mini player must follow the theme. Glass tier unchanged (BLUR only API 31+; reduce transparency forces opaque) |
+| UI implications | Settings → Appearance: Theme (Macha, AMOLED, Artwork), no dynamic colour opt-in in V1 (Q-7 resolved). Contrast must hold for all text and icons. Now Playing and mini player must follow the theme. Glass tier unchanged (BLUR only API 31+; reduce transparency forces opaque) |
 | Tests | Unit: precedence function (manual wins; artwork fallback; dynamic off by default) (specified). Unit: contrast ratio for each palette, computed (specified). Unit: `GlassTierPolicy` (existing test file to update for minSdk 26, §1.8). Instrumentation: theme persists across restart (specified). Device: API 26 and API 31+ default palette check (specified). Device: artwork extraction failure fallback (specified). Visual: screenshots per theme on each top-level screen (specified; reuse `GlassSurfaceScreenshotTest` pattern) |
 | Edge cases | Artwork missing; artwork decode error; extraction returns grey or near-black (fallback to Macha, specified); theme change during playback; system dark mode change while Macha dark is chosen (manual choice wins); reduce transparency enabled |
 | Dependencies | Settings screen (S-series). Coil artwork loading. minSdk 26 (remove API 24/25 branches) |
@@ -81,9 +81,9 @@ Acceptance: AC-P-01 to AC-P-05 (freeze §5.4).
 
 | Field | Content |
 |---|---|
-| Verified current state | `PlayCountRule.shouldCount` = `playWhenReady && reason != REPEAT` (`core/playback/.../PlayCountRule.kt:14-16`). `PendingPlayCount` counts a paused-loaded track on first start (`PendingPlayCount` (class in `PlayCountRule.kt`)). `LunaPlaybackService.onMediaItemTransition` calls `library.incrementPlayCount`. **Current rule is transition-based, not D-H1** |
+| Verified current state | `PlayCountRule.shouldCount` = `playWhenReady && reason != REPEAT` (`core/playback/.../PlayCountRule.kt:14-16`). `PendingPlayCount` counts a paused-loaded track on first start (`PendingPlayCount` (class in `PlayCountRule.kt`)). `LunaPlaybackService.onMediaItemTransition` calls `library.incrementPlayCount`. **Current rule is transition-based, not D-H1** **Stage D.1:** two separate events today. `PlayHistoryTracker` writes one record at play end, with a position-based `listenedMs` stored in `play_history.duration_ms`. The count is written at transition (audit §3.2). |
 | Required final state | A pure JVM threshold rule: `listened >= min(30 s, 0.5 × duration)` (duration unknown or zero → 30 s), counted once per play. Listened time is real playback time (pause excluded, forward seek excluded). Track change resets. Repeat-one does not recount. `play_count` and history row written from the same event |
-| Modules | `:core:playback` (new pure rule, e.g. `PlayThresholdRule.kt`; service wiring in `LunaPlaybackService.kt`; `PendingPlayCount` (class in `PlayCountRule.kt`) reworked or retained for paused restores); `:core:data` (`incrementPlayCount`, history insert: same transaction); `:core:domain` (model, no change expected) |
+| Modules | `:core:playback` (new pure rule, e.g. `PlayThresholdRule.kt`; service wiring in `LunaPlaybackService.kt`; `PendingPlayCount` (class in `PlayCountRule.kt`) reworked or retained for paused restores); `:core:data` (`incrementPlayCount`, history insert: same transaction); `:core:domain` (model, no change expected) **Stage D.1:** reuse `PlayHistoryTracker.kt` as the history writer. Its listened time is position-based, so a content-time accumulator is needed (audit §3.3). |
 | Persistence implications | `play_count` and history rows written together, ideally in one Room transaction. No schema change expected if the existing history table holds the event. Verify in `HistoryEntities` before implementation. The in-memory counter is lost on process death (confirm, freeze §6.3) |
 | UI implications | None directly. History and any play count display must not change meaning without a note in the UI spec |
 | Tests | Unit (JVM, specified): threshold for 3-minute track (30 s), 20 s track (10 s), zero/unknown duration (30 s), exact boundary, pause and resume, forward seek, repeat-one, track change, paused restore. Instrumentation (specified): `play_count` and history row agree after a played track. Device (specified): a 20 s file is counted once. **[C.1]** |
@@ -97,10 +97,10 @@ Acceptance: AC-H-01 to AC-H-09 (freeze §6.5).
 
 | Field | Content |
 |---|---|
-| Verified current state | `MediaStoreScanner.scan()` upserts songs, albums and artists; **never removes missing songs** (`core/data/.../scan/MediaStoreScanner.kt:36-56`). `SecurityException` returns failure (correct, no deletion). Only playlist and playlist-song deletes exist (`MusicDaos.kt:99-108`). Room **version 1**, `exportSchema = true` (`MusicDatabase.kt:25,36`). Permission path is API-aware (`ui/Permissions.kt`) |
+| Verified current state | `MediaStoreScanner.scan()` upserts songs, albums and artists; **never removes missing songs** (`core/data/.../scan/MediaStoreScanner.kt:36-56`). `SecurityException` returns failure (correct, no deletion). Only playlist and playlist-song deletes exist (`MusicDaos.kt:99-108`). Room **version 1**, `exportSchema = true` (`MusicDatabase.kt:25,36`). Permission path is API-aware (`ui/Permissions.kt`) **Stage D.1:** a null cursor returns an empty list and must become a failure; song id is the MediaStore `_ID`; no file path column; `playlist_songs` cascades from `songs`; likes are on `songs.liked`; `play_history` has no foreign key (audit §4.1). |
 | Required final state | Successful scan (freeze §7.3 predicate) marks absent songs as missing (soft removal, `missing_since` or equivalent), hides them from lists, keeps playlist entries and likes, restores on return. No removal on failed, cancelled, denied or partial scans. Zero-row guard. Repeat scans idempotent |
 | Modules | `:core:data` (`scan/MediaStoreScanner.kt`, new reconciliation planner, DAO methods in `MusicDaos.kt`, `MusicDatabase.kt` migration 1 to 2); `:core:domain` (scan result model); `:app` (LibraryViewModel reads missing flag; list filters) |
-| Persistence implications | **Room schema change (version 1 to 2) with migration and exported schema JSON. Not performed in Stage D.** Playlist references kept. Likes kept (`UserSongState`). Identity matching by MediaStore id and content URI (Q-6) |
+| Persistence implications | **Room schema change (version 1 to 2) with migration and exported schema JSON. Not performed in Stage D.** Playlist references kept. Likes kept (`UserSongState`). Identity matching by MediaStore id and content URI (Q-6) **Stage D.1:** soft removal is required, because a hard delete cascades to playlists and removes likes (audit §4.2). |
 | UI implications | Missing songs hidden; playlist entries may show "unavailable" if still referenced; optional user action to drop entries (specified only) |
 | Tests | Unit (JVM, specified): success predicate (all four conditions, freeze §7.3); planner for missing, restored, empty-library cases. Room instrumentation (specified): migration 1 to 2 with data preserved; marker set only on success; counts unchanged on failed scan; playlist and like rows kept. Device (specified): remove a file from storage, rescan, row hidden and playlist entry retained; restore file, rescan, visible again |
 | Edge cases | MediaStore not yet populated (zero rows); external volume unmounted; scan cancelled mid-way; permission revoked mid-scan; song playing when removed (playback must not crash; **[C.1]**); duplicate files; ids changing after rescan (Q-6) |
@@ -137,13 +137,13 @@ The owner's order (Stage D §7) is kept. Items marked **[C.1]** cannot start unt
 
 | Step | Work | Depends on | Gate |
 |---|---|---|---|
-| 0a | Owner confirms Q-9 (Phase 2 identity timing), Q-10 (minSdk gating) | Owner | None |
+| 0a | Owner confirms Q-13 (C.1 gate scope), Q-9 (Phase 2 identity timing), Q-10 (minSdk gating) | Owner | None |
 | 0b | minSdk 26 PR (§1.8) and identity Phase 1 (§1.1) | 0a | Q-10 (C.1 wording) |
-| 1 | Design and theme foundation (§1.3): precedence, persistence, AMOLED, artwork fallback | 0b | Q-7, Q-8 for scope |
+| 1 | Design and theme foundation (§1.3): precedence, persistence, AMOLED, artwork fallback | Q-13 only. **Not** 0b (Stage D.1 correction: theme does not need minSdk) | Q-7, Q-8 resolved by D-V1 (not offered) |
 | 2 | Now Playing layout defects (chips for speed, queue, header, portrait and landscape) | 1 | None for layout; **[C.1]** for any playback change |
 | 3 | Five navigation destinations (§1.2) | 1, 2 | None for UI |
 | 4 | Search and History over existing data (§1.2, §1.7) | 3 | Q-1 |
-| 5 | Equaliser and sleep-timer UI (existing DSP and `SleepTimer`; S26–S27 and D-S1) | 2 | D-E1 (confirm DataStore for active state; already in use) |
+| 5 | Equaliser and sleep-timer UI (existing DSP and `SleepTimer`; S26–S27 and D-S1) | 2 | D-E1 (confirm DataStore for active state; already in use) **Stage D.1:** also gated by D-S1 (open in the register). |
 | 6 | Library reconciliation (§1.6) and metadata defects | Room migration plan | Q-5, Q-6 |
 | 7 | Playback-speed UI (§1.4) and play-count rule (§1.5) | 2, C.1 | **[C.1]** |
 | 8 | Verification across API 26 devices and the Mi A2 | 0b to 7 | Device availability |
@@ -213,6 +213,6 @@ All acceptance criteria are defined in `MACHA_OWNER_DECISION_FREEZE.md`. Summary
 - API 26 runtime: **no evidence**.
 - Library minSdk at pinned versions (Media3 1.4.1, Room 2.6.1, Coil 3.0.4, Haze 1.1.1): **not checked against POM files**.
 - Media3 default notification channel creation on API 26: **not verified**.
-- Whether `playback_speed` is global or per track: **confirm in code during implementation**.
-- Whether `HistoryEntities` already holds a play event sufficient for D-H1 without schema change: **confirm during implementation**.
+- Resolved (Stage D.1): `playback_speed` is global. One DataStore key, not keyed by track (`PlaybackSettingsStore.kt`).
+- Resolved (Stage D.1): `play_history` (song_id, played_at_ms, duration_ms holding listened ms, completed) can store a counted play without a schema change. Whether sub-threshold plays are written is an owner question (R-1).
 - Tests in §3: **specified, not run**.

@@ -140,4 +140,4 @@ Recorded in `MACHA_OWNER_DECISION_FREEZE.md`. These are not reopened here. Inter
 | D-M1 | Minimum Android API 26 (not applied in Stage D) | OWNER-APPROVED | freeze §8 |
 | C.1 | Closure | **NOT APPROVED** (unchanged) | freeze §13 |
 
-Still open after Stage D: D-H2 (repeat-one history), D-H3 (clear history keeps play counts), V-3 (light theme offered), Albums and Artists segments in Library, Phase 2 application ID timing, D-M1 gating wording, DEP-1, DEP-2, SRC-1 to SRC-7, LIC-1 to LIC-4. See freeze §11.
+Still open after Stage D (Stage D.1 added Q-13, the C.1 gate scope, and R-1): D-H2 (repeat-one history), D-H3 (clear history keeps play counts), V-3 (light theme offered), Albums and Artists segments in Library, Phase 2 application ID timing, D-M1 gating wording, DEP-1, DEP-2, SRC-1 to SRC-7, LIC-1 to LIC-4. See freeze §11.

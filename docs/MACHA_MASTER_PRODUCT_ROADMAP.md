@@ -247,9 +247,9 @@ Stage D froze seven owner decisions (`MACHA_OWNER_DECISION_FREEZE.md`) and wrote
 
 | Step | Work | Gate |
 |---|---|---|
-| 0a | Owner confirms Q-9 (application ID timing) and Q-10 (minSdk gating) | Owner |
+| 0a | Owner confirms Q-13 (C.1 gate scope), Q-9 (application ID timing) and Q-10 (minSdk gating) | Owner |
 | 0b | minSdk 26 PR and identity Phase 1 | Q-10 |
-| 1 | Design and theme foundation (D-V1/D-V2) | Q-7, Q-8 for scope |
+| 1 | Design and theme foundation (D-V1/D-V2) | Q-13 only (Stage D.1); Q-7 and Q-8 resolved by D-V1 |
 | 2 | Now Playing layout defects | **[C.1]** for playback changes |
 | 3 | Five navigation destinations (D-N1/D-N2) | None for UI |
 | 4 | Search and History over existing data | Q-1 |
