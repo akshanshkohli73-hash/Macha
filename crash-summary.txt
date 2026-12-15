@@ -1,0 +1,23 @@
+12-15 18:00:27.036  1919  1945 I ActivityManager: Done dumping
+12-15 18:00:27.059  2560  2571 I s.nexuslaunche: NativeAlloc concurrent copying GC freed 8211(480KB) AllocSpace objects, 12(540KB) LOS objects, 49% free, 3438KB/6876KB, paused 602us total 286.242ms
+12-15 18:00:27.080  1919  1945 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-15 18:00:27.080  1919  1945 E ActivityManager: PID: 2873
+12-15 18:00:27.080  1919  1945 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-15 18:00:27.080  1919  1945 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-15 18:00:27.080  1919  1945 E ActivityManager: CPU usage from 0ms to 7462ms later (2026-12-15 18:00:19.574 to 2026-12-15 18:00:27.036):
+12-15 18:00:27.080  1919  1945 E ActivityManager:   35% 1919/system_server: 8.2% user + 27% kernel / faults: 2713 minor 4 major
+12-15 18:00:27.080  1919  1945 E ActivityManager:   32% 2560/com.google.android.apps.nexuslauncher: 4.2% user + 28% kernel / faults: 12541 minor 36 major
+12-15 18:00:27.080  1919  1945 E ActivityManager:   28% 1709/android.hardware.graphics.composer@2.1-service: 0.4% user + 27% kernel / faults: 2 minor 127 major
+12-15 18:00:27.080  1919  1945 E ActivityManager:   18% 2873/com.google.android.googlequicksearchbox:search: 8.4% user + 10% kernel / faults: 8149 minor 112 major
+--
+12-15 18:00:40.925  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+12-15 18:00:40.926  1919  1945 I ActivityManager: Done dumping
+12-15 18:00:40.926  1919  1945 E ActivityManager: ANR in com.google.android.ims
+12-15 18:00:40.926  1919  1945 E ActivityManager: PID: 3545
+12-15 18:00:40.926  1919  1945 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-15 18:00:40.926  1919  1945 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-15 18:00:40.926  1919  1945 E ActivityManager: CPU usage from 12578ms to 0ms ago (2026-12-15 18:00:27.036 to 2026-12-15 18:00:39.613):
+12-15 18:00:40.926  1919  1945 E ActivityManager:   44% 1919/system_server: 10% user + 33% kernel / faults: 7202 minor 32 major
+12-15 18:00:40.926  1919  1945 E ActivityManager:   11% 2258/com.google.android.gms: 5.4% user + 5.8% kernel / faults: 12667 minor 58 major
+12-15 18:00:40.926  1919  1945 E ActivityManager:   11% 2062/com.google.android.gms.persistent: 5.1% user + 5.9% kernel / faults: 11054 minor 40 major
+12-15 18:00:40.926  1919  1945 E ActivityManager:   8.9% 2518/com.google.android.inputmethod.latin: 4.3% user + 4.5% kernel / faults: 7249 minor 4 major
