@@ -1,5 +1,7 @@
 # Macha Stage 1 plan: theme and design foundation
 
+> **Blocker resolution (2026-12-08).** T-1 and T-2 are answered by D-V1 and D-V2 (manual precedence, no automatic system dynamic colour, AMOLED included); see `MACHA_STAGE_1_BLOCKER_RESOLUTION.md` §3. T-3 is recommended as Settings → Appearance (§4 there). The environment is resolved: local Gradle cannot run in this sandbox, and the repository CI baseline on `6eaa1db` passed (§2 there). The M1 scope is in §6 there.
+
 **Status:** plan only. Documentation, Stage D.2 Part B.
 **Branch:** `arena/b20fd95b-macha`. **Base:** `d4cdfd3` (Stage D.2 closure).
 **Gate:** Q-13 is OWNER-APPROVED Option B. Stage 1 is independent UI and design work, so it is not C.1-gated. C.1 remains NOT APPROVED. Stage 1 must not touch playback, queue, database or scanner code.
