@@ -2,7 +2,7 @@
 
 > **Stage D correction (2026-12-08).** Seven owner decisions are frozen in `MACHA_OWNER_DECISION_FREEZE.md` (D-G8, D-N1/D-N2, D-V1/D-V2, D-P2, D-H1, D-GF, D-M1), with the implementation contract in `MACHA_IMPLEMENTATION_CONTRACT.md`. Where this document differs, the freeze governs. Superseded statements are marked inline and not deleted. **C.1 remains NOT APPROVED.**
 
-Status: **revised to the owner-approved direction (milestone D and its correction).** Planning only. No phase after M0 starts without owner approval. **C.1 is NOT APPROVED**, and C.1 closure is the first gate.
+Status: **revised to the owner-approved direction (milestone D and its correction).** Planning only. No phase after M0 starts without owner approval. **C.1 is NOT APPROVED**, and C.1 closure is the first gate. **Stage D.2:** the C.1 gate scope is OWNER-APPROVED Option B: C.1 gates playback-touching work only (freeze §13). The earlier "no feature implementation" wording is superseded for scope. C.1 approval is unchanged.
 
 Detailed tasks, dependencies and effort: `V1_IMPLEMENTATION_PLAN.md`. Scope and decisions: `V1_SCOPE_DECISIONS.md`. Product: `V1_PRODUCT_SPECIFICATION.md`.
 
@@ -19,7 +19,7 @@ Minimum Android version: **API 26** (target approved, not yet applied).
 
 | Gate | Status | Blocks |
 |---|---|---|
-| **G1: C.1 approval** (owner) | **NOT APPROVED** | All feature implementation **Stage D: remains NOT APPROVED.** |
+| **G1: C.1 approval** (owner) | **NOT APPROVED** | All feature implementation **Stage D: remains NOT APPROVED.** **Stage D.2:** scope narrowed by Q-13 Option B to playback-touching work. Approval still NOT given. |
 | **G2: minSdk 26 decision** (owner) | Approved as target; not applied | Removal of API 24–25 code; API 26 CI **Stage D: OWNER-APPROVED** (D-M1, API 26). Not applied in Stage D (freeze §8). |
 | **G3: Now Playing approval** (owner, D-N1) | Requirements documented; build gated | Lyrics tab, controls surface, like in Now Playing |
 | **G4: Navigation decision** (owner, D-N2) | Option B: standard bottom navigation with separate destinations (owner direction, Stage C); destination set open (N-1) | Any new screen **Stage D:** five destinations in order (D-N2; freeze §3). |
@@ -29,13 +29,13 @@ Minimum Android version: **API 26** (target approved, not yet applied).
 
 ## 3. Phases
 
-### Phase 0: C.1 closure (prerequisite)
+### Phase 0: C.1 closure (prerequisite) **Stage D.2:** prerequisite for playback-touching phases only (Option B).
 
 Close D2, D5, D6, D7, D8, D9, D10 and D15 with evidence, and make API 34 repeat runs stable. Commit and push the remediation work. Owner approves C.1.
 
 Exit: owner approval of C.1 (G1). Not an agent decision.
 
-### Phase 1: Foundation (after G1)
+### Phase 1: Foundation (after G1) **Stage D.2:** UI and design foundation may proceed without C.1 (Option B). Playback-touching foundation waits for G1.
 
 - minSdk 26 as a separate PR, with API 26 CI (M0.2–M0.3).
 - Room schema export, DAO tests, playback state for shuffle, repeat and speed, pitch fix, speed persistence (M1).
@@ -126,7 +126,7 @@ Each item has a stated blocker. None starts without its blocker resolved.
 ## 5. Dependency summary
 
 ```
-G1 C.1 ──► Phase 1 ──► Phase 2 ──┬──► Phase 3 (history)
+G1 C.1 ──► Phase 1 ──► Phase 2 ──┬──► Phase 3 (history) (Stage D.2: this gate applies to playback-touching phases only)
                                  ├──► Phase 4 (controls) ──► Phase 5 (Now Playing, G3)
                                  │                                  │
                                  ├──► Phase 6 (lyrics) ◄────────────┘ (tab)

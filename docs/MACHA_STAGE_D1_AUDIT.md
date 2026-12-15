@@ -1,6 +1,6 @@
 # Macha Stage D.1: freeze consistency audit
 
-Status: **audit record, documentation only.** Date: 2026-12-08. Branch `arena/b20fd95b-macha`. Audited commit: `6a21353` (Stage D). Scope: `MACHA_OWNER_DECISION_FREEZE.md`, `MACHA_IMPLEMENTATION_CONTRACT.md`, `MACHA_OWNER_DECISION_REGISTER.md`, `MACHA_MASTER_PRODUCT_ROADMAP.md`.
+Status: **audit record, documentation only.** Date: 2026-12-08. Branch `arena/b20fd95b-macha`. Audited commit: `6a21353` (Stage D). Scope: `MACHA_OWNER_DECISION_FREEZE.md`, `MACHA_IMPLEMENTATION_CONTRACT.md`, `MACHA_OWNER_DECISION_REGISTER.md`, `MACHA_MASTER_PRODUCT_ROADMAP.md`. **Stage D.2 update:** Q-13 is closed (OWNER-APPROVED Option B). Passages that describe Q-13 as open are superseded by freeze §13.
 
 **Restrictions honoured:** no Kotlin, Java, XML, Gradle, resource, schema or playback change; no APK build; no implementation; C.1 is **NOT APPROVED**; no owner approval is claimed or invented. Every source fact below was read in this audit. Nothing in this document is a test result.
 

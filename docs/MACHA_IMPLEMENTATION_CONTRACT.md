@@ -4,9 +4,21 @@ Status: **contract, documentation only.** Date: 2026-12-08. Branch `arena/b20fd9
 
 **No test in this document has passed.** "Specified" means a test is defined. "Run" means it was executed, and only then can evidence be recorded. Evidence columns are blank.
 
-**C.1 remains NOT APPROVED.** Items marked **[C.1]** are gated by C.1 closure as recorded in `MACHA_MASTER_PRODUCT_ROADMAP.md`.
+**C.1 remains NOT APPROVED.** Stage D.2 records the owner's Q-13 decision (Option B): C.1 gates playback-touching work only. Items marked **[C.1]** are the gated parts; their UI shells are not gated (§0 and freeze §13).
 
 Conventions: "current" means the repository at commit `2d9edcd`. Paths are relative to the repository root.
+
+---
+
+## 0. C.1 boundary (OWNER-APPROVED Option B)
+
+Authoritative text: `MACHA_OWNER_DECISION_FREEZE.md` §13. Summary:
+
+- **Allowed before C.1 approval:** visual design system and theme foundation; UI-only layout changes; navigation presentation and screen composition; accessibility, responsive layouts and polish; UI components that change no playback or database behaviour; theme preference persistence in its own store; read-only queries for UI; build and test changes that touch no playback code.
+- **Blocked until C.1 approval:** playback engine and MediaSession changes; queue, transport and playback state changes; playback speed and play-count logic; scanner and database reconciliation, Room schema and migrations, new write paths; changes to playback lifecycle, playback persistence or stability-sensitive logic.
+- **Isolation rule:** split a crossing task. Ship the UI part with inert state and callbacks. Put the gated logic in a separate change that waits for C.1. Never merge gated logic just to make UI compile.
+
+Items marked **[C.1]** below are the gated parts only. Their UI shells are not gated.
 
 ---
 
@@ -18,7 +30,7 @@ Conventions: "current" means the repository at commit `2d9edcd`. Paths are relat
 |---|---|
 | Verified current state | `applicationId` and namespace `com.luna.app` (`app/build.gradle.kts:10,14`); `app_name` "Luna" (`app/src/main/res/values/strings.xml:3`); introduced by commit `d2bd972` (renamed from `com.macha.app`, "Macha", in `f72c219`). Debug-key signed only; one debug pre-release (`luna-debug-latest.apk`). 127 files mention Luna; 6 files mention Macha (`git grep`). Lyrics user agent `Luna/0.1` (`core/lyrics/build.gradle.kts:17`). Notification icon `ic_stat_luna` (`C1_REMEDIATION_REPORT.md`) |
 | Required final state | Phase 1: all user-visible text, label, notification resource and lyrics user agent say Macha. Phase 2 (separate, approved): `applicationId` `com.macha.app`. Phase 3 (optional, not scheduled): Kotlin packages |
-| Modules | `:app` (manifest, `res/values`, `LunaApplication`/`MainActivity` class names are Kotlin, Phase 3); `:core:lyrics` (user agent); `:core:playback` (notification icon provider, `GlyphSmallIconProvider.kt`); docs |
+| Modules | `:app` (manifest, `res/values`, `LunaApplication`/`MainActivity` class names are Kotlin, Phase 3); `:core:lyrics` (user agent); `:core:playback` (notification icon provider, `GlyphSmallIconProvider.kt`); docs **Stage D.2:** the notification icon resource and its naming in `core/playback` are **[C.1]**. Strings, launcher label, UI text and the lyrics user agent are not gated. |
 | Persistence implications | Phase 1: none. Phase 2: **new application sandbox**; Room DB (`MusicDatabase` v1) and DataStore (`playback_speed`, `eq_state_v1`) are not migrated; user must reinstall; no in-app export exists. `allowBackup="false"` |
 | UI implications | Launcher label, About screen (V1-REC-6), splash text, notification title |
 | Tests | Unit: none needed. Instrumentation: update `AppIdentityEvidenceTest` expectations (specified). Device: launcher label reads "Macha" (manual, specified). Scan: no user-visible "Luna" (grep, specified) |
@@ -56,7 +68,7 @@ Acceptance: AC-N-01 to AC-N-07 (freeze §3.4).
 | UI implications | Settings → Appearance: Theme (Macha, AMOLED, Artwork), no dynamic colour opt-in in V1 (Q-7 resolved). Contrast must hold for all text and icons. Now Playing and mini player must follow the theme. Glass tier unchanged (BLUR only API 31+; reduce transparency forces opaque) |
 | Tests | Unit: precedence function (manual wins; artwork fallback; dynamic off by default) (specified). Unit: contrast ratio for each palette, computed (specified). Unit: `GlassTierPolicy` (existing test file to update for minSdk 26, §1.8). Instrumentation: theme persists across restart (specified). Device: API 26 and API 31+ default palette check (specified). Device: artwork extraction failure fallback (specified). Visual: screenshots per theme on each top-level screen (specified; reuse `GlassSurfaceScreenshotTest` pattern) |
 | Edge cases | Artwork missing; artwork decode error; extraction returns grey or near-black (fallback to Macha, specified); theme change during playback; system dark mode change while Macha dark is chosen (manual choice wins); reduce transparency enabled |
-| Dependencies | Settings screen (S-series). Coil artwork loading. minSdk 26 (remove API 24/25 branches) |
+| Dependencies | Settings screen (S-series). Coil artwork loading. minSdk is not required (Stage D.1 correction) |
 | Implementation order | **Stage 1** (design/theme foundation), before any screen work, because every later screen uses the palette |
 
 Acceptance: AC-V-01 to AC-V-08 (freeze §4.5).
@@ -124,7 +136,7 @@ Search and History are specified inside §1.2 and rely on §1.6 only for the mis
 | UI implications | None expected. Glass: API 26 to 30 use TONAL (no blur), which is already the case for 26 to 30 |
 | Tests | Lint with minSdk 26 (specified). Unit tests for `GlassTierPolicy` at 26, 30, 31 (specified). Instrumentation on API 26 device or emulator (specified; no evidence). Notification channel creation on API 26 (specified; **unverified** that Media3 creates it) |
 | Edge cases | `POST_NOTIFICATIONS` (API 33+ only, already guarded); `READ_EXTERNAL_STORAGE` for API 26 to 32; Media3 1.4.1 on API 26 (verify); Room 2.6.1 (verify); Haze 1.1.1 on API 26 (declared minSdk 21 per `GLASS_RENDERING.md`, verify) |
-| Dependencies | Gated by C.1 per D-M1 wording (Q-10, confirm). Should land as its own PR before feature work (recorded in `MACHA_COMPLETE_UI_ARCHITECTURE.md` §11) |
+| Dependencies | Not playback-touching under Q-13 Option B, so not C.1-gated. Q-10 wording still open. Dead-guard removal in `core/playback` is **[C.1]** and excluded from this PR |
 | Implementation order | First code PR, after the owner confirms Q-10 |
 
 Acceptance: AC-M-01 to AC-M-05 (freeze §8.4).
@@ -133,24 +145,24 @@ Acceptance: AC-M-01 to AC-M-05 (freeze §8.4).
 
 ## 2. Implementation sequence and dependencies
 
-The owner's order (Stage D §7) is kept. Items marked **[C.1]** cannot start until C.1 is closed.
+The owner's order (Stage D §7) is kept. Items marked **[C.1]** are playback-touching and cannot start until C.1 is closed (Q-13 Option B, §0). Their UI shells proceed.
 
 | Step | Work | Depends on | Gate |
 |---|---|---|---|
-| 0a | Owner confirms Q-13 (C.1 gate scope), Q-9 (Phase 2 identity timing), Q-10 (minSdk gating) | Owner | None |
-| 0b | minSdk 26 PR (§1.8) and identity Phase 1 (§1.1) | 0a | Q-10 (C.1 wording) |
-| 1 | Design and theme foundation (§1.3): precedence, persistence, AMOLED, artwork fallback | Q-13 only. **Not** 0b (Stage D.1 correction: theme does not need minSdk) | Q-7, Q-8 resolved by D-V1 (not offered) |
-| 2 | Now Playing layout defects (chips for speed, queue, header, portrait and landscape) | 1 | None for layout; **[C.1]** for any playback change |
-| 3 | Five navigation destinations (§1.2) | 1, 2 | None for UI |
-| 4 | Search and History over existing data (§1.2, §1.7) | 3 | Q-1 |
-| 5 | Equaliser and sleep-timer UI (existing DSP and `SleepTimer`; S26–S27 and D-S1) | 2 | D-E1 (confirm DataStore for active state; already in use) **Stage D.1:** also gated by D-S1 (open in the register). |
-| 6 | Library reconciliation (§1.6) and metadata defects | Room migration plan | Q-5, Q-6 |
+| 0a | Owner answers Q-9 (Phase 2 identity timing) and Q-10 (minSdk wording). Q-13 is approved (Option B) | Owner | None |
+| 0b | minSdk 26 PR (§1.8, build and tests only; excludes playback-module source) and identity Phase 1 (§1.1, strings and UI only) | 0a | Not C.1-gated (Option B). Q-10 wording open |
+| 1 | Design and theme foundation (§1.3): precedence, persistence, AMOLED, artwork fallback | None. Independent of 0b (theme does not need minSdk) | Not gated (Option B). Q-7 and Q-8 resolved by D-V1 |
+| 2 | Now Playing layout defects (responsive layout, chips, header, portrait and landscape) | 1 | Layout: not gated. Wiring of speed, transport or queue to the player: **[C.1]** |
+| 3 | Five navigation destinations (§1.2) | 1 | Not gated (navigation presentation) |
+| 4 | Search and History over existing data (§1.2, §1.7) | 3 | UI and read-only queries: not gated. Any write path or schema change: **[C.1]**. Segment question Q-1 |
+| 5 | Equaliser and sleep-timer UI (S26–S27, D-S1) | 2 | Screen shell: not gated. Wiring to DSP, EQ application or the sleep timer: **[C.1]**. D-E1 and D-S1 are open |
+| 6 | Library reconciliation (§1.6) and metadata defects | Owner-approved migration plan; Q-5, Q-6 | **[C.1]**: scanner and database reconciliation are blocked (Option B) |
 | 7 | Playback-speed UI (§1.4) and play-count rule (§1.5) | 2, C.1 | **[C.1]** |
 | 8 | Verification across API 26 devices and the Mi A2 | 0b to 7 | Device availability |
 
 Notes:
-- Stage 6 (Room migration) must not be merged in the same PR as Stage 7 (playback). Keeping them apart limits the review surface and the C.1 gate.
-- Stage 5 (EQ and sleep-timer UI) does not touch playback logic, but the sleep-timer control runs in the service: treat as **[C.1]** if the service changes.
+- Stage 6 (Room migration) must not be merged in the same PR as Stage 7 (playback). Both are **[C.1]** under Option B, because scanner and database reconciliation are blocked.
+- Stage 5 (EQ and sleep-timer UI): the screen shell is not gated. Wiring it to the DSP or the sleep timer changes playback, so that part is **[C.1]** and must be split out (§0 isolation rule).
 - Dependency map (summary): theme (1) before screens (2–5); navigation (3) before Search and History (4); Room migration (6) before missing-song filters in Search and History; C.1 before any service change (5 if service-touching, 7).
 
 ## 3. Traceability matrix

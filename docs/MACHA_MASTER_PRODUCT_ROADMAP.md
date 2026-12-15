@@ -21,8 +21,8 @@ This roadmap is intended to be the single plan for implementation. Features are 
 
 | Gate | Status | Effect on this roadmap |
 |---|---|---|
-| G1 / C.1 closure | **NOT APPROVED** | No feature implementation until closed (`MASTER_ROADMAP` G1). M2 and later are blocked |
-| G2 / D-M1 minSdk 26 | Approved as target; not applied | Separate PR after C.1 closure, before feature work (M1) |
+| G1 / C.1 closure | **NOT APPROVED** | No feature implementation until closed (`MASTER_ROADMAP` G1). M2 and later are blocked **Stage D.2: SUPERSEDED for scope.** Q-13 Option B: C.1 gates playback-touching work only. Independent UI and design work proceeds. M2 is no longer blocked as a whole. C.1 approval is unchanged. |
+| G2 / D-M1 minSdk 26 | Approved as target; not applied | Separate PR after C.1 closure, before feature work (M1) **Stage D.2:** under Q-13 Option B not C.1-gated. Q-10 wording still open. |
 | G3 / D-N1 Now Playing | Approved (owner direction; the shipped screen follows it) | Now Playing changes beyond the approved requirements need new approval |
 | G4 / D-N2 navigation | **Option B: standard bottom navigation with separate destinations** (owner direction, Stage C). Option A is not the decision | The number and identity of bottom destinations is an owner decision (N-1 in the register). Stage B's tab proposal is withdrawn **Stage D:** five destinations in order Library, Search, Playlists, History, Liked (D-N2; freeze §3). |
 | G5 / D-H1, D-H2, D-H3 history | D-H1 is a proposal (not approved); the shipped rule is transition-based | No change to counting until decided **Stage D: SUPERSEDED for D-H1.** D-H1 is OWNER-APPROVED (30 s or 50 %; freeze §6). D-H2 and D-H3 remain open. |
@@ -247,15 +247,15 @@ Stage D froze seven owner decisions (`MACHA_OWNER_DECISION_FREEZE.md`) and wrote
 
 | Step | Work | Gate |
 |---|---|---|
-| 0a | Owner confirms Q-13 (C.1 gate scope), Q-9 (application ID timing) and Q-10 (minSdk gating) | Owner |
-| 0b | minSdk 26 PR and identity Phase 1 | Q-10 |
-| 1 | Design and theme foundation (D-V1/D-V2) | Q-13 only (Stage D.1); Q-7 and Q-8 resolved by D-V1 |
-| 2 | Now Playing layout defects | **[C.1]** for playback changes |
-| 3 | Five navigation destinations (D-N1/D-N2) | None for UI |
-| 4 | Search and History over existing data | Q-1 |
-| 5 | Equaliser and sleep-timer UI | D-E1 |
-| 6 | Library reconciliation and metadata defects (D-GF) | Room migration plan; Q-5, Q-6 |
+| 0a | Owner answers Q-9 (application ID timing) and Q-10 (minSdk wording). Q-13 approved (Option B) | Owner |
+| 0b | minSdk 26 PR (build and tests only) and identity Phase 1 (strings and UI only) | Not C.1-gated (Option B). Q-10 wording open |
+| 1 | Design and theme foundation (D-V1/D-V2) | Not gated (Option B). Independent of 0b. Q-7 and Q-8 resolved by D-V1 |
+| 2 | Now Playing layout defects | Layout: not gated. Transport, queue and speed wiring: **[C.1]** |
+| 3 | Five navigation destinations (D-N1/D-N2) | Not gated (navigation presentation) |
+| 4 | Search and History over existing data | UI and read-only queries: not gated. Write paths: **[C.1]**. Q-1 for segments |
+| 5 | Equaliser and sleep-timer UI | Screen shell: not gated. Wiring to DSP or sleep timer: **[C.1]**. D-E1 and D-S1 open |
+| 6 | Library reconciliation and metadata defects (D-GF) | **[C.1]**: scanner and database reconciliation are blocked (Option B). Room migration plan; Q-5, Q-6 |
 | 7 | Playback speed (D-P2) and play-count rule (D-H1) | **[C.1]** |
 | 8 | Verification across API 26 devices and Mi A2 | Device evidence |
 
-**C.1 remains NOT APPROVED.** No roadmap row is marked done by Stage D. No test in Stage D has passed.
+**C.1 remains NOT APPROVED.** Stage D.2 records Q-13 as OWNER-APPROVED Option B (freeze §13). No roadmap row is marked done by Stage D. No test in Stage D has passed.

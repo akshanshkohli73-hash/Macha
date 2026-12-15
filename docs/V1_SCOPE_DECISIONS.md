@@ -15,7 +15,7 @@ Status: decisions log for the V1 specification. Each row says who decided, what 
 | OD-5 | Minimum Android version target: **API 26** | Owner, milestone D brief | Not yet applied. `minSdk` is still 24 **Stage D:** D-M1 OWNER-APPROVED as API 26 (freeze §8). Not applied yet. |
 | OD-6 | No YouTube OAuth and no YouTube playlist screens in V1 | Owner, milestone D brief | Consistent with OD-3 |
 | OD-7 | Do not start FloatingNav, a redesigned Now Playing or a redesigned mini-player | Owner scope lock (earlier) | Requirements may be documented; builds stay gated |
-| OD-8 | C.1 remains NOT APPROVED. Feature implementation respects the C.1 gate | Owner, milestone D brief | No approval is given or implied |
+| OD-8 | C.1 remains NOT APPROVED. Feature implementation respects the C.1 gate | Owner, milestone D brief | No approval is given or implied **Stage D.2: CLARIFIED by Q-13 Option B (owner-approved).** The C.1 gate applies to playback-touching work. Independent UI and design work may proceed. C.1 itself stays NOT APPROVED. |
 | OD-9 | Metadata-only YouTube integration does **not** satisfy the InnerTube objective | Owner, correction | Recorded so it is not proposed as a substitute |
 
 ## 2. Decisions proposed for owner approval
@@ -39,7 +39,7 @@ These are recommendations. Each needs an explicit answer before its feature is b
 | D-S1 | Sleep timer UI | Recommended in V1 Now Playing overflow menu | Not in the six approved features |
 | D-S2 | Navidrome/Subsonic in V1 | Recommended as V1 Stage B after F1–F6 acceptance | The product identity includes servers, but the six features do not |
 | D-S3 | Jellyfin in V1 | Stage B after Navidrome | Lower priority |
-| D-M1 | `minSdk` change timing | Apply after C.1 closure, as a separate PR, before feature work | Owner approval needed; `minSdk` change is restricted in this milestone **Stage D: OWNER-APPROVED** minSdk 26 (freeze §8). Application gated per freeze Q-10. |
+| D-M1 | `minSdk` change timing | Apply after C.1 closure, as a separate PR, before feature work | Owner approval needed; `minSdk` change is restricted in this milestone **Stage D: OWNER-APPROVED** minSdk 26 (freeze §8). Application gated per freeze Q-10. **Stage D.2:** Q-10 wording still open. Under Option B the change is not C.1-gated. |
 | D-G8 | Product identity | Macha (public, app, docs, UI). Application ID migration documented, not executed | OWNER-APPROVED (Stage D). Freeze §2 |
 | D-V1 / D-V2 | Visual theme | Artwork-derived and manual themes with precedence; Macha palette fallback; AMOLED dark option; no automatic Android dynamic colour | OWNER-APPROVED (Stage D). Freeze §4 |
 | D-GF | Deleted files | Automatic removal only after a successful scan; no removal on failed, denied or partial scans | OWNER-APPROVED (Stage D). Freeze §7 |

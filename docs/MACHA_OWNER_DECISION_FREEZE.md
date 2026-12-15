@@ -4,7 +4,7 @@ Status: **frozen decisions, documentation only.** Date: 2026-12-08. Branch `aren
 
 This document records seven owner decisions made after Stage C and freezes them as the implementation contract. It is documentation only. No application source, Gradle file, Room schema, manifest, resource, playback code or APK was changed to produce it.
 
-**C.1 remains NOT APPROVED.** Nothing here approves C.1 on the owner's behalf. Playback-touching work (D-P2, D-H1, and any change to playback state) stays gated by C.1 as recorded in `MACHA_MASTER_PRODUCT_ROADMAP.md`.
+**C.1 remains NOT APPROVED.** Nothing here approves C.1 on the owner's behalf. Playback-touching work (D-P2, D-H1, and any change to playback state) stays gated by C.1 as recorded in `MACHA_MASTER_PRODUCT_ROADMAP.md`. **Stage D.2:** the C.1 gate scope is OWNER-APPROVED as Option B (freeze §13).
 
 ## 0. Rules for this freeze
 
@@ -312,7 +312,7 @@ Minimum Android API level is **26**.
 - **AC-M-05** No upgrade of unrelated dependencies (task constraint, D-M1 scope).
 
 ### 8.5 Gate
-Recorded wording of D-M1 says "apply after C.1 closure, as its own PR". **Interpretation (confirm):** the approved decision stands. The gating wording is a sequencing rule, and the owner should confirm whether it still applies (§11).
+Recorded wording of D-M1 says "apply after C.1 closure, as its own PR". **Interpretation (confirm):** the approved decision stands. The gating wording is a sequencing rule, and the owner should confirm whether it still applies (§11). **Stage D.2:** Q-13 Option B means the minSdk change is not playback-touching and is not gated by C.1. Q-10 remains open as a wording confirmation.
 
 ## 9. Package identity findings (summary, for D-G8)
 See §2. The application ID migration is **not executed**. Stage D changes no package name, namespace, manifest, Gradle identifier or signing setting.
@@ -342,7 +342,7 @@ These do not contradict the seven decisions. Each needs an owner answer before t
 | Q-7 | Is Android system dynamic colour offered at all as an explicit opt-in? | D-V1 | Not in V1 unless the owner asks |
 | Q-8 | Light theme offered to users (V-3)? | D-V1 | Not until every top-level screen is reviewed in light mode |
 | Q-9 | Phase 2 (applicationId) timing and acceptance of the uninstall and data-loss consequence | D-G8 | Before first public release, explicit approval |
-| Q-10 | Does the D-M1 "after C.1 closure" wording still gate the minSdk PR? | D-M1 | Yes, until C.1 is decided |
+| Q-10 | Does the D-M1 "after C.1 closure" wording still gate the minSdk PR? | D-M1 | Yes, until C.1 is decided **Stage D.2:** under Q-13 Option B the change is not C.1-gated. Owner wording confirmation still open. |
 | Q-11 | DEP-1 unused dependencies (`shimmer`, `reorderable`, `material3-adaptive-navigation-suite`) | none | Owner decision (unchanged) |
 | Q-12 | DEP-2 encrypted credential storage before M5 | none | Owner decision (unchanged) |
 
@@ -351,7 +351,7 @@ These do not contradict the seven decisions. Each needs an owner answer before t
 | ID | Question | Status | Blocks |
 |---|---|---|---|
 | R-1 | History shows only counted plays, or every play (D-H1 consistency) | Owner decision (audit §3.5) | History content |
-| Q-13 | Does the C.1 gate cover all feature implementation (OD-8, roadmap G1) or only playback-touching work (Stage D brief)? | **Owner decision, unresolved** | Start of any implementation (audit §10) |
+| Q-13 | C.1 gate scope | **OWNER-APPROVED: Option B (Stage D.2).** C.1 gates playback-touching work only; independent UI and design work may proceed. See §13 | Closed |
 | D-E1 | EQ persistence store (open in register) | Owner decision | Stage 5 |
 | D-S1 | Sleep-timer UI in the Now Playing overflow (open in register) | Owner decision | Stage 5 |
 
@@ -370,8 +370,39 @@ Each item below is marked superseded in the named document. No history is delete
 | D-M1 minSdk | Approved target, not applied | **Decided: API 26 (applied later, not in Stage D)** | Register; roadmap; §8 |
 | D-N2 conflict (A vs B) | Recorded conflict | **Resolved: Option B, five destinations** | `V1_SCOPE_DECISIONS.md` D-N2 row |
 
-## 13. C.1 status
-**C.1 remains NOT APPROVED.** Stage D does not approve it. Playback-touching work (speed, play count, service changes, Android Auto) is gated under every reading. Whether non-playback feature work is gated is **open (Q-13)**: OD-8 and roadmap G1 gate all feature implementation, while the Stage D brief gated only playback-touching work. Until Q-13 is answered, treat feature implementation as gated (audit §10, §12).
+## 13. C.1 status and gate boundary (OWNER-APPROVED Option B, Stage D.2)
+
+**C.1 remains NOT APPROVED.** Nothing in Stage D.2 approves it, and no owner approval of C.1 is implied.
+
+**Q-13 (C.1 gate scope): OWNER-APPROVED, Option B.** C.1 gates playback-touching work only. Independent UI and design work may proceed. This is the authoritative boundary. The earlier wording "all feature implementation" (OD-8 as first recorded, roadmap G1) is superseded for scope only. C.1 approval itself is unchanged.
+
+**Allowed before C.1 approval**
+- Visual design system and theme foundation (palette, typography, tokens, components).
+- UI-only layout changes, including responsive portrait and landscape layouts that change no behaviour.
+- Navigation presentation and independent screen composition.
+- Accessibility, responsive layouts and visual polish.
+- UI components that do not change playback or database behaviour.
+- Theme preference persistence in its own preference store (separate from playback settings and from Room). Stage 1 uses this.
+- Read-only queries used as UI data sources (for example Search and History display), provided they add no write path and no schema change.
+- Build configuration and tests that touch no playback code (for example the minSdk 26 PR, excluding playback-module source).
+- Documentation and device verification planning (roadmap M1).
+
+**Blocked until C.1 approval**
+- Playback engine and MediaSession changes, including notification and session code in `core/playback`.
+- Queue, transport and playback state changes, including wiring of transport, queue or speed controls to the player.
+- Playback speed and play-count logic.
+- Scanner and database reconciliation, Room schema changes and migrations, and any new write path to the database.
+- Changes to playback lifecycle, playback persistence (queue, playback settings, play history writes) or other stability-sensitive logic.
+
+**Isolation rule.** When a task crosses the boundary, split it. The UI-only part is implemented first, using inert state and callbacks where the logic is not yet allowed. The gated logic goes into a separate change that waits for C.1 approval. Gated logic must never be merged to make UI work compile.
+
+**Clarifications recorded with Q-13 (interpretations, not new approvals)**
+- The minSdk 26 change is not playback-touching. Removing the dead `SDK_INT < O` guards in `core/playback` (`GlyphSmallIconProvider.kt`) is a playback-module source change, so it stays out of the minSdk PR and is gated.
+- Identity Phase 1: strings, launcher label, UI text and the lyrics user agent are allowed. The notification icon resource and its naming in `core/playback` are gated.
+- Q-10 (wording of "apply after C.1 closure" for D-M1) remains an owner wording confirmation. Under Option B the change is not C.1-gated.
+- Q-9 (Phase 2 application-ID timing) remains open and is unaffected.
+
+**Compliance of other items with this boundary is verified in `MACHA_STAGE_D1_AUDIT.md` §11 and the implementation contract §0.**
 
 ## 14. Unverifiable items at this stage
 - Mi A2 behaviour of any change in this document: **not verified**. The device's Android version must be recorded (`adb shell getprop ro.build.version.sdk`) before any claim.
