@@ -1,5 +1,8 @@
 # Macha complete UI architecture (Stage B)
 
+> **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
+
+
 Status: specification. No application source, Gradle file, database schema or playback code was changed to produce this document. C.1 remains NOT APPROVED. This document does not authorise a build; builds are gated as described in §3.
 
 Companion documents (same stage):
@@ -217,7 +220,7 @@ Stage A (`UI_SCREEN_REDESIGN_PLAN.md`, `UI_IMPLEMENTATION_ROADMAP.md`) should be
 | OD-7 scope lock | `V1_SCOPE_DECISIONS.md` §1 | "Do not start FloatingNav, a redesigned Now Playing or a redesigned mini-player." Requirements may be documented; builds stay gated |
 | Build gate | `V1_SCOPE_DECISIONS.md` (list before §3) | No build of Now Playing, mini-player, FloatingNav or top-level navigation without recorded owner approval |
 | D-N1 | Now Playing approval | Approved by the owner (the earlier UI Phase 1 brief asked for the D-N1 implementation). The redesign of Now Playing therefore needs a **new** approval for changes beyond D-N1 |
-| D-N2 | Top-level navigation | Open (see G-1). The redesign proposes an option; the owner confirms |
+| D-N2 | Top-level navigation | Option B (owner direction, Stage C). Destination set open (N-1) | Conflict recorded in `V1_SCOPE_DECISIONS.md` (Stage C correction) |
 | D-M1 / OD-5 | minSdk 26 | Apply after C.1 closure, as a separate PR, before feature work |
 | C.1 | Owner only | NOT APPROVED. Stability work (`docs/C1_*`) stays separate from this redesign |
 | D-L1 | Remote lyrics default | Off by default, opt-in in Settings. Requires a Settings toggle |
@@ -235,9 +238,9 @@ Rule for this redesign: **specification is allowed now; building any redesigned 
 
 ### 4.1 Principles
 
-1. One primary surface for the library, not a bottom bar of equal destinations, so Macha does not drift toward FloatingNav (OD-7). This follows the recorded recommendation (D-N2 Option A).
+1. Option B (owner direction, Stage C): standard bottom navigation with separate destinations. The earlier tab proposal in this section is withdrawn. The destination set is owner decision N-1.
 2. Now Playing stays an overlay opened from the mini player (D-N1). It gains a real shared-element transition.
-3. Search and Settings are reached from the top app bar, not from tabs.
+3. Settings is reached from the top app bar. Search is a bottom destination or a top-bar action (N-1).
 4. Every destination is reachable without a bottom bar, and every back gesture returns to the previous surface.
 
 ### 4.2 Proposed structure (for owner confirmation)
@@ -274,12 +277,12 @@ flowchart TD
   NPO --> ADDPL[Add to playlist sheet]
 ```
 
-Proposed top-level tabs: **Home · Songs · Liked · Playlists · History**. Albums and Artists are segments of the Songs tab, so the tab row stays five entries wide on a phone.
+Candidate bottom destinations for owner decision N-1 (recommended): **Library (Songs, Albums, Artists segments) · Search · Playlists · History · Liked**. The shipped set is Library, Liked, Playlists.
 
 Trade-offs:
-- The shipped bottom bar (three destinations) would be removed. That is a visible change to the current layout and to `NavigationInsetDeviceTest`, and it must be approved (G-1).
-- Home is a new surface (specified as S02 in `MACHA_SCREEN_BY_SCREEN_SPEC.md`). If the owner prefers the D-N2 list exactly (Songs, Liked, Playlists, History), Home can be removed and the Songs tab becomes the default.
-- Search in the top bar keeps the tab row free for the five destinations.
+- Option B keeps the bottom bar. What changes is the destination set (N-1), not the bar itself.
+- Home is not in the candidate set. If the owner wants a Home surface, it is a destination (N-1) or a Library segment.
+- Search may be a bottom destination or a top-bar action (N-1).
 
 **Owner decision N-1:** adopt the structure above, or the D-N2 list exactly, or keep the shipped three-destination bottom bar. Recommended: the structure above.
 
@@ -287,7 +290,7 @@ Trade-offs:
 
 | Transition | Proposed behaviour | Reduce motion |
 |---|---|---|
-| Tab change | Cross-fade content, 200 ms | Instant |
+| Bottom destination change | Cross-fade content, 200 ms | Instant |
 | Library to detail (album, artist, playlist) | Horizontal slide, 300 ms (`LunaMotion.SCREEN_MS`) | Fade, 150 ms |
 | Mini player to Now Playing | Container transform from the mini-player bounds to full screen, artwork shared element, 320 ms | Fade, 150 ms |
 | Now Playing to mini player | Reverse container transform, 280 ms. Also on swipe-down gesture (a supplement to the back button) | Fade |
@@ -301,7 +304,7 @@ Current behaviour: no transitions at all (§1.2). Every transition above is a ch
 1. Overlays (sheets, dialogs) close first.
 2. Now Playing closes to the mini player.
 3. Detail screens return to their list, keeping the list's scroll position and tab.
-4. Top-level tabs: back from a non-default tab goes to Home. Back from Home exits the app.
+4. Bottom destinations: back from a non-default destination returns to the default destination (Library). Back from Library exits the app.
 
 This matches the current `BackHandler` behaviour for Now Playing and playlist detail, and extends it.
 
@@ -311,7 +314,7 @@ This matches the current `BackHandler` behaviour for Now Playing and playlist de
 
 | ID | Decision | Recommendation | Evidence |
 |---|---|---|---|
-| N-1 | Top-level navigation (see §4.2) | Recommended structure in §4.2 | D-N2 recorded as open; shipped option differs (G-1) |
+| N-1 | Bottom destination set (Option B; see §4.2) | Recommended set in §4.2 | Owner decision |
 | V-1 | Brand palette versus Android 12+ dynamic colour | Default to the Macha seed palette. Offer dynamic colour as a setting | I-1: the seed is invisible on API 31+ |
 | V-2 | AMOLED true-black dark theme | Add `Black` as a dark variant (surface `#000000`). Keep `#0E0E12` as default | Current dark surface is not black |
 | P-1 | Speed steps | 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2× (see §5.3) | D-P2 recommends 0.5–2.0 in 0.25 steps; code has 0.75–2 |

@@ -1,5 +1,8 @@
 # Macha UI implementation roadmap (Stage B)
 
+> **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
+
+
 Status: plan only. Nothing in this document is approved for build by itself. Each stage has a gate (§2). No stage is a single large rewrite commit; every stage is split into small pull requests, each with its own tests and screenshots.
 
 Stage numbers match `MACHA_SCREEN_BY_SCREEN_SPEC.md` (the "Stage" column).
@@ -108,7 +111,7 @@ Each stage: **Scope · Reuse · Backend work · Risks · Tests · Evidence · Ac
 - **Tests:** unit: shelf builder, day grouping across midnight, album and artist filters with null ids; device: tab order and back, album opens and plays, Play next and Add to queue change queue order, history shows a played song, empty states.
 - **Evidence:** screenshots of Home (empty and populated), Albums grid, album detail, artists, history, song sheet, phone and tablet.
 - **Acceptance:** AC-NAV-01 to AC-NAV-03; AC-LIB-04 to AC-LIB-07.
-- **Gate:** G-C (N-1 approved). If N-1 is not approved, keep the three-tab bar and add Albums and Artists as segments of Library only.
+- **Gate:** G-C (N-1 approved). If N-1 is not approved, keep the shipped three-destination bottom bar (Option B) and add Albums and Artists as segments of Library only.
 
 ### Stage 5 — Local search
 

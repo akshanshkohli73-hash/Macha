@@ -1,5 +1,8 @@
 # Macha screen-by-screen specification
 
+> **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
+
+
 Status: specification (Stage B). Nothing here is built. Each screen is gated as described in `MACHA_COMPLETE_UI_ARCHITECTURE.md` §3.
 
 Read with: `MACHA_COMPLETE_UI_ARCHITECTURE.md` (current code, navigation, decisions N-1 and others), `MACHA_VISUAL_DESIGN_SYSTEM.md` (tokens and components), `MACHA_UI_FEATURE_GAP_ANALYSIS.md` (feature status), `MACHA_UI_IMPLEMENTATION_ROADMAP.md` (stage each screen belongs to).
@@ -67,14 +70,14 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 ### S01 Application shell and navigation
 
 1. **Purpose.** Host every top-level destination and overlay, and keep the mini player and system bars correct.
-2. **Layout.** Top app bar with the section title, a search icon and a settings icon (Library destinations). A tab row below the app bar for the five top-level destinations (N-1). The mini player sits above the bottom system inset. No bottom bar under the proposed structure.
-3. **Components.** `LunaAppScaffold` (new, wraps `Scaffold`), `LunaTopBar` (new), `LunaTabRow` (new, scrollable), `LunaMiniPlayer` (exists), `NowPlayingOverlay` (exists as `NowPlayingRoute`, gains transition).
-4. **Entry and exit.** Launch opens Home (or the last tab, saved). Exit with back from Home.
-5. **Interactions.** Tap a tab to switch. Swipe horizontally between tabs (optional, after tabs are stable). Long-press a tab is not used.
+2. **Layout.** Top app bar with the section title, a search icon and a settings icon (Library destinations). Bottom navigation bar with separate destinations (Option B). The candidate destination set is owner decision N-1 (recommended: Library, Search, Playlists, History, Liked). The mini player sits above the bottom bar and the system inset.
+3. **Components.** `LunaAppScaffold` (new, wraps `Scaffold`), `LunaTopBar` (new), `LunaNavigationBar` (existing `NavigationBar`, extended), `LunaMiniPlayer` (exists), `NowPlayingOverlay` (exists as `NowPlayingRoute`, gains transition).
+4. **Entry and exit.** Launch opens the default destination (or the last one, saved). Exit with back from the default destination.
+5. **Interactions.** Tap a destination to switch. Horizontal swipe between destinations is not part of v1.
 6. **Loading.** The shell renders immediately. Each destination shows its own loading state (`LunaLoadingBlock`).
 7. **Empty.** Not applicable to the shell.
 8. **Error.** A failed destination shows its own error state. The shell never blanks.
-9. **Accessibility.** Tabs use `Role.Tab` with selected state. The top bar actions have labels ("Search", "Settings"). Focus order: top bar, tabs, content, mini player.
+9. **Accessibility.** Destinations use the navigation bar semantics with a selected state. The top bar actions have labels ("Search", "Settings"). Focus order: top bar, content, mini player, bottom bar.
 10. **Small and landscape.** Tabs scroll horizontally on phones. Tablets show the same tabs with a wider row. Landscape keeps the tab row and moves the mini player to the bottom inset.
 11. **Backend (existing).** `LunaTab` enum, `openPlaylistId` state, `nowPlayingOpen` state, `miniClearance` calculation.
 12. **Backend (missing).** Remember last tab and scroll position (a small DataStore key, a new key in an existing store pattern; no schema change).
@@ -85,7 +88,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 1. **Purpose.** Start page. Show what to play now, from the user's own library. It is a dashboard of shelves, not a feed.
 2. **Layout.** Vertical list of shelves. Each shelf: section header with "See all", then a horizontal row of cards (album or song). Shelves, in order: Continue (last played, one large card), Recently played (S16), Recently added (S17), Most played, Liked (first 10), Playlists (first 6), Albums (first 10).
 3. **Components.** `LunaSectionHeader` (exists, extend with action), `LunaShelf` (new), `LunaAlbumCard` (new), `LunaSongCard` (new), `LunaMiniPlayer` clearance.
-4. **Entry and exit.** Default top-level tab. Exits to S03, S04, S08, S09, S16, S17, S05, S10, or Now Playing from a card.
+4. **Entry and exit.** A candidate destination (N-1), or a Library segment.
 5. **Interactions.** Tap a song card plays from the shelf (with that shelf as the queue). Tap an album card opens S05. Long-press a card opens S14. "See all" opens the matching destination.
 6. **Loading.** Shelf-level skeletons (`LunaLoadingBlock`) with the same heights as the cards, so content does not jump.
 7. **Empty.** A new user (no plays, no likes) sees a single empty state: "Your library is ready. Play a song to start" with a Play button that plays the first song in Songs. A shelf with no content is hidden, never shown empty.
@@ -101,7 +104,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 1. **Purpose.** The complete local library. Default list for finding and playing a song.
 2. **Layout.** Segmented control at the top: Songs · Albums · Artists (Albums and Artists are S04 and S06). Below: sort and filter row (Sort: Title, Artist, Album, Recently added, Most played; Filter: Liked only). Then the list.
 3. **Components.** `LunaSegmentedControl` (new), `LunaSortFilterRow` (new), `LunaSongRow` (extract from `SongRow`), `LunaSectionHeader` (letter index headers when sorted by title).
-4. **Entry and exit.** From S01 Songs tab. Tap a row plays from that position in the visible list. Exit to Now Playing or S14.
+4. **Entry and exit.** From the Library destination (Songs segment).
 5. **Interactions.** Tap a row to play. Tap the trailing more button to open S14. Long-press opens S14. Swipe a row (later, S01 gesture rule) to add to queue. Pull to rescan (S18).
 6. **Loading.** First scan: a list of `LunaLoadingBlock` rows with a "Reading your music…" line. Subsequent: the existing list stays, with a thin progress line.
 7. **Empty.** No permission: S35 prompt. Permission granted and no files: "No music found on this device" with "Scan again" and a hint about where audio files must be.
@@ -185,7 +188,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 1. **Purpose.** The user's favourites, in one place.
 2. **Layout.** Header with count ("12 songs") and Play, Shuffle. Then the list of liked songs.
 3. **Components.** `LunaSectionHeader` (exists), `LunaActionRow`, `LunaSongRow`.
-4. **Entry and exit.** Top-level tab (N-1) or the Home shelf. Exit to Now Playing or S14.
+4. **Entry and exit.** Bottom destination or Library segment (N-1), or a Home shelf.
 5. **Interactions.** Tap plays from that position. Like button on the row unlikes, with the row removed on confirm-free animation (matches existing behaviour). Play, Shuffle use the liked list.
 6. **Loading.** Row skeletons.
 7. **Empty.** Exists: "No liked songs yet" with the hint to like a song from the Now Playing screen or a song's menu.
@@ -201,7 +204,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 1. **Purpose.** All playlists, with create.
 2. **Layout.** List of playlist rows: cover (first song's artwork, or a placeholder), name, song count. A "New playlist" action at the top.
 3. **Components.** `LunaPlaylistRow` (new), `LunaArtwork`, `LunaButton` (primary, for New playlist).
-4. **Entry and exit.** Top-level tab. Tap opens S10. Exit to S11 or back.
+4. **Entry and exit.** Playlists destination. Tap opens S10.
 5. **Interactions.** Tap opens detail. Long-press opens playlist actions (play, rename, delete).
 6. **Loading.** Row skeletons.
 7. **Empty.** Exists: "No playlists yet" with "New playlist".
@@ -321,7 +324,7 @@ Priority: **P0** fix before the physical-device verification build; **P1** Stage
 1. **Purpose.** A list of what the user played, with times.
 2. **Layout.** Grouped by day ("Today", "Yesterday", date). Each row: artwork, title, artist, time, and a "completed" marker if the play finished. Header action: Clear history.
 3. **Components.** `LunaSectionHeader` (date groups), `LunaSongRow` with a trailing time label, `LunaConfirmDialog` (S36).
-4. **Entry and exit.** From the top-level History tab (N-1) or the Home shelf "See all". Back to origin.
+4. **Entry and exit.** From the History destination (N-1)
 5. **Interactions.** Tap plays the song. Clear history asks for confirmation. Clear removes history rows only; play counts stay (D-H3 recommendation; owner must confirm).
 6. **Loading.** Row skeletons.
 7. **Empty.** "Nothing played yet. Songs you play will appear here."

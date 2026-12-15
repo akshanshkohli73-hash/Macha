@@ -20,7 +20,7 @@ Minimum Android version: **API 26** (target approved, not yet applied).
 | **G1: C.1 approval** (owner) | **NOT APPROVED** | All feature implementation |
 | **G2: minSdk 26 decision** (owner) | Approved as target; not applied | Removal of API 24–25 code; API 26 CI |
 | **G3: Now Playing approval** (owner, D-N1) | Requirements documented; build gated | Lyrics tab, controls surface, like in Now Playing |
-| **G4: Navigation decision** (owner, D-N2) | Recommended: tabs inside Library | Any new screen |
+| **G4: Navigation decision** (owner, D-N2) | Option B: standard bottom navigation with separate destinations (owner direction, Stage C); destination set open (N-1) | Any new screen |
 | **G5: History and lyrics policy** (owner, D-H*, D-L*) | Recommended defaults documented | F3 and F5 behaviour |
 | **G6: Compliance wording** (owner, D-C1) | Recommended amendment to `COMPLIANCE.md` §5.2 | Any login-based source |
 | **G7: Legitimate route for InnerTube / JioSaavn** (owner) | None available | Any YouTube or JioSaavn playback code |

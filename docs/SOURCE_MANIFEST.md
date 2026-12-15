@@ -8,6 +8,8 @@ Licence of all adapted code here: **GPL-3.0** (Vivi Music). Luna is GPL-3.0-or-l
 
 ## Adapted files
 
+Correction (Stage C): entry 2 (`MiniPlayerSwipe.kt`) is idea-level inspiration, not an adaptation. The file header says so, and its code is Luna's own. Entry 1 (`LunaMiniPlayer.kt`) is the only adapted file. The statement in this manifest that the mini-player tap is not wired was not present in this file; the stale row was in `UI_AUDIT.md` and is corrected there.
+
 ### 1. `core/design-system/src/main/kotlin/com/luna/core/designsystem/components/LunaMiniPlayer.kt`
 
 | Field | Value |

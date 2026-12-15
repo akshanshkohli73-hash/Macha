@@ -1,5 +1,8 @@
 # Macha visual design system (Stage B)
 
+> **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
+
+
 Status: specification. No token, colour or component in the repository is changed by this document. Values marked **current** were read from source. Values marked **proposed** need owner approval (decision IDs refer to `MACHA_COMPLETE_UI_ARCHITECTURE.md` §5).
 
 Scope of the redesign: visual only. It must not change playback, Room, DataStore keys, or navigation behaviour. Those are covered in the architecture document and the roadmap.
@@ -205,9 +208,9 @@ For each component: current status (verified), the proposed behaviour, and the R
 | Transport row (`LunaTransportRow`) | Inside Now Playing | Extract. Previous and next 48 dp, play or pause 72 dp (proposed, from 64) | Own |
 | Chip row (`LunaChipRow`) | Private `SpeedRow` in `NowPlayingScreen.kt` (line 420) | Generic selectable chip row, used by speed and search filters. Selected state is a filled chip plus check icon | Own |
 | Segmented control (`LunaSegmentedControl`) | None (tabs use `NavigationBar`) | Material 3 segmented button for Songs, Albums, Artists | Own |
-| Tab row (`LunaTabRow`) | None | Top-level tabs (N-1). Scrollable, underline indicator | Own |
+| Tab row (`LunaTabRow`) | None | Only for segment-level content (Songs, Albums, Artists) if needed. Not a top-level control under Option B | Own |
 | Top app bar (`LunaTopBar`) | None (text and icons inline) | Large title on top-level tabs, standard on detail, with search and settings icons on Library | Own |
-| Bottom nav | `NavigationBar` (3 items) | Replaced by tabs under N-1 (G-1) | Owner decision |
+| Bottom navigation | `NavigationBar` (3 items, Option B) | Kept. The destination set is owner decision N-1 | Own (existing) |
 | Dialog (`LunaDialog`) | `PlaylistNameDialog`, `ConfirmDialog` private | Extract. Material 3 AlertDialog, 560 dp max | Own |
 | Sheet (`LunaSheet`) | `SongActionsSheet` private | Extract. Material 3 ModalBottomSheet, drag handle, 560 dp max width on tablet | Own |
 | Sheet action (`LunaSheetAction`) | Inline | 56 dp row: icon, label, optional trailing | Own |
@@ -334,7 +337,7 @@ Support up to 200% font scale. At 200%, lists grow, Now Playing scrolls only in 
 | Dynamic colour off by default (V-1) | Visual | Changes what users see on Android 12+ |
 | Black theme option (V-2) | Visual | Settings-driven |
 | Speed chips to six (P-1) | Visual and policy | Policy change is UI only (`NowPlayingPolicy`) |
-| Tabs replace bottom bar (N-1) | Navigation (visual and behaviour) | Needs owner approval (G-1) |
+| Destination set of the bottom navigation (N-1) | Navigation (visual and behaviour) | Needs owner approval; the bar itself stays (Option B) |
 | Backdrop in Now Playing | Visual | Uses existing artwork data |
 | Motion tokens centralised | Code structure | No intended behaviour change |
 | Component extraction | Code structure | No visual change intended; verified by screenshots |

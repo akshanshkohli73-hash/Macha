@@ -50,7 +50,7 @@ Audit basis: branch `arena/b20fd95b-macha`, HEAD `800055f` (Milestone G report),
 |---|---|---|---|---|
 | Show current track, play/pause, previous, next | COMPLETE | `MiniPlayerDeviceTest.miniPlayerShowsRealPlaybackAndSkipsTracks`. | | `core/design-system/.../LunaMiniPlayer.kt`, `ui/MiniPlayer.kt` |
 | Swipe to skip | COMPLETE | `MiniPlayerGestureFramesTest` (swipe frames on API 34, listed in `docs/MILESTONE_G_REPORT.md`). | Continuous motion not recorded. | `MiniPlayerSwipe.kt` |
-| Tap to open Now Playing | NOT IMPLEMENTED (added in this phase) | The mini player had no open action. | Addressed in phase 1B. | `LunaMiniPlayer.kt` |
+| Tap to open Now Playing | COMPLETE (corrected in Stage C) | Device test `miniPlayerTapOpensNowPlayingAndBackClosesIt`, CI run 49559690744 on `4721e2c`. | Earlier entry was stale. | `LunaMiniPlayer.kt`, `ui/MiniPlayer.kt` |
 
 ## Now Playing (D-N1, approved)
 

@@ -18,8 +18,8 @@ Luna is published under **GNU GPL v3.0-or-later**. Rationale:
   from, (b) guarantee the same freedoms to downstream users, and (c) align with our privacy-first,
   no-monetization stance.
 
-## 3. No code copying — clean-room approach
-- Every module is written from scratch against public Android/AndroidX/Media3 APIs and our own
+## 3. Code adaptation rule (corrected in Stage C)
+- Code may be adapted only from a GPL-3.0-compatible source, with its original header kept, an entry in `docs/SOURCE_MANIFEST.md`, and a credit in `NOTICE.md`. Each adapted file records its upstream commit. Re-implementing an idea from a description is preferred where it is enough. Most modules are written from scratch against public Android/AndroidX/Media3 APIs and our own research notes. Where a pattern is clearly superior (e.g., Echo's pure `dsp-core` + tested `AudioProcessor`s), we **re-implement the idea** in our own code and architecture, not copy files.
   research notes. Where a pattern is clearly superior (e.g., Echo's pure `dsp-core` + tested
   `AudioProcessor`s), we **re-implement the idea** in our own code and architecture, not copy files.
 - We do **not** import `.git` history, proprietary assets, or prebuilt `jniLibs` from the references.

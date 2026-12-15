@@ -32,7 +32,7 @@ These are recommendations. Each needs an explicit answer before its feature is b
 | D-L1 | LRCLIB remote lookup default | **Off** by default, opt-in in Settings | Privacy default. Sends title and artist to a third party |
 | D-L2 | Negative lyric cache duration | 7 days | Product choice |
 | D-N1 | Now Playing build approval | Approve the requirements in `V1_UI_ARCHITECTURE.md` §5 before any build | Owner scope lock applies |
-| D-N2 | Top-level navigation | Option A: tabs inside Library (Songs, Liked, Playlists, History). Option B: a standard Material bottom bar. Recommended: **A** for V1 | A bottom bar is close to the FloatingNav the owner locked out, so the owner must choose |
+| D-N2 | Top-level navigation | Option A: tabs inside Library (Songs, Liked, Playlists, History). Option B: a standard Material bottom bar. Recommended: **A** for V1 (**superseded by owner direction, Stage C: Option B**; destination set open, see `MACHA_OWNER_DECISION_REGISTER.md` N-1) | A bottom bar is close to the FloatingNav the owner locked out, so the owner must choose |
 | D-N3 | Queue sheet | Included in V1 as part of playback controls | Adds a surface |
 | D-S1 | Sleep timer UI | Recommended in V1 Now Playing overflow menu | Not in the six approved features |
 | D-S2 | Navidrome/Subsonic in V1 | Recommended as V1 Stage B after F1–F6 acceptance | The product identity includes servers, but the six features do not |

@@ -1,5 +1,8 @@
 # Macha UI feature gap analysis (Stage B)
 
+> **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
+
+
 Status: specification. Statuses come from source (verified) unless marked NOT VERIFIED. "Working" means the UI calls a real backend function and a device or unit test covers it. "Interface without integration" means a control or screen exists but does not reach working behaviour; these must be fixed or hidden, never shipped as is.
 
 Legend: **Working** · **Partial** · **Not implemented** · **Backend only** (backend exists, no UI) · **Not verified**.

@@ -54,7 +54,7 @@ Six features are approved for V1. "Existing" means present in source. "Verified"
 | F3 | Listening history | `play_history` table, written from `incrementPlayCount` on each counted transition, `recentlyPlayed` and `mostPlayed` flows | No screen. Rows always have `duration_ms = 0` and `completed = false`. No threshold rule, no dedup, no clear action |
 | F4 | Playback controls: shuffle, repeat, speed | `setShuffle`, `setRepeat`, `setSpeed` in `PlaybackConnection`. `QueueEntity` stores repeat and shuffle | No UI. `PlaybackUiState` carries `speed` but not shuffle or repeat. Speed sets pitch with speed (see §5.4) |
 | F5 | Lyrics experience | `LyricsRepository` (cache, then providers, manual save), `LrcParser` (line and word timing), `LrcLibProvider`, `LyricTrack` active-line logic | No UI. One provider only. No negative cache. No remote-lookup setting |
-| F6 | Equalizer and audio settings | `DspController`, `ParametricEqProcessor` (in the renderer chain), `EqComposer`, bass boost, `EqPresets`, AutoEQ text parser and serialiser, `EqProfileDao` | No UI. EQ state is in memory only and resets on process death. `EqProfileDao` is not wired to `DspController` |
+| F6 | Equalizer and audio settings | `DspController`, `ParametricEqProcessor` (in the renderer chain), `EqComposer`, bass boost, `EqPresets`, AutoEQ text parser and serialiser, `EqProfileDao` | No UI. EQ state persists in DataStore (`eq_state_v1`) and the service restores it (corrected in Stage C; see `DspSettingsStore.kt`, `LunaPlaybackService.kt`). `EqProfileDao` is not referenced by `DspController` or any UI (named profiles not wired) |
 
 Supporting surface, required by F1–F6 and therefore in V1:
 

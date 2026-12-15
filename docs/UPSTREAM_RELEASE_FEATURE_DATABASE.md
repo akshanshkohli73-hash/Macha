@@ -1,0 +1,195 @@
+# Upstream release and tag database (Vivi Music, Echo Music, Mochy Music)
+
+Status: research record, generated 2026-12 from the local full-history clones and the GitHub releases API. No upstream code was copied or built. Release assets (APK files) were **not downloaded or installed**; only their names are listed.
+
+## How this was produced
+
+- Tags and tag commits: `git for-each-ref refs/tags` on full-history clones (`git fetch --unshallow --tags`). Annotated tags show the peeled commit SHA.
+- Releases, notes and asset names: `gh api repos/<owner>/<repo>/releases` (all pages).
+- Notes excerpts are copied from the release body, with HTML, Markdown links, images and URLs removed and `|` replaced by `/`. They are excerpts, not summaries. Read the full note on GitHub for detail.
+- The "Date (tag)" column is the git tag creation date. Where it is after the session date (2026-12-08), it is flagged with ⚠. Those dates cannot be reconciled with the session clock and are reported as the repository states them.
+- A tag with no GitHub release has no notes. Those rows are not evidence of features.
+
+## Reading rules
+
+- A release-note claim is a **claim**, not verification. Feature status is decided in `UPSTREAM_FEATURE_CATALOG.md` by source checks at the latest tag.
+- The "first release mentioning" results used in the catalogue come from keyword matches on these notes. They are leads. Where a keyword was generic, the catalogue says so.
+
+## Pinned reference snapshots (from Stage A)
+
+| Project | Pinned in Stage A | Date (commit) | Relation to tags |
+|---|---|---|---|
+| Vivi Music | `2b8aced0` | 2026-12-15 | 24 commits after tag `v7.0.4` (`f2637c362`) |
+| Echo Music | `f6cc3941` | 2026-12-15 | 0 commits after tag `v1.4.12` (`f6cc39415`) |
+| Mochy Music | `2a48eccf` | 2026-12-15 | 2 commits after tag `mochy-10.3.0` (`c7c617d51`) |
+
+Earlier research snapshots (`66cae8d` Vivi, `e58b8d6` Echo, `87696b2` Mochy, dated 2026-12-09 to 2026-12-13) also still exist in the full history. They predate the snapshots above.
+
+
+## Vivi Music (https://github.com/vivizzz007/vivi-music)
+
+Tags: 73 · GitHub releases: 66 · Prereleases: 15 · Release assets (APK/other files, not downloaded): 174
+
+| Tag | Tag commit | Date (tag) | Release | Pre | Assets (names only) | Release-note excerpt (verbatim, cleaned) |
+|---|---|---|---|---|---|---|
+| `v2.0.5` | `7042b71e3` | 2025-05-29 | yes (2025-05-29) |  | vivi.apk | [v2.0.5] - 2025-05-29 What’s New & Improved - ✨ UI Improvements Revamped the user interface for a smoother and more modern experience. - ⚙️ System Updater & Settings Enha… |
+| `v1.0.0` | `135c20624` | 2025-05-29 | no GitHub release | | – | (tag only; no notes) |
+| `IZ-2.0.8` | `986757e2e` | 2025-05-31 | yes (2025-05-31) |  | vividroid.apk | The GitHub repository vivizzz007/ vivi - music hosts Vivi Music, an open-source Android music streaming app. It enables users to play YouTube/YouTube Music content withou… |
+| `v2.0.6` | `595db8d1e` | 2025-06-23 | no GitHub release | | – | (tag only; no notes) |
+| `B-1.0.0` | `b3653ea8b` | 2025-06-23 | no GitHub release | | – | (tag only; no notes) |
+| `v2.0.7` | `b3653ea8b` | 2025-06-23 | yes (2025-06-25) |  | vivi.apk | 📦 Version 2.0.7 – Changelog ✨ What's New 🔗 View the release on GitHub 🔄 Updater: Updated to the latest version with full support for direct linking and image support 🆕 Ne… |
+| `IZ-2.0.9` | `0f05f8123` | 2025-06-28 | no GitHub release | | – | (tag only; no notes) |
+| `IZ-3.0.0` | `770700d61` | 2025-06-28 | yes (2025-06-28) |  | vivifdroid.apk | 📦 Version 3.0.0 – Changelog ✨ What's New 🌧️ Vivi Music 3.0.0 Release 🎶 Added new Player Rain Mode 🌟 Reworked Settings Appearance 🛠️ Improved Code 🔄 Updater: Updated with … |
+| `v3.0.0` | `770700d61` | 2025-06-28 | yes (2025-06-28) |  | vivi.apk | 🌧️ Vivi Music 3.0.0 Release 🎶 Added new Player Rain Mode 🌟 Reworked Settings Appearance 🛠️ Improved Code Enjoy the new experience! 🚀 |
+| `v3.0.1` | `27183d0a7` | 2025-07-08 | yes (2025-07-08) |  | vivi.apk | 🎵 Vivi Music – Latest Release ⚠️ Important Warning: A clean install is mandatory for this version. After installing, please clear the app’s data and cache manually from s… |
+| `v3.0.2` | `d556fdd5f` | 2025-07-10 | yes (2025-07-10) |  | vivi.apk | ⚠️ HOTFIX — ViviMusic v3.0.2 ⚠️ 🚨 Critical Update — Immediate Action Required 🆕 What's New: ✅ Fixed: Issue where ViviMusic would continue playing music even when other me… |
+| `v3.0.3` | `c7bb9bbe6` | 2025-07-17 | yes (2025-07-17) |  | vivi.apk | Full Changelog : 🔄 Vivi Music v3.0.3 – Changelog 📦 What's New 🎨 Revamped Album Screen Sleek new UI for a smoother experience browsing your albums. 🎶 Updated Playlist Scre… |
+| `IZ-3.0.1` | `8d1ba777a` | 2025-07-20 | no GitHub release | | – | (tag only; no notes) |
+| `IZ-3.0.4` | `ccdb10cd9` | 2025-07-20 | yes (2025-07-20) |  | vividroid.apk | 📝 Changelog v3.0.4 (Bumped to match the OTA GitHub release) 🎨 Updated Artist and Album screens ⚙️ Refreshed Settings page (all sections updated) 🖼️ Pushed new screenshots… |
+| `v3.0.4` | `ccdb10cd9` | 2025-07-20 | yes (2025-07-20) |  | vivi.apk | 📝 Changelog v3.0.4 (Bumped to match the OTA GitHub release) 🎨 Updated Artist and Album screens ⚙️ Revamped Settings page (all sections) 🖼️ Pushed new screenshots – [View … |
+| `IZ-3.0.6` | `3d113cf47` | 2025-07-21 | yes (2025-07-21) |  | vividroid-universal-foss-release.apk | 🔄 Updated to v3.0.6 "⚠️ For F-Droid builds, it was mandatory to clear data and cache when updating from an older build." ✨ Added monochrome app icon ⬆️ Updated ViviMusic … |
+| `v3.0.6` | `3d113cf47` | 2025-07-21 | yes (2025-07-21) |  | vivi.apk, vividroid-universal-foss-release.apk | 🔄 Updated to v3.0.6 "⚠️ For F-Droid builds, it was mandatory to clear data and cache when updating from an older build."(vividroid-universal-foss-release.apk" ✨ Added mon… |
+| `v3.0.7` | `6a115f426` | 2025-08-03 | yes (2025-08-03) |  | vividroid-universal-foss-release.apk, vivi.apk | 🎵 Music App - Version 3.0.7 What’s New: ✨ Crossfade Playback – Seamlessly transition between tracks. 🎤 Apple Music-style Lyrics – Cleaner, immersive synced lyrics experie… |
+| `v3.0.8` | `b9546b483` | 2025-08-19 | yes (2025-08-19) |  | vividroid-universal-foss-release.apk, vivi.apk | UI & Design ● Better overall UI ● Redesigned Artist Screen ● Added sub info and view info in Artist Screen ● Redesigned Music Player ● Redesigned Lyrics Screen ● Redesign… |
+| `v3.0.9` | `0a55f9fb3` | 2025-08-31 | yes (2025-08-31) |  | vivi.apk, vividroid-universal-foss-release.apk | 📌 App updated to v3.0.9 ✨ Features & Improvements ● Brand-new Lyrics Screen – redesigned to match Apple Music’s style ● Faster loading speed compared to the previous buil… |
+| `v4.0.0` | `efdf2c30a` | 2025-09-30 | yes (2025-09-30) |  | vividroid-universal-foss-release.apk, vivi.apk | 📦 Changelog 🚀 New Features ● Added Android Auto search support ● Added NavigationRail support for landscape/tablet modes ● Added uploaded content support in library ● Add… |
+| `v4.0.1` | `ec0afc645` | 2025-10-03 | yes (2025-10-03) |  | vividroid-universal-foss-release.apk, vivi.apk | 🔄 Updated to version 4.0.1 ● ⚙️ Updated Settings page with improved design and UX ● 📚 Updated internal libraries for better stability ● ✨ Added smooth new animations for … |
+| `v4.0.2` | `871552328` | 2025-10-07 | yes (2025-10-07) |  | vivi-universal-standard-release.apk, vividroid-universal-foss-release.apk … | 🚀 New Features ● 🔽 Added Download Button directly in the Player screen ● 🧩 Added Multi-Option Download Selection for the updater ✨ UI/UX Improvements ● ⚙️ Updated Setting… |
+| `b4.0.2` | `be431c970` | 2025-10-09 | yes (2025-10-09) | PRE | vivi-beta.apk | 🔧 Changes - Reverted old album screen - Added support for clearing data of the updater ⚠️ Important: Please check if the crashing issue has been resolved. If the issue st… |
+| `v4.0.3` | `ed66d7d27` | 2025-10-17 | yes (2025-10-17) |  | vividroid-universal-foss-release.apk, app-armeabi-foss-release.apk … | Changes: • 🔁 Reverted to old album • 🛠️ Fixed crash caused by audio normalization • 🎨 Updated updater with new animation • 🧪 Added beta option for updater in the experime… |
+| `v4.0.4` | `90d08d6e3` | 2025-10-23 | yes (2025-10-23) |  | vivi.apk, vividroid-universal-foss-release.apk … | • 🚀 Optimized notification system • ⚡ Optimized updater • 🔔 Added new Notification Control Center • 👤 Updated Account screen • 🎶 Updated Lyrics menu • 🎵 Updated Playlist … |
+| `b4.0.3` | `e0f191d76` | 2025-10-24 | yes (2025-10-27) | PRE | vivi.apk | Updated player kept as 4.0.3 if needed you can revert to latest version check if still the crashing occure for s24 optimized menu |
+| `v4.0.5` | `e73422bbe` | 2025-10-31 | yes (2025-10-31) |  | vividroid-universal-foss-release.apk, vivi.apk | ⚠️ Important Notice • Before updating, please backup all your data 💾 and then update the app. • If the app crashes after updating, please clear app data and cache 🧹. ✨ Ne… |
+| `v4.0.6` | `05f52ea40` | 2025-11-02 | yes (2025-11-02) |  | vivi.apk, vividroid-universal-foss-release.apk | 📝 Changelog 🛠️ Fixed crashing issue in volume slider 💾 Fixed crashing issue in old backup 🔄 Now you can use old backups from v4.0.4 to v4.0.6 🔧 Minor fixes and improvemen… |
+| `b4.0.7` | `807f90308` | 2025-11-14 | yes (2025-11-15) | PRE | vivi.apk, vivi_beta.apk | added switch to turn on and off the player thumbnail appearence rotating thumbnail fixed issue performance in player |
+| `v4.0.7` | `807f90308` | 2025-11-14 | yes (2025-11-14) |  | vivi.apk, vividroid-universal-foss-release.apk … | 💜 VIVI MUSIC v4.0.7 — The M3E Experience Update (QPR2) 📅 November Patch Redesigned, refined, and reimagined — VIVI MUSIC v4.0.7 brings the M3E-inspired Material You exper… |
+| `b4.0.7-test` | `0a73b15e5` | 2025-11-15 | yes (2025-11-15) | PRE | vivi-betatest1.apk, vivi-beta2.apk | testing only check if lag issue have fixed in player |
+| `v4.0.8` | `b15168edd` | 2025-11-26 | yes (2025-11-26) |  | vivi.apk, vividroid-universal-foss-release.apk … | New update v4.0.8 • 🎛️ Updated all visual players • 📂 Updated local playlist • ⚡ Improved updater • 🔧 Updated updater for latest version compatibility • 🐞 Added crash log… |
+| `b4.0.7-test1` | `51b5fede5` | 2025-12-06 | yes (2025-12-16) | PRE | vivi-beta.apk | 🚀 Performance Improvements Home Screen Instant Loading: Removed heavy entry animations from all home sections (Quick Picks, Keep Listening, dynamic feeds like "New Releas… |
+| `b4.0.9` | `656c0a6e4` | 2025-12-17 | yes (2025-12-17) | PRE | vivi-beta.apk, vivi-beta1.apk … | Fixed blur issue in lyrics screen to improve performance stable users don't install this apk widget crash issue fixed if you are using 5.0.0 never try to update this apk … |
+| `v4.0.9` | `656c0a6e4` | 2025-12-17 | yes (2025-12-17) |  | vividroid-universal-foss-release.apk, changelog.json … | Updated app to version 4.0.9 Added widget support Added toggle to disable video playback (Settings → Content) Updated lyrics screen with slider control Added new network … |
+| `v5.0.0` | `33da31572` | 2025-12-30 | yes (2025-12-30) |  | changelog.json, vivi.apk … | New Features: 🎵 Word-for-word lyrics (Apple Music style) ✨ Letter-by-letter lyrics animation 🎨 Widget UI updated to Material 3 Expressive (M3E) 🔄 Retry button for failed … |
+| `b5.0.0` | `138bb13b9` | 2026-01-03 | yes (2026-01-04) | PRE | vivi-beta.apk, vivibeta1.apk | MAIL ME IF ANY BUGS FOUND 🚀 Beta Release: YouTube suggestions, Lyrics, & Performance Overhaul This beta update focuses on making the app faster, improving discovery with … |
+| `b5.0.0-test` | `06084542e` | 2026-01-07 | yes (2026-01-07) | PRE | VIVI-BETA-2.apk | Testing Changelog ✅ IF ISSUES AND IF WORKING FINE IN DISCORD LOGIN MAIL-ME What Changed UI redesign with large title and modern Material3 design New dedicated login page … |
+| `v5.0.1` | `a26068fb4` | 2026-01-14 | yes (2026-01-14) |  | vividroid-universal-foss-release.apk, vivi.apk … | App Update – Version 5.0.1 🚀 GUYS IF YOU ARE FACING ANY DOWNLOAD,LIKE SONG NOT SHOWING UPDATE TO THIS VERSION 🎵 Apple Music Lyrics – Now with Apple Music lyrics support ,… |
+| `C-5.0.1` | `782bdd90d` | 2026-01-14 | yes (2026-01-14) | PRE | vivi.apk, vivi-test.apk … | App Updated to v5.0.1 - Download New vivi.apk We've fixed the bug where downloaded songs weren't showing after the update. Please download the new vivi.apk (v5.0.1) to re… |
+| `b-5.0.1` | `782bdd90d` | 2026-01-14 | yes (2026-01-15) | PRE | vivi-fixed.apk | USERS WHO ARE FACING PLAYLIST NOT OPENING AND CRASH UPDATE TO VIVI-FIXED WAIT FOR SOMETIME TO GET LOADED THEN EVERYTHING WOULD BE WORKING |
+| `T-5.0.1` | `1966e55bb` | 2026-01-16 | yes (2026-01-16) | PRE | vivi-TESTING.apk | TEST THAT THIS FIXED ALL THE ISSUE REGARDING TO LIBRARY |
+| `v5.0.2` | `d5c4a9695` | 2026-01-17 | yes (2026-01-17) |  | vividroid-universal-foss-release.apk, changelog.json … | VIVI MUSIC v5.0.2 - Changelog Performance & Stability: - Optimized blur rendering for significantly improved performance - Added beautiful new blur animations from MetroL… |
+| `B5.0.2` | `b43ff5c5c` | 2026-01-20 | yes (2026-01-20) | PRE | VIVI-BETA.apk, vivi-beta2.apk … | CHECK IF THE PLAYLIST DISAPPEARS OR NOT implemented several improvements to make the application more robust when handling Liked songs, Library songs, and Downloaded song… |
+| `v5.0.3` | `a34d872cb` | 2026-01-25 | yes (2026-01-24) |  | vividroid-universal-foss-release.apk, vivi.apk … | VIVI MUSIC VAN HALEN v5.0.3 VIVI MUSIC v5.0.3 continues refining the experience with Android tablet support, enhanced account integrations, improved performance, and new … |
+| `v5.0.4` | `d50dad1a9` | 2026-03-04 | yes (2026-03-04) |  | vividroid-universal-foss-release.apk, vivi.apk … | ViviMusic v5.0.4 ✨ New Features Added listening together Added new language support Added new lyrics provider Added swipe gesture to lyrics Added new settings page Added … |
+| `v5.0.5` | `95fd8943c` | 2026-03-05 | yes (2026-03-05) |  | VIVI.apk, vividroid-universal-foss-release.apk … | ViviMusic v5.0.5 🛠 Bug Fixes & Improvements Fixed listen together . The vivimusic server is at (beta) Improved overall stability |
+| `b5.0.5` | `36a76881a` | 2026-03-05 | yes (2026-03-05) | PRE | vivi.apk | fixed slow streaming fixed crash issue in stats section |
+| `v5.0.6` | `b188caf85` | 2026-03-05 | yes (2026-03-05) |  | vividroid-universal-foss-release.apk, changelog.json … | ViviMusic v5.0.6 🛠 Bug Fixes & Improvements Fixed crash issue in stats screen Fixed slow streaming Fixed overall performance Fixed listen together with ViviMusic beta ser… |
+| `b5.0.6` | `8a389f810` | 2026-03-08 | no GitHub release | | – | (tag only; no notes) |
+| `b5.0.7` | `8a389f810` | 2026-03-08 | no GitHub release | | – | (tag only; no notes) |
+| `v5.0.7` | `fcf0370fe` | 2026-03-08 | yes (2026-03-08) |  | changelog.json, vivi.apk … | What's New Beta update support added Lyrics line spacing up to 4x New smart network sync for Listening Together New album screen UI New background for online playlist scr… |
+| `v5.0.8` | `df746819f` | 2026-03-08 | yes (2026-03-08) |  | vividroid-universal-foss-release.apk, vivi.apk … | Bug Fixes Fixed Last.fm sign-in issue |
+| `v5.0.9` | `74a1277b8` | 2026-04-07 | yes (2026-04-06) |  | vivi-5.0.9-x86_64-gms.apk, vivi-5.0.9-x86_64-foss.apk … | Changelog Added - New Rotating Thumbnail - Apple Music & Tidal support to fetch canvas - Apple Music artist video - Album canvas recommendation to artist - Album canvas -… |
+| `v6.0.0` | `3bff27b4b` | 2026-04-22 | yes (2026-04-22) |  | vividroid-universal-foss-release.apk, changelog.json … | Changelog 🎵 Listening Together - Added comment section for real-time interaction during shared sessions - Added new dedicated server to support Listening Together functio… |
+| `v6.0.1` | `c026fa19a` | 2026-05-21 | yes (2026-05-21) |  | changelog.json, vivi.apk … | ✨ What's New Added new album screen UI Added new player design (enable/disable from Appearance Settings) Added Apple Music player background Added LiveMesh player backgro… |
+| `v6.0.2` | `d7dc07486` | 2026-06-09 | yes (2026-06-09) |  | changelog.json, vivi.apk … | 🎵 VIVIMUSIC v6.0.2 ✨ New Features - Imported new Android Auto integration from @Anto426 - Added JioSaavn as a streaming provider — songs can now be played and downloaded … |
+| `v6.0.3` | `61b63d17a` | 2026-06-28 | yes (2026-06-28) |  | vivi.apk, changelog.json … | What's New 🎉 - Added Spotify import thanks to Echo Music - Added playlist search option - Added toggle to disable the popup for the home screen - Added new notification s… |
+| `v6.0.4` | `32111b861` | 2026-07-04 | yes (2026-07-04) |  | vivi.apk, izzydroid-universal-foss-release.apk … | fixed canvas issue fixed apple music player background canvas (only enable apple canvas for this ) added new decryption form vivi (only 3 time manual fetch allowed if use… |
+| `v6.0.5` | `ad8d5d403` | 2026-07-07 | yes (2026-07-07) |  | changelog.json, izzydroid-universal-foss-release.apk … | added floating navbar (default off, can be enabled in appearance settings) added new album song listing can be disabled through appearance setting fixed spotify login thr… |
+| `b6.0.5` | `dc73689d4` | 2026-08-13 | yes (2026-08-21) |  | vivi-beta.apk | What's Fixed & Improved 🐛 Bug Fixes - Fixed streaming playback issues for a smoother listening experience ✨ Enhancements - Various small UI and performance improvements -… |
+| `v6.0.6` | `ce953e14d` | 2026-08-31 | yes (2026-08-31) |  | izzydroid-universal-foss-release.apk, vivi.apk … | VIVI MUSIC v6.0.6 VIVI MUSIC brings new SponsorBlock, Listen Together UI, Player v17, new miniplayer, Remix section, and an array of customization and fixes. What's New -… |
+| `v6.0.7` | `fcd89968f` | 2026-09-09 | yes (2026-09-09) |  | changelog.json, vivi.apk … | New Features - Added seamless audio Crossfade feature for smooth track transitions - Added GitHub Star linking option in Settings dropdown menu - Added BiniLyrics integra… |
+| `v6.0.8` | `206e7ae04` | 2026-09-25 | yes (2026-09-25) |  | izzydroid-universal-foss-release.apk, vivi.apk … | Improvements - Redesigned the "From the Community" playlist card layout for the Home Screen into a clean, compact, fully responsive Material 3 container - Replaced the ge… |
+| `b6.0.8-r7` | `b41c9e563` | 2026-10-15 | yes (2026-10-15) | PRE | izzydroid-universal-foss-release.apk, vivi.apk … | Release b6.0.8-r7 ☕ Support development on Ko-fi: 💸 Support via UPI: vividhpashokan@axl 💳 Support via PayPal: |
+| `v6.0.9` | `35cb230c9` | 2026-10-19 | yes (2026-10-19) |  | vivi.apk, izzydroid-universal-foss-release.apk … | Features - Completely modernized the Last.fm Settings page with native Expressive UI layouts and dynamic user profile avatar fetching - Added offline Last.fm scrobbling s… |
+| `v7.0.0` | `2efbd1897` | 2026-11-08 | yes (2026-11-08) |  | vivi.apk, izzydroid-universal-foss-release.apk … | Features - Added a 3-segment curved library sync gauge to the user avatar in Account Settings (Artists, Playlists, Albums) with real-time background sync detection, a flu… |
+| `v7.0.1` | `ed8fe3544` | 2026-11-09 | yes (2026-11-09) |  | vivi.apk, izzydroid-universal-foss-release.apk … | Hotfix Bug Fixes - Fixed HTTP 403 Forbidden errors and premature stream cutoffs on YouTube CDN for free and logged-in accounts - Fixed BotGuard PoToken generation for aut… |
+| `v7.0.2` | `12daef9df` | 2026-11-22 | yes (2026-11-22) |  | changelog.json, izzydroid-universal-foss-release.apk … | Improvements & Fixes Bug Fixes - Fixed an issue where the slim navigation bar failed to hide labels in landscape orientation - Fixed an issue where unexpected or stale so… |
+| `v7.0.3` | `e41b101f2` | 2026-11-23 | yes (2026-11-23) |  | changelog.json, izzydroid-universal-foss-release.apk … | Improvements & Fixes UI Improvements - Added an adaptive Expressive Announcement card to the Home screen with media banners, smooth animations, and a rich markdown bottom… |
+| `v7.0.4` | `f2637c362` | 2026-12-06 | yes (2026-12-06) |  | vivi.apk, izzydroid-universal-foss-release.apk … | Improvements & Fixes Improvements - Upgraded YouTube video artwork and thumbnails to high definition (1280x720) across player and list views - Added thumbnail shadow supp… |
+| `b7.0.4-r11` | `68e4bfe62` | 2026-12-15 ⚠ after 2026-12-08 | yes (2026-12-15) | PRE | vivi.apk, izzydroid-universal-foss-release.apk … | Release b7.0.4-r11 Improvements & Fixes Improvements - Redesigned Floating Navigation Bar with stacked tabs, Search in the main pill, and a sliding M3 Expressive capsule … |
+
+## Echo Music (https://github.com/EchoMusicApp/Echo-Music)
+
+Tags: 28 · GitHub releases: 23 · Prereleases: 0 · Release assets (APK/other files, not downloaded): 23
+
+| Tag | Tag commit | Date (tag) | Release | Pre | Assets (names only) | Release-note excerpt (verbatim, cleaned) |
+|---|---|---|---|---|---|---|
+| `v1.0.0` | `659d0716e` | 2026-08-21 | no GitHub release | | – | (tag only; no notes) |
+| `v1.0.1` | `eb2df3a53` | 2026-08-21 | no GitHub release | | – | (tag only; no notes) |
+| `v1.1.0` | `aab059465` | 2026-08-23 | no GitHub release | | – | (tag only; no notes) |
+| `v1.2.0` | `b7af99e89` | 2026-08-24 | no GitHub release | | – | (tag only; no notes) |
+| `v1.2.1` | `c9c63a516` | 2026-08-28 | yes (2026-08-28) |  | EchoMusic.apk | I am pleased to announce the initial release of the updated Echo Music repository. Recently, the project was subjected to a legal takedown notice. Since then, I have take… |
+| `v1.2.2` | `4a7a3f708` | 2026-08-29 | yes (2026-08-28) |  | EchoMusic.apk | Bug Fixes - Fixed a crash that occurred when adding a song to a playlist, album, or artist before it was fully loaded. - Fixed a crash caused by outdated saved settings a… |
+| `v1.2.3` | `1c9d44f84` | 2026-09-01 | yes (2026-09-01) |  | EchoMusic.apk | Update Schedule (Effective Sept 1, 2026): Echo Music receives weekly updates! New releases roll out every Monday or Tuesday (IST), featuring the previous week's improveme… |
+| `v1.2.3.1` | `6bb2de30f` | 2026-09-01 | yes (2026-09-01) |  | EchoMusic.apk | This is a hotfix release addressing crash bugs reported in the previous version. Bug Fixes - Equalizer crash fixed — Resolved a null pointer exception in equalizer settin… |
+| `v1.2.4` | `8bfa8ee18` | 2026-09-04 | yes (2026-09-04) |  | EchoMusic.apk | Added - Export as MP3 : Local and YouTube playlists can now be exported as MP3 files. - Custom color picker : Choose any theme color via Hue/Saturation/Lightness sliders,… |
+| `v1.2.5` | `e0d2a455b` | 2026-09-07 | yes (2026-09-07) |  | EchoMusic.apk | New Features - Stereo widening audio effect — new adjustable mid-side processor that widens the stereo image while keeping mono compatibility — @mdakashhossain1 - Multi-a… |
+| `v1.2.6` | `980a580cf` | 2026-09-12 | yes (2026-09-12) |  | EchoMusic.apk | New Features - Added "What's New" section in Update Settings showing latest release notes - Added lyrics toggle to OldPlayerMenu (Apple Music page) - Implemented manual f… |
+| `v1.2.7` | `560f1286a` | 2026-09-18 | yes (2026-09-17) |  | EchoMusic.apk | Lyrics & Sharing - Redesigned the "Share lyrics" dialog: pill-shaped buttons, rounded card background, divider between options, styled Cancel button. Buttons are laid out… |
+| `v1.3.0` | `2e2a692a4` | 2026-09-24 | yes (2026-09-23) |  | EchoMusic.apk | Changelog Summary: This release adds the My Bottom 50 playlist, faster and more efficient playback (Opus audio and HTTP/3 on by default), a restored and refined Liquid Gl… |
+| `v1.3.1` | `4a0d46e56` | 2026-09-26 | yes (2026-09-26) |  | EchoMusic.apk | Hotfix Changelog Fixed - Translated and romanized lyrics not displaying correctly across lyric styles. - Songs added to a YouTube-linked playlist briefly disappearing aft… |
+| `v1.4` | `cefa51f64` | 2026-09-27 | yes (2026-09-27) |  | EchoMusic.apk | Changelog Fixes - Fixed Listen Together share links pointing to the wrong server - Fixed streaming errors (403s) by adding automatic fallback support - Fixed playback stu… |
+| `v1.4.0` | `cefa51f64` | 2026-09-27 | no GitHub release | | – | (tag only; no notes) |
+| `v1.4.1` | `1d3c57e63` | 2026-10-03 | yes (2026-10-03) |  | EchoMusic.apk | Changelog Every update is meant to make Echo a little better from every corner. Not everything here will be for you, but there's something in this release for most people… |
+| `v1.4.2` | `80612dbe9` | 2026-10-10 | yes (2026-10-10) |  | EchoMusic.apk | Echo keeps getting a little better with every update. Not everything here will apply to you, but you'll likely find something you like, whether that's bit-perfect USB-DAC… |
+| `v1.4.3` | `51d649640` | 2026-10-11 | yes (2026-10-11) |  | EchoMusic.apk | Improvements Pickers and Navigation - Safer file and photo pickers: If the system picker cannot be opened, Echo Music now shows a short message instead of closing unexpec… |
+| `v1.4.4` | `09570f0cf` | 2026-10-23 | yes (2026-10-23) |  | EchoMusic.apk | Every update is meant to make Echo a little better from every corner. Not everything here will be for you, but there's something in this release for most people: a brand-… |
+| `v1.4.5` | `ee10c5c8c` | 2026-11-07 | yes (2026-11-07) |  | EchoMusic.apk | Every update is meant to make Echo a little better from every corner. Not everything here will be for you, but there's something in this release for most people: full pod… |
+| `v1.4.6` | `20fdf8adf` | 2026-11-09 | yes (2026-11-09) |  | EchoMusic.apk | This release focuses on smoother Google sign-in, sessions that stay put, and a cleaner way back to the main app. Here's what's new. Highlights - Smoother Google sign-in: … |
+| `v1.4.7` | `ad0f3fdc8` | 2026-11-18 | yes (2026-11-18) |  | EchoMusic.apk | Every update is meant to make Echo a little better from every corner. Not everything here will be for you, but there's something in this release for most people: a new So… |
+| `v1.4.8` | `16e2a4cab` | 2026-11-19 | yes (2026-11-19) |  | EchoMusic.apk | This is a quick hotfix, so it's focused rather than flashy. Not everything here will affect you, but if you listen in lossless, use the car, or open links from the app, y… |
+| `v1.4.9` | `08096260f` | 2026-11-27 | yes (2026-11-27) |  | EchoMusic.apk | Every update aims to make the app a little better from every corner. Not every change will matter to everyone, but there should be something here for most people. This re… |
+| `v1.4.10` | `08b7708bd` | 2026-11-28 | yes (2026-11-27) |  | EchoMusic.apk | This is a hotfix release. It fixes a crash that could close the app when your network connection dropped in the background. We recommend updating as soon as possible. Bug… |
+| `v1.4.11` | `391658cb2` | 2026-12-07 | yes (2026-12-06) |  | EchoMusic.apk | Every update is meant to make Echo a little better from every corner. Not everything here will be for you, but there's something in this release for most people: smoother… |
+| `v1.4.12` | `f6cc39415` | 2026-12-15 ⚠ after 2026-12-08 | yes (2026-12-14) |  | EchoMusic.apk | This one is all about mixing things up, literally. Every update aims to make the app a little better from every corner, and while not every change will be for everyone, t… |
+
+## Mochy Music (https://github.com/realidkroo/Mochy-Music)
+
+Tags: 46 · GitHub releases: 40 · Prereleases: 8 · Release assets (APK/other files, not downloaded): 114
+
+| Tag | Tag commit | Date (tag) | Release | Pre | Assets (names only) | Release-note excerpt (verbatim, cleaned) |
+|---|---|---|---|---|---|---|
+| `dev` | `0ff300973` | 2026-08-11 | yes (2026-08-10) | PRE | app-arm64-foss-release.apk, app-armeabi-foss-release.apk … | added new player styles, added new customisation screen, applying the seach and its categories revamp, added menu for music player, and more bug fixes |
+| `muscly-6.0.3#961` | `65705b5e4` | 2026-08-11 | no GitHub release | | – | (tag only; no notes) |
+| `musicfy-6.0.2#959` | `65705b5e4` | 2026-08-11 | no GitHub release | | – | (tag only; no notes) |
+| `musicfy-6.0.3#961` | `65705b5e4` | 2026-08-11 | no GitHub release | | – | (tag only; no notes) |
+| `musicfy-6.0.4#933` | `65705b5e4` | 2026-08-11 | yes (2026-08-11) | PRE | app-universal-foss-debug.apk | test debug launch 1 |
+| `musicfy-6.0.5#935` | `65705b5e4` | 2026-08-11 | yes (2026-08-11) | PRE | app-universal-foss-debug.apk | yaplarp larpsahur |
+| `musicfy-6.0.6#937` | `65705b5e4` | 2026-08-11 | yes (2026-08-11) | PRE | app-universal-foss-debug.apk | test larplarpsahur3nd skibidiyesyesbobob |
+| `musicfy-6.0.7#937` | `65705b5e4` | 2026-08-11 | yes (2026-08-12) | PRE | app-universal-foss-debug.apk | test debug six seven |
+| `Musicfy-6.0.8#943` | `4c3f10fe3` | 2026-08-12 | no GitHub release | | – | (tag only; no notes) |
+| `Musicfy-6.0.8#944` | `e359f59a9` | 2026-08-12 | yes (2026-08-12) |  | app-arm64-foss-release.apk, app-armeabi-foss-release.apk … | Build 943 - Added customizable full-screen player background styles and live cover morphing options - Added player customization screen with real-time preview and smooth … |
+| `Muscly-6.1.1#974` | `b9c7669bb` | 2026-08-16 | yes (2026-08-24) |  | app-arm64-foss-release.apk, app-armeabi-foss-release.apk … | sorry for the inconvenience < - Fixed playback ( I hope ) - Adding dependencies for old android compat - fixed some other bug |
+| `Musicfy-6.0.9#946` | `b9c7669bb` | 2026-08-16 | yes (2026-08-16) |  | app-arm64-foss-release.apk, app-armeabi-foss-release.apk … | Build 946 - fixed the lyrics page layout and languange - added translation and fixed the pronounciation placement - fixed the flowing animation - added library and downlo… |
+| `Musicfy-6.0.9#953` | `b9c7669bb` | 2026-08-16 | yes (2026-08-22) |  | app-arm64-foss-debug.apk, app-arm64-foss-release.apk … | - fixed playback issues - minor updates |
+| `musicfy-7.0.0` | `96b124273` | 2026-09-06 | yes (2026-09-11) |  | app-arm64-foss-release.apk, app-armeabi-foss-release.apk … | added compat for android 8+ until android 12. these android version is experimental and may not be stable. please use android 14 and up for proper supports. android 8-11 … |
+| `musicft-7.0.7` | `093fba476` | 2026-10-02 | yes (2026-10-01) |  | app-arm64-foss-debug.apk, app-arm64-foss-release.apk … | [release untested] im too sleepy its 2 am at the time when publishing this thing Skipped so many minor release, cus im fixing so many minor inconsistencies. - Re-fixing t… |
+| `musicfy-7.0.1` | `093fba476` | 2026-10-02 | no GitHub release | | – | (tag only; no notes) |
+| `musicfy-7.1.0` | `82253f548` | 2026-10-04 | yes (2026-10-05) |  | app-arm64-foss-debug.apk, app-arm64-foss-release.apk … | Big changes on Home Screen-this is nightly update, let's say. new interface anything but there will be a new update. this update also killing lyrics cache. anything happe… |
+| `musicfy-7.1.1` | `1f7e70ba1` | 2026-10-06 | yes (2026-10-06) |  | app-arm64-foss-release.apk, app-armeabi-foss-release.apk … | Major Update 7.1.1 USE THE ARM64 PLEASE IF YOUR PHONE IS NORMAL OR USE UNIVERSAL IF YOU ARE UNSURE!!!!!!! README PLS PLEASE UPDATE IF YOU ARE FROM 7.1.0/6.x.x!!! CUSTOMIS… |
+| `musicfy-7.1.3` | `363d1d98e` | 2026-10-09 | yes (2026-10-09) |  | app-arm64-foss-release.apk, app-armeabi-foss-release.apk … | - Bugfixes - added Developer pages - Added stats - Added summary/re-trace - revamp musicfy page - added playlist system - fixed many sheets - revamping on boarding - addi… |
+| `musicfy-7.1.4` | `a88aa147e` | 2026-10-09 | yes (2026-10-09) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Urgent releases - Fixed translation and source selection on lyrics - Fixed no queue problem on Indonesian languages/other than English issue - now music should mix atomic… |
+| `musicfy-7.9.9` | `d4913bcdd` | 2026-10-12 | yes (2026-10-12) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | This is the last Developer preview version!!! we gonna jump into beta later :3 This version will be the last 7xx version, therefore will be the long supported ones! fixed… |
+| `musicfy-8.0.0` | `ae65bc0b0` | 2026-10-14 | yes (2026-10-13) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Minor Bugfix on beta - Fixed local playback - added musicfy to sharelist on android - ( maybe - please contact me ) Fixed android 11 Bugs where opening settings - sub set… |
+| `musicfy-8.1.0` | `ff2285599` | 2026-10-19 | yes (2026-10-19) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | New update, more bug fix will come later! - added visualizer on poster and fixed its bug - fixed bug on turntables - added download system, library local and cached syste… |
+| `musicfy-8.1.1` | `d8276ba36` | 2026-10-25 | yes (2026-10-25) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | NOTE : LAST.FM and LIBRE FM are NOT WORKING FOR NOW Known issues : The old androids/tdevice that cant run blurs/disabling the blur will experience ui artifacts on the pla… |
+| `Mochy-8.2.1` | `08603eb35` | 2026-10-27 | yes (2026-10-26) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | What's new? - Gestures for squared player - Crossmix fixing but greyed out for now., sorry! will be added in the next patch |
+| `mochy-8.3.0` | `db27cb7d1` | 2026-11-01 | yes (2026-10-31) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | First big update for Mochy, this update includes bug fixes and stability fixes. if any crucial things breaks, a new minor will be pushed to fix that! - Added more control… |
+| `Mochy-8.3.1` | `764fa710b` | 2026-11-01 | yes (2026-11-01) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Bug fix - laggy lyrics fixed - app icons added - modules fix - and other pls update to this one |
+| `Mochy-8.3.2` | `e2c10bc05` | 2026-11-03 | yes (2026-11-03) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | This release focuses on bug fix and performance fixes - New feat - larping mode - proxy - new menu on the thing honoursble mention - Playback speed fixed - Js support for… |
+| `mochy-8.4.0` | `fb929ecf5` | 2026-11-12 | yes (2026-11-12) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | This version is only for testing purposes. if you want the stable experience, please wait until 8.4.1 If you are in 3.8.x because previous wrong update, please update fro… |
+| `mochy-8.4.1` | `eafbbe6d1` | 2026-11-14 | yes (2026-11-14) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Patch 2 If you want the stable experience (again) use 8.3x THIS APP IS STILL IN BETA --- What's new - Bug fix from before, added android 16+ support - and other bug fix A… |
+| `Mochy-8.4.2` | `77bc1d76a` | 2026-11-16 | yes (2026-11-16) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | This app is still in beta In case you are not following the update, I think you should update to this one This update includes Tv Version The tv version of mochy is bundl… |
+| `mochy-8.4.2.1` | `400d1960d` | 2026-11-19 | yes (2026-11-18) | PRE | app-arm64-foss-release.apk, app-universal-foss-release.apk | This is a nightly version, ⚠️ DOWNGRADING TO STABLE VERSION CAN LEAD TO UNWANTED DATA LOSS PLS WAIT TILL NEXT STABLE VERSION IF YOU WANT TO SWITCH TO STABLE ⚠️ What's cha… |
+| `mochy-8.4.2.2` | `34474d96c` | 2026-11-19 | yes (2026-11-19) | PRE | app-arm64-foss-release.apk, app-universal-foss-release.apk | Another Nightly - Optimizing the player animation, merge from Kei's branch - Adding back speed dial - Limiter for cross mix - Fix crash because overload on onboarding Ful… |
+| `mochy-8.4.3` | `a5bc898b6` | 2026-11-20 | yes (2026-11-20) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Hello! this app still in beta btw this update focuses on stablity and bug fixes Thanks for all contributors who contribute in this project! New Changelog - Cloud backup -… |
+| `mochy-8.4.4` | `a9580cd94` | 2026-11-21 | yes (2026-11-21) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Minor changes, and were opening store for module. finally. This update also mainly focuses on reducing battery drain, and ram usage. THIS UPDATE REMOVED PRONUNCIATION, I … |
+| `mochy-8.4.5` | `a9580cd94` | 2026-11-21 | yes (2026-11-23) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | This update is a series of optimization, bug fixes, and adjustments to the app. no new feature were included in this update. that marked the end of the 8.4.x, making this… |
+| `mochy-8.4.6` | `4bcfee784` | 2026-11-23 | yes (2026-11-23) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Fixed bugfix when adding modules to mochy Adding back yt music video to card only that. |
+| `mochy-8.5.0.0` | `e6a17d2eb` | 2026-11-25 | yes (2026-11-25) | PRE | app-arm64-foss-release.apk, app-universal-foss-release.apk | Hewwooo again!!! Direct USB ( Mochy's own driver) or libusb - Custom font support! For module makers - hide the white bar at the top of the player - have a part that scro… |
+| `mochy-8.5.1` | `7b61dc396` | 2026-11-29 | yes (2026-11-29) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | What's new boring list here just download it, dont forget to do backups new - Custom transition editor yay - settings modules shows a secuirty warning sheet now before u … |
+| `mochy-8.5.2` | `fda4661f1` | 2026-11-29 | yes (2026-11-29) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Minor changes regarding of crash and slow streaming. sorry for the trouble! also added some several bug fixes on modules, and sound file analyzer ( beta ) with spectrum a… |
+| `mochy-10.0.0` | `4a5f6c261` | 2026-12-07 | yes (2026-12-07) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Thanks for the contributors! this version is experimental. want stable experience? wait till beta 11~ Integrations & Modules Mochy is now BYOS - but essentials module are… |
+| `mochy-10.1.0` | `c534cb856` | 2026-12-08 | yes (2026-12-08) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Mochy 10.1.0 Bug fix and additions to the app Mochy 10 is still experimental Full Changelog : |
+| `mochy-10.2.0` | `040a865b3` | 2026-12-11 ⚠ after 2026-12-08 | yes (2026-12-11) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Mochy 10.2.0 This update significantly reduce animation jittering, revamping the mochy page and animations, and stuff And also addressing YouTube playback bug, and YouTub… |
+| `mochy-10.2.1` | `9c90c46d1` | 2026-12-11 ⚠ after 2026-12-08 | yes (2026-12-11) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Mochy 10.2.1 small changes fix(player): hold the seek bar at the pause point during the transport fade by @SnegOwo in Fix module glass disappearing after backdrop discard… |
+| `mochy-10.2.2` | `87696b28e` | 2026-12-13 ⚠ after 2026-12-08 | yes (2026-12-12) |  | app-arm64-foss-release.apk, app-universal-foss-release.apk | Mochy 10.2.2 bug fixes and some new stuff updating mochy works again, it kept saying already installed and put the old version back. no more downgrade then update trick u… |
+| `mochy-10.3.0` | `c7c617d51` | 2026-12-15 ⚠ after 2026-12-08 | no GitHub release | | – | (tag only; no notes) |

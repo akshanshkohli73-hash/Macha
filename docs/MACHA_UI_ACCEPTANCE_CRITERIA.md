@@ -1,5 +1,8 @@
 # Macha UI acceptance criteria (Stage B)
 
+> **Stage C correction (2026-12-08).** Navigation is **Option B** (standard bottom navigation with separate destinations), as the owner directed. Where this document recommends replacing the bottom bar with tabs, that recommendation is withdrawn. The destination set is open (owner decision N-1 in `MACHA_OWNER_DECISION_REGISTER.md`). Other corrections: `MACHA_MASTER_PRODUCT_ROADMAP.md` §14.
+
+
 Status: specification. A criterion is met only when its evidence exists in the pull request (test name, CI run, or screenshot path). Criteria marked **Manual** are checked by a person on the Mi A2 (API 29) and recorded in the PR. No criterion is met by a README or by a screenshot taken outside the build it describes.
 
 Standard evidence for every screen criterion:
@@ -116,7 +119,7 @@ Global criteria apply to every stage.
 
 | ID | Criterion | Evidence |
 |---|---|---|
-| AC-NAV-01 | Top-level destinations match the approved structure (N-1). Tab selection is announced as a tab with selected state. | Device test; owner approval recorded |
+| AC-NAV-01 | Bottom destinations match the owner-approved set (N-1, Option B). The selected destination is announced with its selected state. | Device test; owner approval recorded |
 | AC-NAV-02 | Back from a detail returns to its list with the scroll position kept; back from a non-default tab goes to the default tab; back from the default tab exits. | Device test |
 | AC-NAV-03 | Back from Now Playing closes to the mini player; back from a sheet closes the sheet first. | Device test |
 | AC-NAV-04 | Launch restores the last tab (new preference; no schema change). | Device test |
