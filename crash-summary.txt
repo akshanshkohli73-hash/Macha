@@ -1,0 +1,23 @@
+12-15 15:22:00.107  2908  2949 I earchbox:searc: Wrote stack traces to tombstoned
+12-15 15:22:00.110  1911  1937 I ActivityManager: Done dumping
+12-15 15:22:00.110  1911  1937 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-15 15:22:00.110  1911  1937 E ActivityManager: PID: 2908
+12-15 15:22:00.110  1911  1937 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-15 15:22:00.110  1911  1937 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-15 15:22:00.110  1911  1937 E ActivityManager: CPU usage from 13943ms to 0ms ago (2026-12-15 15:21:44.146 to 2026-12-15 15:21:58.089):
+12-15 15:22:00.110  1911  1937 E ActivityManager:   44% 1698/android.hardware.graphics.composer@2.1-service: 2.5% user + 42% kernel / faults: 4055489 minor
+12-15 15:22:00.110  1911  1937 E ActivityManager:   34% 1911/system_server: 10% user + 23% kernel / faults: 369126 minor 98 major
+12-15 15:22:00.110  1911  1937 E ActivityManager:   16% 2560/com.google.android.apps.nexuslauncher: 3% user + 13% kernel / faults: 17922 minor 44 major
+12-15 15:22:00.110  1911  1937 E ActivityManager:   12% 2071/com.android.systemui: 4.6% user + 7.9% kernel / faults: 10297 minor 13 major
+--
+12-15 15:22:15.486  1911  1937 I system_server: libdebuggerd_client: done dumping process 3624
+12-15 15:22:15.490  1911  1937 I ActivityManager: Done dumping
+12-15 15:22:15.490  1911  1937 E ActivityManager: ANR in com.google.android.ims
+12-15 15:22:15.490  1911  1937 E ActivityManager: PID: 3624
+12-15 15:22:15.490  1911  1937 E ActivityManager: Reason: Broadcast of Intent { act=android.telephony.action.CARRIER_CONFIG_CHANGED flg=0x15000010 cmp=com.google.android.ims/.receivers.CarrierConfigChangedReceiver (has extras) }
+12-15 15:22:15.490  1911  1937 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-15 15:22:15.490  1911  1937 E ActivityManager: CPU usage from 14312ms to 0ms ago (2026-12-15 15:21:58.089 to 2026-12-15 15:22:12.400):
+12-15 15:22:15.490  1911  1937 E ActivityManager:   41% 1911/system_server: 8.5% user + 32% kernel / faults: 7878 minor 74 major
+12-15 15:22:15.490  1911  1937 E ActivityManager:   15% 2560/com.google.android.apps.nexuslauncher: 3.9% user + 11% kernel / faults: 11654 minor 13 major
+12-15 15:22:15.490  1911  1937 E ActivityManager:   14% 1698/android.hardware.graphics.composer@2.1-service: 0.4% user + 14% kernel / faults: 4 minor
+12-15 15:22:15.490  1911  1937 E ActivityManager:   13% 2055/com.google.android.gms.persistent: 5.5% user + 7.8% kernel / faults: 18795 minor 69 major
