@@ -1,0 +1,5 @@
+mode=gesture sdk=30
+rootHeightPx=2400.0 navigationBarBottomPx=42.0
+footer top=1874.0 bottom=1917.0
+mini   top=1959.0 bottom=2127.0
+gapFooterToMiniPx=42.0
