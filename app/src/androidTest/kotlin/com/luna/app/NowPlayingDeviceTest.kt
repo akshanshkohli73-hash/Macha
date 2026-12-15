@@ -2,14 +2,12 @@ package com.luna.app
 
 import android.os.Build
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -96,14 +94,14 @@ class NowPlayingDeviceTest {
         // Back closes Now Playing and does not leave the app.
         device.pressBack()
         rule.waitForIdle()
-        rule.onNodeWithContentDescription("Close Now Playing").assertDoesNotExist()
+        assertGone("Close Now Playing")
         rule.onNodeWithTag(LunaMiniPlayerTestTag).assertIsDisplayed()
 
         // The close button does the same.
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performClick()
         rule.onNodeWithContentDescription("Close Now Playing").performClick()
         rule.waitForIdle()
-        rule.onNodeWithContentDescription("Close Now Playing").assertDoesNotExist()
+        assertGone("Close Now Playing")
     }
 
     @Test
@@ -134,7 +132,7 @@ class NowPlayingDeviceTest {
 
         // Seek: the slider's accessibility action drives the same onValueChangeFinished path as a finger.
         val target = playback.state.value.nowPlaying.durationMs / 2
-        rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+        rule.onNodeWithContentDescription("Seek position")
             .performSemanticsAction(SemanticsActions.SetProgress) { it(target.toFloat()) }
         waitUntil("seek to the middle") {
             kotlin.math.abs(playback.state.value.nowPlaying.positionMs - target) < 1_500
@@ -233,6 +231,14 @@ class NowPlayingDeviceTest {
     private fun openNowPlaying() {
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performClick()
         rule.onNodeWithContentDescription("Close Now Playing").assertIsDisplayed()
+    }
+
+    /** Asserts that nothing matches, without relying on assertDoesNotExist (not in this Compose test version). */
+    private fun assertGone(description: String) {
+        assertTrue(
+            "expected no node with content description '$description'",
+            rule.onAllNodesWithContentDescription(description).fetchSemanticsNodes().isEmpty(),
+        )
     }
 
     private fun liked(id: String): Boolean = runBlocking { library.getSong(id)?.liked == true }

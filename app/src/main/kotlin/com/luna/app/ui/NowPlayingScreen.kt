@@ -402,7 +402,7 @@ private fun SeekBar(positionMs: Long, durationMs: Long, onSeek: (Long) -> Unit) 
             },
             valueRange = 0f..max,
             enabled = durationMs > 0,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Seek position" },
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(NowPlayingPolicy.formatTime(shown.toLong()), style = MaterialTheme.typography.labelMedium)
