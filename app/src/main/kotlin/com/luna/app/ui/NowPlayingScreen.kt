@@ -157,7 +157,12 @@ fun NowPlayingScreen(
             ErrorBanner(message = it, onDismiss = onDismissError)
         }
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val twoColumns = NowPlayingPolicy.useTwoColumns(maxWidth.value, maxHeight.value)
+            // Read the constraints here: Row and Column scopes cannot reach this scope's maxWidth/maxHeight.
+            val boxWidth = maxWidth
+            val boxHeight = maxHeight
+            val twoColumns = NowPlayingPolicy.useTwoColumns(boxWidth.value, boxHeight.value)
+            val wideArt = (minOf(boxWidth, boxHeight) - 96.dp).coerceAtLeast(160.dp)
+            val phoneArt = minOf(boxWidth - 48.dp, boxHeight * 0.25f).coerceAtLeast(140.dp)
             if (twoColumns) {
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -165,7 +170,7 @@ fun NowPlayingScreen(
                 ) {
                     PlayerColumn(
                         modifier = Modifier.weight(1f).fillMaxSize(),
-                        artSize = (minOf(maxWidth, maxHeight) - 96.dp).coerceAtLeast(160.dp),
+                        artSize = wideArt,
                         playback = playback,
                         likedIds = likedIds,
                         onTogglePlayPause = onTogglePlayPause,
@@ -192,7 +197,7 @@ fun NowPlayingScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     PlayerColumn(
                         modifier = Modifier.weight(1.7f).fillMaxWidth(),
-                        artSize = minOf(maxWidth - 48.dp, maxHeight * 0.25f).coerceAtLeast(140.dp),
+                        artSize = phoneArt,
                         playback = playback,
                         likedIds = likedIds,
                         onTogglePlayPause = onTogglePlayPause,
