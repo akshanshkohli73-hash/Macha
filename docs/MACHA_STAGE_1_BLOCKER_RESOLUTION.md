@@ -8,7 +8,7 @@
 
 | Requirement | Sandbox (this Arena session) | Evidence |
 |---|---|---|
-| JDK 17 | **Not installed.** `java`, `javac`, `jar` not on PATH; `JAVA_HOME` unset. | `docs/evidence/stage1-baseline/01-gradlew-version.log`, `02-design-system-unit-tests.log`, `03-app-lint.log` |
+| JDK 17 | **Not installed.** `java`, `javac`, `jar` not on PATH; `JAVA_HOME` unset. | `docs/MACHA_STAGE_1_BASELINE_EVIDENCE.md` §A |
 | Android SDK 35, build-tools 35.0.0, platform-tools | **Not installed.** `ANDROID_HOME` and `ANDROID_SDK_ROOT` unset. No `sdkmanager`, `avdmanager`, `adb`. | `command -v` checks |
 | Gradle 8.9 (wrapper distribution) | **Cannot download.** `services.gradle.org` returns no response (HTTP 000). No `~/.gradle` cache. | `curl` check |
 | Google Maven (AGP 8.7.3, AndroidX, Compose, Media3, Room, Hilt) | **Cannot reach.** `maven.google.com` and `dl.google.com` return HTTP 000. | `curl` check |
@@ -36,7 +36,7 @@ The repository's own workflow, `.github/workflows/android.yml`, runs on GitHub-h
 | Instrumented tests, API 30 | 58 executed, 57 passed, 1 skipped, 0 failed | CI watch output |
 | Instrumented tests, API 34 | 58 executed, 58 passed, 0 failed | CI watch output |
 
-Local Gradle attempts failed before execution with `JAVA_HOME is not set`. Those failures are environmental. They are recorded separately in the three logs named in §1, and they are not counted as a code failure. Full job logs could not be downloaded from the sandbox. The results above come from the job status API, the watch output and check-run annotations, and §5 of `docs/evidence/stage1-baseline/05-ci-run-summary.md` lists the limits.
+Local Gradle attempts failed before execution with `JAVA_HOME is not set`. Those failures are environmental. They are recorded separately in `docs/MACHA_STAGE_1_BASELINE_EVIDENCE.md` §A, and they are not counted as a code failure. Full job logs could not be downloaded from the sandbox. The results above come from the job status API, the watch output and check-run annotations, and §B of `docs/MACHA_STAGE_1_BASELINE_EVIDENCE.md` lists the limits.
 
 **Not covered by the baseline:** API 26 (minSdk is 24 until D-M1 is applied), the physical Mi A2, and any Stage 1 UI (none exists yet).
 
