@@ -16,6 +16,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -102,6 +103,8 @@ fun LunaMiniPlayer(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens Now Playing when the bar itself is tapped. Null leaves the bar non-tappable. */
+    onOpen: (() -> Unit)? = null,
     tier: GlassTier = LocalGlassTier.current,
 ) {
     val spacing = LocalLunaSpacing.current
@@ -189,6 +192,7 @@ fun LunaMiniPlayer(
                         }
                     },
                 )
+                .clickable(enabled = onOpen != null) { onOpen?.invoke() }
                 .testTag(LunaMiniPlayerTestTag),
         ) {
             // Artwork-derived tint behind the content. Nothing is drawn while there is no artwork, so

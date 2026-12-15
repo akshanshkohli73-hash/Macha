@@ -71,6 +71,9 @@ fun LunaApp(
 
     // Back leaves a playlist first; from a tab it goes back out of the app as usual.
     BackHandler(enabled = tab == LunaTab.Playlists && openPlaylistId != null) { openPlaylistId = null }
+    // Now Playing is a full-screen layer above the shell. Back closes it first (registered last, so it wins).
+    var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = nowPlayingOpen) { nowPlayingOpen = false }
 
     val density = LocalDensity.current
     var contentBottomPx by remember { mutableFloatStateOf(0f) }
@@ -128,6 +131,7 @@ fun LunaApp(
                 onTogglePlayPause = viewModel::togglePlayPause,
                 onPrevious = viewModel::previous,
                 onNext = viewModel::next,
+                onOpen = { nowPlayingOpen = true },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(start = 12.dp, end = 12.dp, bottom = navHeight + 8.dp)
@@ -159,6 +163,10 @@ fun LunaApp(
                         label = { androidx.compose.material3.Text(destination.label) },
                     )
                 }
+            }
+
+            if (nowPlayingOpen) {
+                NowPlayingRoute(onClose = { nowPlayingOpen = false })
             }
         }
     }

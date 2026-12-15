@@ -17,6 +17,7 @@ fun MiniPlayer(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null,
 ) {
     val song = nowPlaying.song ?: return
     LunaMiniPlayer(
@@ -35,5 +36,6 @@ fun MiniPlayer(
         onPrevious = onPrevious,
         onNext = onNext,
         modifier = modifier,
+        onOpen = onOpen,
     )
 }
