@@ -5,9 +5,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.UiDevice
+import com.luna.app.ui.NowPlayingTestTag
 import com.luna.core.common.result.LunaResult
 import com.luna.core.designsystem.components.LunaMiniPlayerTestTag
 import com.luna.core.domain.model.RepeatMode
@@ -87,8 +91,7 @@ class NowPlayingDeviceTest {
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performClick()
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Close Now Playing").assertIsDisplayed()
-        rule.onNodeWithText(tones[0].title).assertIsDisplayed()
-        rule.waitForIdle()
+        awaitInNowPlaying(tones[0].title)
         DeviceTestSupport.screenshot("nowplaying-api$sdk-01-open")
 
         // Back closes Now Playing and does not leave the app.
@@ -116,11 +119,11 @@ class NowPlayingDeviceTest {
 
         rule.onNodeWithContentDescription("Next").assertIsEnabled().performClick()
         waitUntil("moved to track 2") { playback.state.value.nowPlaying.queueIndex == 1 }
-        rule.onNodeWithText(tones[1].title).assertIsDisplayed()
+        awaitInNowPlaying(tones[1].title)
 
         rule.onNodeWithContentDescription("Previous").assertIsEnabled().performClick()
         waitUntil("moved back to track 1") { playback.state.value.nowPlaying.queueIndex == 0 }
-        rule.onNodeWithText(tones[0].title).assertIsDisplayed()
+        awaitInNowPlaying(tones[0].title)
         DeviceTestSupport.screenshot("nowplaying-api$sdk-02-transport")
     }
 
@@ -165,11 +168,13 @@ class NowPlayingDeviceTest {
 
         rule.onNodeWithContentDescription("Add to liked").performClick()
         waitUntil("liked in database") { liked(id) }
+        awaitDescription("Remove from liked")
         rule.onNodeWithContentDescription("Remove from liked").assertIsDisplayed()
         DeviceTestSupport.screenshot("nowplaying-api$sdk-03-liked")
 
         rule.onNodeWithContentDescription("Remove from liked").performClick()
         waitUntil("unliked in database") { !liked(id) }
+        awaitDescription("Add to liked")
         rule.onNodeWithContentDescription("Add to liked").assertIsDisplayed()
     }
 
@@ -179,10 +184,10 @@ class NowPlayingDeviceTest {
         openNowPlaying()
         rule.onNodeWithText("Queue").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText(tones[1].title).assertIsDisplayed()
+        awaitInNowPlaying(tones[1].title)
         DeviceTestSupport.screenshot("nowplaying-api$sdk-04-queue")
 
-        rule.onNodeWithText(tones[1].title).performClick()
+        inNowPlaying(tones[1].title).performClick()
         waitUntil("queue item 2 selected") { playback.state.value.nowPlaying.queueIndex == 1 }
     }
 
@@ -191,10 +196,8 @@ class NowPlayingDeviceTest {
         startPlayback()
         openNowPlaying()
         rule.onNodeWithText("Lyrics").performClick()
-        rule.waitUntil(TimeUnit.SECONDS.toMillis(10)) {
-            rule.onAllNodesWithText("No lyrics").fetchSemanticsNodes().isNotEmpty()
-        }
-        rule.onNodeWithText("No lyrics").assertIsDisplayed()
+        waitUntil("no-lyrics state") { npCount("No lyrics") > 0 }
+        inNowPlaying("No lyrics").assertIsDisplayed()
         DeviceTestSupport.screenshot("nowplaying-api$sdk-05-lyrics-none")
     }
 
@@ -207,6 +210,7 @@ class NowPlayingDeviceTest {
         device.setOrientationLeft()
         try {
             rule.waitForIdle()
+            awaitDescription("Close Now Playing")
             rule.onNodeWithContentDescription("Close Now Playing").assertIsDisplayed()
             rule.onNodeWithContentDescription("Pause").assertIsEnabled()
             rule.onNodeWithText("Queue").assertIsDisplayed()
@@ -231,6 +235,24 @@ class NowPlayingDeviceTest {
     private fun openNowPlaying() {
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performClick()
         rule.onNodeWithContentDescription("Close Now Playing").assertIsDisplayed()
+    }
+
+    /** Nodes with [text] that belong to the Now Playing screen. The Library stays composed underneath it. */
+    private fun npCount(text: String): Int =
+        rule.onAllNodes(hasText(text) and hasAnyAncestor(hasTestTag(NowPlayingTestTag))).fetchSemanticsNodes().size
+
+    private fun inNowPlaying(text: String) =
+        rule.onAllNodes(hasText(text) and hasAnyAncestor(hasTestTag(NowPlayingTestTag))).onFirst()
+
+    private fun awaitInNowPlaying(text: String) {
+        waitUntil("'$text' shown in Now Playing") { npCount(text) > 0 }
+        inNowPlaying(text).assertIsDisplayed()
+    }
+
+    private fun awaitDescription(description: String) {
+        waitUntil("'$description' shown") {
+            rule.onAllNodesWithContentDescription(description).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     /** Asserts that nothing matches, without relying on assertDoesNotExist (not in this Compose test version). */
