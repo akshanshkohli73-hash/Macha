@@ -135,6 +135,22 @@ fun rememberArtworkTint(artwork: Any?): ArtworkTint? {
     }
 }
 
+/**
+ * The raw palette for [artwork], for the app-wide theme. Null while loading, and when there is no
+ * artwork or it cannot be decoded. Uses the same debounce and cache as [rememberArtworkTint].
+ */
+@Composable
+fun rememberArtworkSwatches(artwork: Any?): ArtworkSwatches? {
+    val context = LocalContext.current
+    val uri = (artwork as? String)?.takeIf { it.isNotBlank() }
+    var swatches by remember(uri) { mutableStateOf<ArtworkSwatches?>(null) }
+    LaunchedEffect(uri) {
+        if (uri != null) delay(ARTWORK_DEBOUNCE_MS)
+        swatches = if (uri == null) null else ArtworkPaletteLoader.swatches(context, uri)
+    }
+    return swatches
+}
+
 /** Animated colour for one end of the tint. Changes cross-fade instead of jumping. */
 @Composable
 fun animatedTintColor(target: Color?, fallback: Color): Color {

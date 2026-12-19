@@ -76,7 +76,7 @@ class GlassSurfaceScreenshotTest {
     private fun render(tier: GlassTier, dark: Boolean, artwork: String?, name: String) {
         val hazeState = HazeState()
         rule.setContent {
-            LunaTheme(config = LunaThemeConfig(darkTheme = dark, useDynamicColor = false)) {
+            LunaTheme(config = LunaThemeConfig(darkTheme = dark)) {
                 CompositionLocalProvider(
                     LocalGlassTier provides tier,
                     LocalHazeState provides hazeState,

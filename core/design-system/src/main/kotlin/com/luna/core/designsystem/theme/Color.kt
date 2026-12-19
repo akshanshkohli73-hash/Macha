@@ -25,6 +25,22 @@ val LunaDarkScheme: ColorScheme = darkColorScheme(
     error = Color(0xFFFFB4AB),
 )
 
+/**
+ * AMOLED-friendly dark (D-V2, AC-V-05): background and surfaces are true black, so unlit pixels stay
+ * off on OLED panels. Text and accent colours are the Macha dark values, so text contrast is unchanged.
+ * Container tones step up only slightly, to keep cards and the glass body distinguishable from black.
+ */
+val LunaBlackScheme: ColorScheme = LunaDarkScheme.copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF000000),
+    surfaceDim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF09090C),
+    surfaceContainer = Color(0xFF0F0F13),
+    surfaceContainerHigh = Color(0xFF15151A),
+    surfaceContainerHighest = Color(0xFF1C1C22),
+)
+
 val LunaLightScheme: ColorScheme = lightColorScheme(
     primary = Color(0xFF5A48D0),
     onPrimary = Color(0xFFFFFFFF),

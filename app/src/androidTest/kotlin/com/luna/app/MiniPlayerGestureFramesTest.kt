@@ -76,7 +76,7 @@ class MiniPlayerGestureFramesTest {
         val hazeState = HazeState()
         val sdk = Build.VERSION.SDK_INT
         rule.setContent {
-            LunaTheme(config = LunaThemeConfig(darkTheme = true, useDynamicColor = false)) {
+            LunaTheme(config = LunaThemeConfig(darkTheme = true)) {
                 CompositionLocalProvider(LocalGlassTier provides tier, LocalHazeState provides hazeState) {
                     Box(
                         modifier = Modifier

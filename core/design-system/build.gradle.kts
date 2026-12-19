@@ -39,6 +39,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.haze)
     implementation(libs.palette)
+    implementation(projects.core.domain)
 
     debugImplementation(libs.compose.ui.tooling)
 
