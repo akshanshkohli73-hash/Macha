@@ -80,7 +80,8 @@ jobs:
                   if bad is None:
                       bad = case.find("error")
                   if bad is not None:
-                      state = "FAILED: " + (bad.get("message") or "no message")[:200].replace("\n", " ")
+                      detail = " ".join(((bad.get("message") or "") + " " + (bad.text or "")).split())
+                      state = "FAILED: " + (detail[:700] or "no message or stack text in the report")
                   elif case.find("skipped") is not None:
                       state = "SKIPPED"
                   else:
@@ -92,10 +93,11 @@ jobs:
           if summary:
               with open(summary, "a") as f:
                   f.write("\n".join(lines) + "\n")
-          for line in lines:
-              print(f"::notice title=Theme device test::{line}")
-          if len(cases) != EXPECTED or any(not c.endswith(")") or "-> PASSED" not in c for c in cases):
-              print("::error title=Theme device tests::expected 9 PASSED cases; see notices above")
+          # GitHub keeps only 10 notices per step, so every line goes into one notice (escaped newlines).
+          body = "\n".join(lines).replace("%", "%25").replace("\n", "%0A")
+          print(f"::notice title=Theme device tests::{body}")
+          if len(cases) != EXPECTED or any("-> PASSED" not in c for c in cases):
+              print(f"::error title=Theme device tests::expected {EXPECTED} PASSED cases; see the notice above")
               raise SystemExit(1)
           EOF
 
