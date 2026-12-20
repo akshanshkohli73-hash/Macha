@@ -4,17 +4,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodes
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.waitUntil
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.UiDevice
 import com.luna.core.data.settings.ThemeSettingsStore
@@ -22,6 +18,7 @@ import com.luna.core.domain.model.ThemeMode
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Rule
@@ -65,15 +62,15 @@ class SettingsAppearanceDeviceTest {
         runBlocking { store.writeMode(ThemeMode.MACHA_DARK) }
     }
 
+    /** The Appearance title, which must be a heading for TalkBack. */
+    private val appearanceHeading = hasText("Appearance") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+
     private fun openSettings() {
         rule.onNodeWithContentDescription("Settings").performClick()
         rule.waitUntil(10_000) {
-            rule.onAllNodesWithAppearanceHeading().fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodes(appearanceHeading).fetchSemanticsNodes().isNotEmpty()
         }
     }
-
-    private fun androidx.compose.ui.test.ComposeTestRule.onAllNodesWithAppearanceHeading() =
-        onAllNodes(hasText("Appearance") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
 
     private fun awaitSelected(label: String) {
         rule.waitUntil(10_000) {
@@ -113,8 +110,8 @@ class SettingsAppearanceDeviceTest {
         // Each choice is a radio button, and only three exist. Light and System are not offered.
         rule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
             .assertCountEquals(3)
-        rule.onNodeWithText("Light").assertDoesNotExist()
-        rule.onNodeWithText("System").assertDoesNotExist()
+        assertTrue(rule.onAllNodes(hasText("Light")).fetchSemanticsNodes().isEmpty())
+        assertTrue(rule.onAllNodes(hasText("System")).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
