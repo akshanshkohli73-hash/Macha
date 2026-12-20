@@ -1,0 +1,11 @@
+12-20 10:08:05.729  2395  2666 D IccSmsInterfaceManager: [IccSmsInterfaceManager] Calling setGsmBroadcastConfig with 1 configurations
+12-20 10:08:05.739  2395  2666 D IccSmsInterfaceManager: [IccSmsInterfaceManager] Failed to add GSM cell broadcast channels range 4392 to 4392
+12-20 10:08:05.751  1918  1944 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-20 10:08:05.751  1918  1944 E ActivityManager: PID: 2858
+12-20 10:08:05.751  1918  1944 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-20 10:08:05.751  1918  1944 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-20 10:08:05.751  1918  1944 E ActivityManager: CPU usage from 0ms to 6404ms later (2026-12-20 10:07:59.232 to 2026-12-20 10:08:05.636):
+12-20 10:08:05.751  1918  1944 E ActivityManager:   60% 1918/system_server: 12% user + 48% kernel / faults: 9096 minor 12 major
+12-20 10:08:05.751  1918  1944 E ActivityManager:   16% 2058/com.google.android.gms.persistent: 7.6% user + 8.7% kernel / faults: 11617 minor 41 major
+12-20 10:08:05.751  1918  1944 E ActivityManager:   9.6% 2214/com.google.android.gms: 3.9% user + 5.7% kernel / faults: 7996 minor 40 major
+12-20 10:08:05.751  1918  1944 E ActivityManager:   9.3% 2516/com.google.android.inputmethod.latin: 4% user + 5.3% kernel / faults: 4697 minor 1 major
