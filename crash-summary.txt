@@ -1,0 +1,23 @@
+12-20 10:20:28.675  1770  1770 W A       : Account id is not cached
+12-20 10:20:28.678   520  1859 D CoreBackPreview: Window{53bdf01 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ae87465, mPriority=0, mIsAnimationCallback=false}
+12-20 10:20:28.682   520   625 I WindowManager: ANR in ActivityRecord{5365001 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-20 10:20:28.687  1591  1647 I SnapshotHandler: Unable to retrieve flag snapshot for com.google.android.libraries.performance.primes#com.google.android.apps.wellbeing, using defaults.
+12-20 10:20:28.700   520   541 W system_server: Long monitor contention with owner appscheduling.default (605) at boolean com.android.server.job.JobServiceContext.executeRunnableJob(com.android.server.job.controllers.JobStatus, int)(JobServiceContext.java:549) waiters=2 in void com.android.server.job.JobStore$2.run() for 157ms
+12-20 10:20:28.701  1420  1420 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-20 10:20:28.701  1420  1420 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-20 10:20:28.702  1574  1574 I SpBackgroundTask: SuperpacksBackgroundJobService.onStartJob():23 onStartJob: android.app.job.JobParameters@3dbb76c
+12-20 10:20:28.702  1574  1574 I SP      : ====> Starting job {m:b:u:l, bg}
+12-20 10:20:28.705  1770  1818 I A       : Calling beginBinderSession().
+12-20 10:20:28.707  2642  2642 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10159; state: ENABLED
+--
+12-20 10:20:39.131   520   520 V NotificationAssistants: Not registering ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService} is already bound
+12-20 10:20:39.132   520   520 W Looper  : Slow delivery took 966ms main h=com.android.server.notification.NotificationManagerService$WorkerHandler c=null m=8
+12-20 10:20:39.139   520  2762 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-20 10:20:39.139   520  2762 E ActivityManager: PID: 1094
+12-20 10:20:39.139   520  2762 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-20 10:20:39.139   520  2762 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-20 10:20:39.139   520  2762 E ActivityManager: ErrorId: da87dd0f-6b8e-453b-9a5f-8acbbdbdfda1
+12-20 10:20:39.139   520  2762 E ActivityManager: Frozen: false
+12-20 10:20:39.139   520  2762 E ActivityManager: Load: 9.18 / 2.02 / 0.66
+12-20 10:20:39.139   520  2762 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-20 10:20:39.139   520  2762 E ActivityManager: some avg10=15.10 avg60=3.60 avg300=0.79 total=2756121
