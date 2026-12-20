@@ -125,6 +125,7 @@ git diff 5356001 HEAD -- '*.gradle.kts' '*.gradle' 'gradle/*' '*.toml' 'AndroidM
 | 50587191434 | `3c9ef7f` | success | success | success | **failure**: 67 executed, 64 passed, 3 failed |
 | 50588490074 | `2b733a2` (docs only over `3c9ef7f`) | success | success | success | **failure**: 67 executed, 66 passed, 1 failed (`PlaybackDeviceTest.notificationPauseAndPlayActionsControlPlayback`: "Timed out after 15000ms waiting for: notification to switch to Play") |
 | 50611020651 | `1e7cfa3` (final docs commit; push run) | success | success | success | success (job status; per-test names not captured) |
+| 50612211056 | `b713916` (final HEAD; push run) | success | success | success | **failure**: 67 executed, 64 passed, 3 failed (`NotificationPermissionTest.libraryRequestsNotificationPermissionWhenMissing`, `NowPlayingDeviceTest.miniPlayerTapOpensNowPlayingAndBackClosesIt`, `MiniPlayerGestureFramesTest.swipeFrames`; FocusGuard and "Pixel Launcher isn't responding") |
 | 50609649220 | `1aac5f3` (targeted, manual) | n/a | success | success | success |
 | 50610155950 | `de4a07e` (targeted, manual) | n/a | success | success | success |
 
@@ -138,7 +139,7 @@ Run `3c9ef7f` also published a logcat crash summary on the `ci-evidence` branch.
 **Step-level, verified on `3c9ef7f`:** in the build job, the steps "Unit tests (all modules)" and "Lint (debug)" both succeeded. The unit-test step includes `ThemePolicyTest`, `ThemeModeCodecTest` and `GlassTierPolicyTest`. Per-test names for these are not in the captured logs.
 
 ### 4. API 34 record (all attempts)
-API 34 results on the M1 commits, in order: `7f986dc` passed (run 50499973364). `446d1e4` failed on attempts 1, 2 and 3 and passed on attempt 4 (run 50501760479). `3c9ef7f` failed (run 50587191434). `2b733a2` failed on a different test (run 50588490074). `1e7cfa3` passed (run 50611020651). That is 5 passes and 4 failed attempts across these runs, with the failing tests varying between attempts.
+API 34 results on the M1 commits, in order: `7f986dc` passed (run 50499973364). `446d1e4` failed on attempts 1, 2 and 3 and passed on attempt 4 (run 50501760479). `3c9ef7f` failed (run 50587191434). `2b733a2` failed on a different test (run 50588490074). `1e7cfa3` passed (run 50611020651). `b713916` failed (run 50612211056) with the same three tests as `3c9ef7f`. Across the M1 commits, API 34 has 3 passing attempts and 6 failing attempts: `7f986dc` (pass), `446d1e4` (fail, fail, fail, pass), `3c9ef7f` (fail), `2b733a2` (fail), `1e7cfa3` (pass), `b713916` (fail). The failing tests vary between runs. The final HEAD `b713916` does not have a green API 34 job.
 
 - The tests were not changed for this record.
 - The failing set differs between runs. No single test is consistently failing.
@@ -197,3 +198,11 @@ Not inspected: `theme-cold-amoled-portrait`, `theme-live-2-amoled` and `theme-li
 
 ### 9. Artefact access limit
 Job logs and workflow artifacts could not be downloaded from the sandbox. Their download host is not on the sandbox's allowed list. Every fact above comes from the job, step, check-run and annotation APIs, from `ci-evidence` branch files, or from screenshots read through the contents API.
+
+## 10. Final handover status (M1)
+
+- Final HEAD at the time of this section: the commit that adds this section, on top of `b713916`. `b713916`'s main CI run (`50612211056`): build, API 29 and API 30 passed; API 34 failed with the same three focus-related tests seen on `3c9ef7f`.
+- **M1 formal status: NOT CLOSED.** AC-V-07 and AC-V-08 are not verified. AC-V-01 is only partly verified (API 26 not run). API 34 has no green run on the final commit.
+- **Manual theme workflow (`.github/workflows/artwork-theme-device.yml`): kept.** Reason: it is the only source of per-test names for the theme device tests, because the main workflow's notice is truncated. It runs only on manual dispatch, so it adds no cost to ordinary pushes. Maintenance notes: the nine-case count is hard-coded in the reporter, so adding or renaming a theme test requires updating the class list and the expected count; the job uses the same emulator setup as the main workflow and must be kept in step with it.
+- Outstanding items, not verified: API 26; physical Xiaomi Mi A2; real-track artwork at app root; splash timing on device; AC-V-07 across all top-level screens and Now Playing; AC-V-08 user-facing reduce-transparency setting (deferred in code to Milestone G); API 34 intermittent instability.
+- C.1 remains NOT APPROVED. Q-13 Option B remains authoritative.
