@@ -1,0 +1,108 @@
+name: ArtworkThemeDeviceTest (manual)
+
+# Manual-only evidence run. Runs the four ArtworkThemeDeviceTest cases alone on each device API and
+# reports each test's outcome by name, so the result does not depend on the truncated aggregate list
+# that the main workflow publishes. It does not run on push.
+on:
+  workflow_dispatch:
+
+jobs:
+  artwork-theme:
+    name: ArtworkThemeDeviceTest (API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [ 29, 30, 34 ]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK 35 packages (runner-provided SDK)
+        run: |
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(ls -d "$ANDROID_SDK_ROOT"/cmdline-tools/*/bin/sdkmanager | head -1)"; fi
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: on-success
+
+      - name: Build design-system instrumented-test APK
+        run: ./gradlew --no-daemon :core:design-system:assembleDebugAndroidTest
+
+      - name: Run ArtworkThemeDeviceTest on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: >-
+            ./gradlew --no-daemon --stacktrace :core:design-system:connectedDebugAndroidTest
+            -Pandroid.testInstrumentationRunnerArguments.class=com.luna.core.designsystem.ArtworkThemeDeviceTest
+            > artwork-gradle.log 2>&1; echo "gradle exit $?" >> artwork-gradle.log
+
+      - name: Report ArtworkThemeDeviceTest outcomes by name
+        if: always()
+        env:
+          API_LEVEL: ${{ matrix.api-level }}
+        run: |
+          python3 - <<'EOF'
+          import glob, os, xml.etree.ElementTree as ET
+          files = glob.glob("core/design-system/build/outputs/androidTest-results/**/*.xml", recursive=True)
+          cases = []
+          for path in files:
+              root = ET.parse(path).getroot()
+              for case in root.iter("testcase"):
+                  if "ArtworkThemeDeviceTest" not in case.get("classname", ""):
+                      continue
+                  bad = case.find("failure")
+                  if bad is None:
+                      bad = case.find("error")
+                  if bad is not None:
+                      state = "FAILED: " + (bad.get("message") or "no message")[:200].replace("\n", " ")
+                  elif case.find("skipped") is not None:
+                      state = "SKIPPED"
+                  else:
+                      state = "PASSED"
+                  cases.append(f"{case.get('name')} -> {state} ({case.get('time', '?')}s)")
+          api = os.environ.get("API_LEVEL", "?")
+          lines = [f"API {api}: xml files {len(files)}; ArtworkThemeDeviceTest cases {len(cases)}"] + cases
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a") as f:
+                  f.write("\n".join(lines) + "\n")
+          for line in lines:
+              print(f"::notice title=ArtworkThemeDeviceTest::{line}")
+          if len(cases) != 4 or any("PASSED" not in c for c in cases):
+              print("::error title=ArtworkThemeDeviceTest::expected 4 PASSED cases; see notices above")
+              raise SystemExit(1)
+          EOF
+
+      - name: Upload design-system test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artwork-theme-api${{ matrix.api-level }}
+          path: |
+            core/design-system/build/outputs/androidTest-results/**
+            artwork-gradle.log
+          if-no-files-found: warn
