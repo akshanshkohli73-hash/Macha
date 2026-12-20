@@ -128,7 +128,11 @@ fun LikeButton(song: Song, liked: Boolean, onToggle: (Boolean) -> Unit) {
 @Composable
 fun MoreButton(song: Song, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Icon(Icons.Filled.MoreVert, contentDescription = "Actions for ${song.title}")
+        Icon(
+            Icons.Filled.MoreVert,
+            contentDescription = "Actions for ${song.title}",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
