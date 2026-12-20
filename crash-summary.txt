@@ -1,0 +1,11 @@
+12-20 10:20:12.847  1912  1938 I system_server: libdebuggerd_client: done dumping process 2882
+12-20 10:20:12.851  1912  1938 I ActivityManager: Done dumping
+12-20 10:20:12.853  1912  1938 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-20 10:20:12.853  1912  1938 E ActivityManager: PID: 2882
+12-20 10:20:12.853  1912  1938 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-20 10:20:12.853  1912  1938 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-20 10:20:12.853  1912  1938 E ActivityManager: CPU usage from 12122ms to 0ms ago (2026-12-20 10:19:58.616 to 2026-12-20 10:20:10.739):
+12-20 10:20:12.853  1912  1938 E ActivityManager:   42% 1912/system_server: 12% user + 29% kernel / faults: 25073 minor 126 major
+12-20 10:20:12.853  1912  1938 E ActivityManager:   25% 1698/android.hardware.graphics.composer@2.1-service: 0.6% user + 25% kernel / faults: 23 minor
+12-20 10:20:12.853  1912  1938 E ActivityManager:   12% 2565/com.google.android.apps.nexuslauncher: 3.7% user + 8.8% kernel / faults: 20839 minor 56 major
+12-20 10:20:12.853  1912  1938 E ActivityManager:   8.7% 2071/com.android.systemui: 4.4% user + 4.3% kernel / faults: 9885 minor 12 major
