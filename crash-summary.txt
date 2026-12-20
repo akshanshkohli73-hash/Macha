@@ -1,0 +1,23 @@
+12-20 05:47:51.835  1547  1702 I SuperDelight: SuperDelightBundledSlicingStrategy.getSlices():65 BundledSlicing#getSlices(): result {slices=[bundled_delight:main_en_us_2022051700_2], last batch=true, sync metadata=false}
+12-20 05:47:51.835  1547  1702 I SP      : Syncing bundled_delight (2022101700) with slices: [main_en_us_2022051700_2], metadata: false
+12-20 05:47:51.853   523   622 I WindowManager: ANR in ActivityRecord{b771f89 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-20 05:47:51.854   523   622 W InputDispatcher: Waiting because no window has focus but ActivityRecord{b771f89 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-20 05:47:51.859  1547  2688 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/OpenSSLSocketImpl;->getAlpnSelectedProtocol()[B (max-target-q,core-platform-api, reflection, denied)
+12-20 05:47:51.859  1547  2688 W putmethod.latin: Accessing hidden method Lcom/android/org/conscrypt/AbstractConscryptSocket;->getAlpnSelectedProtocol()[B (max-target-q, reflection, denied)
+12-20 05:47:51.869  1663  2042 I GsaVoiceInteractionSrv: hotwordModel is null :  false
+12-20 05:47:51.885   523   540 W PackageManager: Default package for ROLE_HOME is not set in RoleManager
+12-20 05:47:51.886  1547  1616 I SuperDelight: SuperDelightResourceLmFetcher$ResourceFetchCancellableTask.execute():99 ResourceFetchCancellableTask#fetch(): packManifest main_en_us_2022051700_2
+12-20 05:47:51.900  1495  1509 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-20 05:47:51.903  1412  1522 W bwft    : Succeeded but not registered: com.google.android.apps.search.assistant.user#com.google.android.googlequicksearchbox [CONTEXT service_id=51 ]
+--
+12-20 05:48:06.460  3062  3526 D TrafficStats: tagSocket(104) with statsTag=0x1803, statsUid=10131
+12-20 05:48:06.472  2694  2806 W .android.dialer: Long monitor contention with owner BG Thread #2 (2809) at android.content.IContentProvider android.app.ActivityThread.acquireProvider(android.content.Context, java.lang.String, int, boolean)(ActivityThread.java:7330) waiters=0 in android.content.IContentProvider android.app.ActivityThread.acquireProvider(android.content.Context, java.lang.String, int, boolean) for 192ms
+12-20 05:48:06.475   523  2710 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-20 05:48:06.475   523  2710 E ActivityManager: PID: 1093
+12-20 05:48:06.475   523  2710 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-20 05:48:06.475   523  2710 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-20 05:48:06.475   523  2710 E ActivityManager: ErrorId: 013633c1-e7f3-489b-8654-9545f52cc4dd
+12-20 05:48:06.475   523  2710 E ActivityManager: Frozen: false
+12-20 05:48:06.475   523  2710 E ActivityManager: Load: 6.58 / 1.48 / 0.49
+12-20 05:48:06.475   523  2710 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-20 05:48:06.475   523  2710 E ActivityManager: some avg10=10.47 avg60=2.48 avg300=0.54 total=1867456
