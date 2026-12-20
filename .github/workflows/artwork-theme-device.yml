@@ -1,9 +1,9 @@
 name: Theme device tests (manual)
 
-# Manual-only evidence run. Runs the theme device tests alone on each device API and reports each
-# test's outcome by name, so the result does not depend on the truncated aggregate list that the main
-# workflow publishes. Covered: ArtworkThemeDeviceTest (design-system), and ThemeModesDeviceTest and
-# ThemeSettingsDeviceTest (app). It does not run on push.
+# Manual-only evidence run. Runs the theme and Settings device tests alone on each device API and reports
+# each test's outcome by name, so the result does not depend on the truncated aggregate list that the main
+# workflow publishes. Covered: ArtworkThemeDeviceTest (design-system); ThemeModesDeviceTest, ThemeSettingsDeviceTest,
+# SettingsAppearanceDeviceTest and SettingsSavedChoiceDeviceTest (app). It does not run on push.
 on:
   workflow_dispatch:
 
@@ -58,7 +58,7 @@ jobs:
           disable-animations: true
           script: |
             ./gradlew --no-daemon --stacktrace :core:design-system:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.core.designsystem.ArtworkThemeDeviceTest > artwork-gradle.log 2>&1; echo "design-system gradle exit $?" >> artwork-gradle.log
-            ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.ThemeModesDeviceTest,com.luna.app.ThemeSettingsDeviceTest > app-theme-gradle.log 2>&1; echo "app gradle exit $?" >> app-theme-gradle.log
+            ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.ThemeModesDeviceTest,com.luna.app.ThemeSettingsDeviceTest,com.luna.app.SettingsAppearanceDeviceTest,com.luna.app.SettingsSavedChoiceDeviceTest > app-theme-gradle.log 2>&1; echo "app gradle exit $?" >> app-theme-gradle.log
 
       - name: Report theme test outcomes by name
         if: always()
@@ -68,8 +68,8 @@ jobs:
           python3 - <<'EOF'
           import glob, os, xml.etree.ElementTree as ET
           files = glob.glob("**/build/outputs/androidTest-results/**/*.xml", recursive=True)
-          WANTED = ["ArtworkThemeDeviceTest", "ThemeModesDeviceTest", "ThemeSettingsDeviceTest"]
-          EXPECTED = 9
+          WANTED = ["ArtworkThemeDeviceTest", "ThemeModesDeviceTest", "ThemeSettingsDeviceTest", "SettingsAppearanceDeviceTest", "SettingsSavedChoiceDeviceTest"]
+          EXPECTED = 15
           cases = []
           for path in files:
               root = ET.parse(path).getroot()
