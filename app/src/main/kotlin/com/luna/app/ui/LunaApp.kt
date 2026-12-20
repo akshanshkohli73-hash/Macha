@@ -36,9 +36,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import com.luna.core.designsystem.glass.GlassTierPolicy
 import com.luna.core.designsystem.glass.LocalGlassTier
 import com.luna.core.designsystem.glass.LocalHazeState
+import com.luna.core.designsystem.theme.LocalReduceMotion
+import com.luna.core.domain.model.ThemeModeCodec
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
 
@@ -58,8 +66,11 @@ enum class LunaTab(val label: String) {
 fun LunaApp(
     viewModel: LibraryViewModel = hiltViewModel(),
     collections: CollectionsViewModel = hiltViewModel(),
+    theme: ThemeViewModel = hiltViewModel(),
 ) {
     val playback by viewModel.playbackState.collectAsState()
+    // The saved theme; null until loaded (MainActivity holds the splash until then), so Settings shows the default.
+    val savedMode by theme.mode.collectAsState()
     val hazeState = remember { HazeState() }
     // Chosen once per run: the API level does not change while the app is open.
     val tier = remember {
@@ -71,6 +82,9 @@ fun LunaApp(
 
     // Back leaves a playlist first; from a tab it goes back out of the app as usual.
     BackHandler(enabled = tab == LunaTab.Playlists && openPlaylistId != null) { openPlaylistId = null }
+    // Settings is a full-screen layer opened from the Library header. Back closes it.
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = settingsOpen) { settingsOpen = false }
     // Now Playing is a full-screen layer above the shell. Back closes it first (registered last, so it wins).
     var nowPlayingOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = nowPlayingOpen) { nowPlayingOpen = false }
@@ -105,7 +119,10 @@ fun LunaApp(
                         .haze(hazeState),
                 ) {
                     when (tab) {
-                        LunaTab.Library -> LibraryScreen(bottomInset = miniClearance)
+                        LunaTab.Library -> LibraryScreen(
+                            bottomInset = miniClearance,
+                            onOpenSettings = { settingsOpen = true },
+                        )
                         LunaTab.Liked -> LikedTab(collections, playback.nowPlaying.song?.id, miniClearance)
                         LunaTab.Playlists -> {
                             val id = openPlaylistId
@@ -164,6 +181,24 @@ fun LunaApp(
                         label = { androidx.compose.material3.Text(destination.label) },
                     )
                 }
+            }
+
+            // Settings: a restrained fade, and no motion when the system asks for reduced motion.
+            val reduceMotion = LocalReduceMotion.current
+            AnimatedVisibility(
+                visible = settingsOpen,
+                modifier = Modifier.fillMaxSize(),
+                enter = if (reduceMotion) EnterTransition.None else fadeIn(animationSpec = tween(150)),
+                exit = if (reduceMotion) ExitTransition.None else fadeOut(animationSpec = tween(120)),
+            ) {
+                SettingsScreen(
+                    mode = savedMode ?: ThemeModeCodec.DEFAULT,
+                    onSelectMode = theme::setMode,
+                    onBack = { settingsOpen = false },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+                )
             }
 
             if (nowPlayingOpen) {

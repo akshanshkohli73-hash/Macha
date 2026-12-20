@@ -37,7 +37,7 @@ class ThemeViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** Saves a theme choice. The selector that calls this is part of Settings (Milestone 2). */
+    /** Saves a theme choice. Called by the Settings Appearance selector. The app applies it at once. */
     fun setMode(mode: ThemeMode) {
         viewModelScope.launch { store.writeMode(mode) }
     }

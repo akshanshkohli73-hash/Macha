@@ -18,7 +18,10 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +54,8 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     /** Space the floating mini player covers at the bottom; the list scrolls above it. */
     bottomInset: Dp = 0.dp,
+    /** Opens Settings from the header icon. */
+    onOpenSettings: () -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel(),
     collections: CollectionsViewModel = hiltViewModel(),
 ) {
@@ -91,7 +96,14 @@ fun LibraryScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        LunaSectionHeader(title = "Library")
+        LunaSectionHeader(
+            title = "Library",
+            action = {
+                IconButton(onClick = onOpenSettings) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                }
+            },
+        )
 
         when {
             !hasPermission -> Column(
