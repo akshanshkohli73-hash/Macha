@@ -1,0 +1,2 @@
+destroyedInProcess=false
+started=true clientCount=1 foreground=false crashCount=0 pid=6362
