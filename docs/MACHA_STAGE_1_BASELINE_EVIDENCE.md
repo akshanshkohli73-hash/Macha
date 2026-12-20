@@ -79,3 +79,56 @@ Build job steps, all successful: JDK 17 setup, SDK 35 packages install, Gradle w
 
 - Full job logs and artifacts could not be downloaded from the sandbox. Their download host is not on the allowed list (`productionresultssa5.blob.core.windows.net` and `results-receiver.actions.githubusercontent.com`). The facts above come from the job status API, the watch output, and check-run annotations.
 - The run also published a rolling debug pre-release through the workflow's existing "branch pushes only" step. This is the repository's standing behaviour, not a change made in this stage.
+
+## M1.1 verification addendum
+
+Scope: overflow icon visibility fix and deterministic ARTWORK device test. Validation is CI-only. This sandbox cannot run the Android build, so no local build or test result is claimed.
+
+### Commits
+- `e3f795e` fix(ui): song-row overflow icon uses `onSurfaceVariant` tint (`app/src/main/kotlin/com/luna/app/ui/CollectionsScreens.kt`, `MoreButton`). Size, position, touch target and click behaviour are unchanged.
+- `3c9ef7f` test(theme): `core/design-system/src/androidTest/kotlin/com/luna/core/designsystem/ArtworkThemeDeviceTest.kt`. Four tests. Uses a generated 64×64 solid PNG in the app cache, not device-library tracks or network artwork.
+
+### CI run 50587191434 (commit `3c9ef7f`)
+| Job | Result |
+|---|---|
+| Build | success |
+| API 29 | success |
+| API 30 | success |
+| API 34 | failure: 67 executed, 64 passed, 0 skipped, 3 failed |
+
+Failed on API 34: `NotificationPermissionTest.libraryRequestsNotificationPermissionWhenMissing`, `NowPlayingDeviceTest.miniPlayerTapOpensNowPlayingAndBackClosesIt`, `MiniPlayerGestureFramesTest.swipeFrames`. All three failed through FocusGuard/requireFocus.
+
+- The CI annotations list failures only. They do not show per-class results. `ArtworkThemeDeviceTest` does not appear among the failures. Its pass status is therefore inferred from its absence, not confirmed from a per-test readout.
+- The same three API 34 tests also failed on an earlier commit (`446d1e4`), per the previous session's record. Under owner direction, this is recorded as intermittent CI instability. No root cause is claimed, and device-test coverage has not been reduced.
+
+### Screenshot evidence
+Inspected from run `50587191434` (commit `3c9ef7f`, after the fix):
+- API 29 `theme-live-1-macha`: overflow icons visible in light grey on the Macha dark surface.
+- API 34 `theme-cold-amoled-landscape`: overflow icons visible on pure black.
+
+Inspected from run `50501760479` (commit `446d1e4`, before the fix):
+- API 34 `theme-live-1-macha`: overflow icons dark on dark.
+- API 34 `theme-cold-amoled-landscape`: overflow icons absent.
+- API 34 `theme-cold-artwork-no-track-portrait`: Macha dark fallback.
+- API 29 `theme-cold-amoled-landscape`: overflow icons absent.
+- API 30 `theme-live-1-macha`: overflow icons dark on dark.
+
+Not inspected: API 29 and API 34 `theme-live-2-amoled`, `theme-live-3-artwork-no-track`, `theme-cold-amoled-portrait`, `theme-cold-artwork-no-track-portrait` from `3c9ef7f`, and API 30 frames from `3c9ef7f`.
+
+### Real-artwork verification
+- `ArtworkThemeDeviceTest` covers the ARTWORK path with a generated fixture: decode through `ArtworkPaletteLoader`, `ThemePolicy.readableAccent` and `resolve`, `rememberArtworkSwatches`, and `LunaTheme(config, artwork)`.
+- Its CI pass is inferred, as stated above.
+- Not verified: the app-root path from a real playing track's artwork (`PlaybackConnection` → `ThemeViewModel` → `MainActivity`). No deterministic library track with artwork is available in the test set.
+
+### Diff boundary check
+- Not verified in this session. The M1 base commit `5356001` is not present in this clone, so `git diff 5356001 HEAD` cannot run here. This check needs to be run against the base in an environment that has it.
+- The M1.1 commits touch only `CollectionsScreens.kt` and the new design-system test file.
+
+### Still unverified
+- API 26 (`minSdk` is 24).
+- Physical device.
+- Real-track ARTWORK behaviour at app root.
+- Compose `@Preview` rendering.
+- Splash-hold timing on device.
+- API 34 stability.
+- Local Android build.
