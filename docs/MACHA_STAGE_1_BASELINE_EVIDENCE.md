@@ -80,55 +80,119 @@ Build job steps, all successful: JDK 17 setup, SDK 35 packages install, Gradle w
 - Full job logs and artifacts could not be downloaded from the sandbox. Their download host is not on the allowed list (`productionresultssa5.blob.core.windows.net` and `results-receiver.actions.githubusercontent.com`). The facts above come from the job status API, the watch output, and check-run annotations.
 - The run also published a rolling debug pre-release through the workflow's existing "branch pushes only" step. This is the repository's standing behaviour, not a change made in this stage.
 
-## M1.1 verification addendum
+## M1 closure audit (verification record)
 
-Scope: overflow icon visibility fix and deterministic ARTWORK device test. Validation is CI-only. This sandbox cannot run the Android build, so no local build or test result is claimed.
+Scope: Stage 1 M1 theme modes (`7f986dc`, `446d1e4`) and M1.1 (`e3f795e`, `3c9ef7f`), plus evidence commits. Validation is CI only. This sandbox cannot run the Android build, so no local build or test result is claimed.
 
-### Commits
-- `e3f795e` fix(ui): song-row overflow icon uses `onSurfaceVariant` tint (`app/src/main/kotlin/com/luna/app/ui/CollectionsScreens.kt`, `MoreButton`). Size, position, touch target and click behaviour are unchanged.
-- `3c9ef7f` test(theme): `core/design-system/src/androidTest/kotlin/com/luna/core/designsystem/ArtworkThemeDeviceTest.kt`. Four tests. Uses a generated 64×64 solid PNG in the app cache, not device-library tracks or network artwork.
+Labels used below: **Verified** = seen directly in a CI record (job status, step status, a named test notice) or in an inspected screenshot. **Inferred** = follows from a verified fact plus stated reasoning. **Unverified** = no evidence in this record.
 
-### CI run 50587191434 (commit `3c9ef7f`)
-| Job | Result |
-|---|---|
-| Build | success |
-| API 29 | success |
-| API 30 | success |
-| API 34 | failure: 67 executed, 64 passed, 0 skipped, 3 failed |
+### 1. Commits
+| Commit | Subject | Note |
+|---|---|---|
+| `5356001` | docs: commit Stage 1 baseline evidence | M1 base (per the owner brief) |
+| `7f986dc` | feat(theme): Stage 1 M1 theme modes, AMOLED palette and persisted choice | M1 |
+| `446d1e4` | test(theme): device evidence for saved and live theme modes | M1 |
+| `e3f795e` | fix(ui): make the song-row overflow icon visible under every theme | M1.1 |
+| `3c9ef7f` | test(theme): deterministic ARTWORK-mode device verification | M1.1 |
+| `2b733a2` | docs(theme): record M1.1 CI results and screenshot evidence | evidence, docs only |
+| `1aac5f3` | ci(theme): manual workflow that reports ArtworkThemeDeviceTest outcomes by name | CI tooling, `workflow_dispatch` only |
+| `de4a07e` | ci(theme): manual run also covers ThemeModes and ThemeSettings device tests by name | CI tooling |
+| (this commit) | docs(theme): M1 closure audit record | evidence, docs only |
 
-Failed on API 34: `NotificationPermissionTest.libraryRequestsNotificationPermissionWhenMissing`, `NowPlayingDeviceTest.miniPlayerTapOpensNowPlayingAndBackClosesIt`, `MiniPlayerGestureFramesTest.swipeFrames`. All three failed through FocusGuard/requireFocus.
+### 2. Diff boundary against the M1 base
+Commands:
+```
+git fetch --unshallow origin arena/b20fd95b-macha   # the local clone was shallow
+git log --oneline 5356001..HEAD
+git diff --name-only 5356001 HEAD
+git diff 5356001 HEAD -- '*.gradle.kts' '*.gradle' 'gradle/*' '*.toml' 'AndroidManifest.xml' 'gradle.properties'
+```
+- **Verified:** the range `5356001..HEAD` contains the commits listed in section 1, all on top of the base. The base is an ancestor of the branch.
+- **Verified:** `git diff --name-only 5356001 3c9ef7f` lists 18 files (code and tests). Adding `2b733a2` (docs) and `1aac5f3` (workflow) brings `git diff --name-only 5356001 HEAD` to 20 files. The base is an ancestor of HEAD. Of these files, the only build-file change is one added project dependency in `core/design-system/build.gradle.kts`: `implementation(projects.core.domain)`. A grep over the full range finds no change to a version catalogue, `gradle.properties`, manifest, `applicationId`, `minSdk` or Gradle wrapper.
+- **Verified:** no changed path is under `core/playback`, a scanner, a Room DAO or entity, `MusicDatabase`, or a migration or schema file.
+- **Verified:** `app/build.gradle.kts` still sets `minSdk = 24`. It is not in the changed-file list.
+- **Read-only dependency, not a change:** `ThemeViewModel` observes `PlaybackConnection.state` to read the current artwork URI. It does not write to playback. `ThemeSettingsStore` is a new DataStore file (`theme_settings`) in `core/data/settings`, separate from playback settings and the Room database.
+- **Verified:** `MainActivity` changes are the theme wiring and a splash hold until the saved theme loads. `useDynamicColor` existed in the base (`Theme.kt`) and no longer exists in `core/design-system/src/main` or `app/src/main` at HEAD. `GlassSurfaceScreenshotTest` and `MiniPlayerGestureFramesTest` each dropped their `useDynamicColor = false` argument as a result.
 
-- The CI annotations list failures only. They do not show per-class results. `ArtworkThemeDeviceTest` does not appear among the failures. Its pass status is therefore inferred from its absence, not confirmed from a per-test readout.
-- The same three API 34 tests also failed on an earlier commit (`446d1e4`), per the previous session's record. Under owner direction, this is recorded as intermittent CI instability. No root cause is claimed, and device-test coverage has not been reduced.
+### 3. CI records (verified from the GitHub job and check-run API)
+| Run | Commit | Build | API 29 | API 30 | API 34 |
+|---|---|---|---|---|---|
+| 50499973364 | `7f986dc` | success | success | success | success (59 executed, 59 passed, 0 failed) |
+| 50501760479 | `446d1e4`, attempt 1 | success | success | success | **failure**: 63 executed, 62 passed, 1 failed (`NavigationInsetDeviceTest.navigationModeChangesTheInsetTheWindowUsesAndTheLayoutFollowsIt`) |
+| 50501760479 | attempt 2 | success | success | success | **failure**: 63 executed, 60 passed, 3 failed |
+| 50501760479 | attempt 3 | success | success | success | **failure**: 63 executed, 60 passed, 3 failed |
+| 50501760479 | attempt 4 | success | success | success | **success**: 63 executed, 63 passed |
+| 50587191434 | `3c9ef7f` | success | success | success | **failure**: 67 executed, 64 passed, 3 failed |
+| 50588490074 | `2b733a2` (docs only over `3c9ef7f`) | success | success | success | **failure**: 67 executed, 66 passed, 1 failed (`PlaybackDeviceTest.notificationPauseAndPlayActionsControlPlayback`: "Timed out after 15000ms waiting for: notification to switch to Play") |
+| 50609649220 | `1aac5f3` (targeted, manual) | n/a | success | success | success |
+| 50610155950 | `de4a07e` (targeted, manual) | n/a | success | success | success |
 
-### Screenshot evidence
-Inspected from run `50587191434` (commit `3c9ef7f`, after the fix):
-- API 29 `theme-live-1-macha`: overflow icons visible in light grey on the Macha dark surface.
+The three failures named in runs `446d1e4` (attempts 2 and 3), `3c9ef7f` and `2b733a2` vary between runs. They are:
+- `NotificationPermissionTest.libraryRequestsNotificationPermissionWhenMissing` (focus was "Pixel Launcher isn't responding")
+- `NowPlayingDeviceTest.miniPlayerTapOpensNowPlayingAndBackClosesIt`
+- `MiniPlayerGestureFramesTest.swipeFrames` (same focus message)
+
+Run `3c9ef7f` also published a logcat crash summary on the `ci-evidence` branch. It records "ANR in ... nexuslauncher ... Input dispatching timed out (Application does not have a focused window)". I observed this line. I have not established that it causes the test failures, and no root cause is claimed.
+
+**Step-level, verified on `3c9ef7f`:** in the build job, the steps "Unit tests (all modules)" and "Lint (debug)" both succeeded. The unit-test step includes `ThemePolicyTest`, `ThemeModeCodecTest` and `GlassTierPolicyTest`. Per-test names for these are not in the captured logs.
+
+### 4. API 34 record (all attempts)
+Run `50501760479` on `446d1e4` is the only run with a passing API 34 job after failures: three failed attempts (1, 2, 3), then a pass on attempt 4. The later `3c9ef7f` and `2b733a2` runs also failed API 34, with different tests in each. The `7f986dc` run passed API 34.
+
+- The tests were not changed for this record.
+- The failing set differs between runs. No single test is consistently failing.
+- Owner direction: keep the device tests and treat this as intermittent CI instability. No root cause is claimed. Coverage was not reduced.
+
+### 5. Named test outcomes (verified from notices, not aggregate counts)
+The main workflow's per-test notice is capped at 4096 characters and truncates partway through the list. It is not used for theme outcomes. The theme tests were therefore run in a targeted manual workflow (`.github/workflows/artwork-theme-device.yml`, `workflow_dispatch` only, not triggered by push).
+
+Run `50610155950` (`de4a07e`), all three APIs, each with 9 cases, all PASSED:
+- `ArtworkThemeDeviceTest`: `loaderDecodesTheFixtureAndThePolicyBuildsAnArtworkScheme`, `artworkPaletteIsSuppliedToTheThemeAndSetsThePrimaryColour`, `withoutArtworkTheArtworkModeFallsBackToMachaDark`, `manualMachaDarkIgnoresArtworkEvenWhenThePaletteLoads`
+- `ThemeModesDeviceTest`: `coldStartShowsTheSavedAmoledTheme`, `coldStartShowsTheSavedArtworkModeWithMachaFallbackWithoutATrack`, `changingTheThemeAppliesWithoutRestartAndPersists`, `landscapeShowsTheSavedAmoledTheme`
+- `ThemeSettingsDeviceTest`: `savedThemeIsReadBackByANewStoreInstance`
+
+The ARTWORK test alone (run `50609649220`, `1aac5f3`) also passed all four cases on API 29, 30 and 34.
+
+The failure annotations for `3c9ef7f` and `446d1e4` attempt 4 list no theme-class failure. Their passed-test notices are truncated, so those runs are not cited as named passes.
+
+Artwork fixture: a 64×64 solid PNG generated in the test and written to the app cache. No library track, no network artwork.
+
+### 6. Screenshots inspected
+From `3c9ef7f` (after the overflow fix), verified by viewing the frames:
+- API 29 `theme-live-1-macha` (portrait): overflow icons visible on Macha dark.
 - API 34 `theme-cold-amoled-landscape`: overflow icons visible on pure black.
 
-Inspected from run `50501760479` (commit `446d1e4`, before the fix):
+From `446d1e4` (before the fix), verified by viewing the frames:
 - API 34 `theme-live-1-macha`: overflow icons dark on dark.
 - API 34 `theme-cold-amoled-landscape`: overflow icons absent.
 - API 34 `theme-cold-artwork-no-track-portrait`: Macha dark fallback.
 - API 29 `theme-cold-amoled-landscape`: overflow icons absent.
 - API 30 `theme-live-1-macha`: overflow icons dark on dark.
 
-Not inspected: API 29 and API 34 `theme-live-2-amoled`, `theme-live-3-artwork-no-track`, `theme-cold-amoled-portrait`, `theme-cold-artwork-no-track-portrait` from `3c9ef7f`, and API 30 frames from `3c9ef7f`.
+Not inspected: `theme-cold-amoled-portrait`, `theme-live-2-amoled` and `theme-live-3-artwork-no-track` from `3c9ef7f`, and the API 30 AMOLED and landscape frames.
 
-### Real-artwork verification
-- `ArtworkThemeDeviceTest` covers the ARTWORK path with a generated fixture: decode through `ArtworkPaletteLoader`, `ThemePolicy.readableAccent` and `resolve`, `rememberArtworkSwatches`, and `LunaTheme(config, artwork)`.
-- Its CI pass is inferred, as stated above.
-- Not verified: the app-root path from a real playing track's artwork (`PlaybackConnection` → `ThemeViewModel` → `MainActivity`). No deterministic library track with artwork is available in the test set.
+### 7. Acceptance criteria (freeze §4.5, AC-V-01 to AC-V-08)
+| AC | Criterion (short) | Status | Evidence |
+|---|---|---|---|
+| AC-V-01 | Fresh install shows the Macha palette, on API 26 and API 31+ | **Partly verified** | Macha default observed in screenshots on API 29, 30 and 34. Unit test "the config default is the Macha dark mode". **API 26 not run** (no API 26 in any CI matrix; `minSdk = 24`). |
+| AC-V-02 | Android dynamic colour not applied unless opted in | **Verified (code and unit)** | No dynamic-colour reference in `core/design-system/src/main` or `app/src/main`. Unit test "theme config has no dynamic colour input". The freeze wording conflict is a documented follow-up, not a change made here. |
+| AC-V-03 | Manual theme choice survives restart (DataStore) | **Verified** | Named PASSED on API 29, 30 and 34: `savedThemeIsReadBackByANewStoreInstance`, `changingTheThemeAppliesWithoutRestartAndPersists`, `coldStartShowsTheSavedAmoledTheme`. |
+| AC-V-04 | Artwork mode with missing or failed artwork shows Macha, no crash | **Verified for missing artwork; extraction failure at unit level only** | Named PASSED on API 29, 30 and 34: `withoutArtworkTheArtworkModeFallsBackToMachaDark`. Unit test "artwork mode with no usable colour falls back to macha dark". No device test of a corrupt or undecodable file. |
+| AC-V-05 | AMOLED uses `#000000` for background surfaces | **Verified (unit and screenshot)** | Unit test "amoled uses true black background and surfaces (AC-V-05)", included in the build job's passing unit-test step. Pure-black AMOLED frames inspected. |
+| AC-V-06 | Contrast meets §4.4 on each built theme (measured) | **Verified at unit level only** | Unit tests "amoled keeps text readable on black and on every container tone (AC-V-06)" and "artwork scheme keeps every text pair readable", in the passing unit-test step. No device-level contrast measurement. |
+| AC-V-07 | Changing the theme updates all top-level screens and Now Playing without restart | **Not verified** | `changingTheThemeAppliesWithoutRestartAndPersists` changes the theme and takes screenshots of the Library screen only. It asserts the stored mode, not colours, and does not visit other top-level screens or Now Playing. |
+| AC-V-08 | Reduce transparency forces the opaque glass tier | **Not verified** | Unit test "reduce transparency wins on every API level" covers the policy function. The app has no user-facing setting for it yet (`GlassTier.kt` defers it to Milestone G), so the criterion cannot be checked on a device in M1. |
 
-### Diff boundary check
-- Not verified in this session. The M1 base commit `5356001` is not present in this clone, so `git diff 5356001 HEAD` cannot run here. This check needs to be run against the base in an environment that has it.
-- The M1.1 commits touch only `CollectionsScreens.kt` and the new design-system test file.
-
-### Still unverified
-- API 26 (`minSdk` is 24).
-- Physical device.
-- Real-track ARTWORK behaviour at app root.
+### 8. Still unverified
+- API 26 (AC-V-01). No emulator in CI.
+- Physical device (Mi A2). No physical-device test exists.
+- Real-track artwork at app root (`PlaybackConnection` → `ThemeViewModel` → `MainActivity`). No library track with artwork is available to the tests.
+- Splash-hold timing on device (`MainActivity` holds the splash until the saved theme loads). No timing evidence.
+- AC-V-07 across all top-level screens and Now Playing.
+- AC-V-08 (not yet implemented as a user setting).
 - Compose `@Preview` rendering.
-- Splash-hold timing on device.
-- API 34 stability.
-- Local Android build.
+- Local Android build (not possible in this environment).
+- API 34 stability (intermittent failures listed in section 3 and 4).
+
+### 9. Artefact access limit
+Job logs and workflow artifacts could not be downloaded from the sandbox. Their download host is not on the sandbox's allowed list. Every fact above comes from the job, step, check-run and annotation APIs, from `ci-evidence` branch files, or from screenshots read through the contents API.
