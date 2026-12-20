@@ -124,6 +124,7 @@ git diff 5356001 HEAD -- '*.gradle.kts' '*.gradle' 'gradle/*' '*.toml' 'AndroidM
 | 50501760479 | attempt 4 | success | success | success | **success**: 63 executed, 63 passed |
 | 50587191434 | `3c9ef7f` | success | success | success | **failure**: 67 executed, 64 passed, 3 failed |
 | 50588490074 | `2b733a2` (docs only over `3c9ef7f`) | success | success | success | **failure**: 67 executed, 66 passed, 1 failed (`PlaybackDeviceTest.notificationPauseAndPlayActionsControlPlayback`: "Timed out after 15000ms waiting for: notification to switch to Play") |
+| 50611020651 | `1e7cfa3` (final docs commit; push run) | success | success | success | success (job status; per-test names not captured) |
 | 50609649220 | `1aac5f3` (targeted, manual) | n/a | success | success | success |
 | 50610155950 | `de4a07e` (targeted, manual) | n/a | success | success | success |
 
@@ -137,7 +138,7 @@ Run `3c9ef7f` also published a logcat crash summary on the `ci-evidence` branch.
 **Step-level, verified on `3c9ef7f`:** in the build job, the steps "Unit tests (all modules)" and "Lint (debug)" both succeeded. The unit-test step includes `ThemePolicyTest`, `ThemeModeCodecTest` and `GlassTierPolicyTest`. Per-test names for these are not in the captured logs.
 
 ### 4. API 34 record (all attempts)
-Run `50501760479` on `446d1e4` is the only run with a passing API 34 job after failures: three failed attempts (1, 2, 3), then a pass on attempt 4. The later `3c9ef7f` and `2b733a2` runs also failed API 34, with different tests in each. The `7f986dc` run passed API 34.
+API 34 results on the M1 commits, in order: `7f986dc` passed (run 50499973364). `446d1e4` failed on attempts 1, 2 and 3 and passed on attempt 4 (run 50501760479). `3c9ef7f` failed (run 50587191434). `2b733a2` failed on a different test (run 50588490074). `1e7cfa3` passed (run 50611020651). That is 5 passes and 4 failed attempts across these runs, with the failing tests varying between attempts.
 
 - The tests were not changed for this record.
 - The failing set differs between runs. No single test is consistently failing.
