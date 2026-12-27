@@ -1,5 +1,6 @@
 package com.luna.core.designsystem.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,9 +74,11 @@ fun ThemeModeOption(
 @Composable
 fun ThemeModeSample(mode: ThemeMode, modifier: Modifier = Modifier) {
     LunaTheme(config = LunaThemeConfig(themeMode = mode)) {
+        // The outline keeps the card edge visible when the surface is true black (AMOLED, D2).
         Surface(
             modifier = modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column(Modifier.padding(LocalLunaSpacing.current.l)) {
                 Text(
