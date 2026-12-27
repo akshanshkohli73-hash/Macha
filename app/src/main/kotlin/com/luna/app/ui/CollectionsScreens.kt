@@ -249,7 +249,12 @@ fun PlaylistsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(playlist.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                            Text(
+                                playlist.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                            )
                             Text(
                                 countLabel(playlist.songIds.size),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -290,7 +295,13 @@ fun PlaylistDetailScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to playlists")
             }
             val title = (state as? PlaylistState.Ready)?.playlist?.name ?: "Playlist"
-            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, modifier = Modifier.weight(1f))
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
             if (state is PlaylistState.Ready) {
                 IconButton(onClick = onRename) {
                     Icon(Icons.Filled.Edit, contentDescription = "Rename playlist")

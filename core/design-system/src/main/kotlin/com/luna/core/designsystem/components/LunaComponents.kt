@@ -116,7 +116,12 @@ fun LunaEmptyState(
             modifier = Modifier.size(48.dp),
         )
         Spacer(Modifier.height(spacing.l))
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.height(spacing.s))
         Text(
             message,
@@ -168,7 +173,12 @@ fun LunaSectionHeader(title: String, modifier: Modifier = Modifier, action: (@Co
             .padding(horizontal = spacing.l, vertical = spacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
         action?.invoke()
     }
 }
