@@ -1,5 +1,8 @@
 package com.luna.app.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,10 +19,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.core.view.WindowCompat
 import com.luna.core.designsystem.components.ThemeModeOption
 import com.luna.core.designsystem.components.ThemeModeSample
 import com.luna.core.designsystem.theme.LocalLunaSpacing
@@ -65,6 +72,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val spacing = LocalLunaSpacing.current
+    LightStatusBarIcons()
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -79,7 +87,11 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
             Text(
                 text = "Settings",
@@ -114,4 +126,27 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+/**
+ * Every Macha theme is dark (the app always resolves a dark scheme), so the status-bar clock and
+ * icons must be light. Without this they are drawn dark on the dark Settings background. The
+ * previous setting is restored when Settings leaves composition.
+ */
+@Composable
+private fun LightStatusBarIcons() {
+    val window = LocalContext.current.findActivityWindow() ?: return
+    val view = LocalView.current
+    DisposableEffect(window) {
+        val controller = WindowCompat.getInsetsController(window, view)
+        val previous = controller.isAppearanceLightStatusBars
+        controller.isAppearanceLightStatusBars = false
+        onDispose { controller.isAppearanceLightStatusBars = previous }
+    }
+}
+
+private tailrec fun Context.findActivityWindow(): android.view.Window? = when (this) {
+    is Activity -> window
+    is ContextWrapper -> baseContext.findActivityWindow()
+    else -> null
 }
