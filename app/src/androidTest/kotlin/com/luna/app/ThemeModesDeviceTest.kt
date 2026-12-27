@@ -116,16 +116,20 @@ class ThemeModesDeviceTest {
                 scenario.onActivity { viewModelOf(it).setMode(ThemeMode.AMOLED_BLACK) }
                 Thread.sleep(SETTLE_MS)
                 assertEquals("Library, AMOLED", BLACK, DeviceTestSupport.edgePixelArgb())
+                DeviceTestSupport.screenshot("theme-tabs-1-library-amoled")
 
                 tapTab(device, "Liked")
                 assertEquals("Liked, AMOLED", BLACK, DeviceTestSupport.edgePixelArgb())
+                DeviceTestSupport.screenshot("theme-tabs-2-liked-amoled")
 
                 tapTab(device, "Playlists")
                 assertEquals("Playlists, AMOLED", BLACK, DeviceTestSupport.edgePixelArgb())
+                DeviceTestSupport.screenshot("theme-tabs-3-playlists-amoled")
 
                 scenario.onActivity { viewModelOf(it).setMode(ThemeMode.MACHA_DARK) }
                 Thread.sleep(SETTLE_MS)
                 assertNotEquals("Playlists, Macha dark", BLACK, DeviceTestSupport.edgePixelArgb())
+                DeviceTestSupport.screenshot("theme-tabs-4-playlists-macha")
 
                 tapTab(device, "Library")
                 assertNotEquals("Library, Macha dark after return", BLACK, DeviceTestSupport.edgePixelArgb())
