@@ -117,3 +117,47 @@ Each step needs owner approval first. No step touches playback, MediaSession, qu
 **Not included in the sequence:** any revert, history rewrite, playback change, scanner or database change, or new write path.
 
 **Waiting for owner approval. No implementation has been started.**
+
+## 8. Decision status (recorded 2026-12-08, owner)
+
+| Item | Status | Basis |
+|---|---|---|
+| Authorisation of the 29 scaffold-era commits | **Unknown** | The owner has not confirmed explicit authorisation. See investigation below. Nothing has been reverted. |
+| App identity (`com.luna.app`, `luna.db`) | **Unconfirmed** | Conflicts with D-G8 (see below). |
+| D-H2 repeat-one history entries | **Open** | Freeze Q-2. Recommended default: a loop counts only when the threshold is met again. |
+| D-H3 clear history keeps play count | **Open** | Freeze Q-3. Recommended default: keep `play_count`. |
+| C.1 approval | **Not approved** | Unchanged. Playback-dependent Phase 3 stays blocked. |
+
+### 8.1 Investigation: authorisation of the 29 commits
+
+Repository evidence only:
+
+- **Authors.** 84 commits are by the owner account, and 45 + 6 + 4 are by agent identities (`arena-ai-coding-agent`, `Arena Agent`, `Macha agent`). The authorship does not record an approval.
+- **Documents.** Several documents mention commit hashes from this list. A hash reference is not an approval, and none of the matched passages records owner approval for the playback, scanner or database behaviour.
+- **C.1 status.** `C1_STATUS_MILESTONE_E.md` and `C1_REMEDIATION_REPORT.md` both state that C.1 is NOT APPROVED. `C1_REMEDIATION_REPORT.md` has an "Asked of owner" section, which shows the owner had not decided it.
+- **Owner-approved freeze decisions** that touch this area are product decisions, not approvals of these commits: D-P2 (speed 0.50 to 2.00, pitch 1.0), D-H1 (play counted at 30 s or 50 %), and D-GF (missing files removed only after a successful scan). The implementation of each is not the same as approval to implement it.
+
+**Conclusion.** No repository record shows explicit owner authorisation of the 29 commits. The status remains **Unknown**, as the owner recorded.
+
+### 8.2 Conflict: identity decision D-G8
+
+The freeze (`MACHA_OWNER_DECISION_FREEZE.md` §2) records the owner decision **D-G8: product identity is Macha**, and says "Luna is not the public identity. Existing 'Luna' text is a defect to correct."
+
+- Commit `d2bd972` (rename to Luna) is the opposite of that decision. It moved the packages to `com.luna.*`, changed `app_name` to "Luna", and changed the `applicationId` from `com.macha.app` to `com.luna.app`. The Room file was renamed from `macha.db` to `luna.db`. The freeze does not mention the database file name.
+- The freeze's Phase 2 (§2.6) changes `applicationId` only in a separate PR, with explicit owner approval, and records that installed users lose data. The fallback is to keep `com.luna.app` as an internal identifier, which requires the owner's written acceptance.
+- The GitHub pre-release (`debug-arena-b20fd95b-macha`, `luna-debug-latest.apk`) is debug-signed and public. Its name carries "luna", which the freeze's release requirements also reference.
+
+**Therefore "is `com.luna.app` and `luna.db` the permanent identity?" cannot be confirmed as "yes" without contradicting D-G8.** The owner needs to choose one of:
+
+1. Keep `com.luna.app` as a permanent internal identifier, change only the public name to Macha, and record written acceptance (freeze §2.6 fallback).
+2. Migrate to `com.macha.app` in a separate Phase 2 PR, accepting that installed users lose data.
+3. Confirm "Luna" as the product identity, which overrides D-G8 and must be recorded as a new owner decision.
+
+Additionally, `macha.db` → `luna.db` was not covered by any frozen decision, so it needs its own decision.
+
+### 8.3 Immediate next steps (no implementation)
+
+- Owner: decide the identity route in §8.2, and decide D-H2 and D-H3 (the recommended defaults are listed above).
+- Owner: decide whether the 29 commits are authorised, held, or investigated further.
+- Stage 1 UI closeout: scope needs owner confirmation first, because it depends on AC-V-08 and on which M3 is meant (see `MACHA_M3_PLANNING_REPORT.md`).
+- Phase 3 remains blocked until C.1 is approved.
