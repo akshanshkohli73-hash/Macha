@@ -1,0 +1,1 @@
+label=Luna settingsFocused=false settingsShowsLuna=false focus=Focus(packageName=android, title=Pixel Launcher isn't responding, windowType=3, layer=0)

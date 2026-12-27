@@ -1,0 +1,23 @@
+12-27 06:52:32.725   335  3071 I resolv  : doQuery: rcode=0, ancount=8, return value=368
+12-27 06:52:32.725   981  2903 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+12-27 06:52:32.726   520   622 I WindowManager: ANR in ActivityRecord{83f1f21 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7}.  Reason: Input dispatching timed out (Application does not have a focused window)
+12-27 06:52:32.747   520   539 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10158; state: DISABLED
+12-27 06:52:32.747   520   539 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10158; state: DISABLED
+12-27 06:52:32.747   520   539 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 1000; state: DISABLED
+12-27 06:52:32.747   520   539 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 1000; state: DISABLED
+12-27 06:52:32.747   520   539 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 1000; state: DISABLED
+12-27 06:52:32.748   520   539 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 1000; state: DISABLED
+12-27 06:52:32.749   520   539 W PackageManager: Default package for ROLE_HOME is not set in RoleManager
+12-27 06:52:32.751  1406  2218 E WakeLock: GCM_HB_ALARM release without a matched acquire!
+--
+12-27 06:52:44.194  1623  1892 I SP.AiAi : Successfully got manifest for captions_i18n_v0_en-US-manifest: manifests:captions_i18n_v0_en-US-20210623
+12-27 06:52:44.194   520  3077 I ActivityManager: Done dumping
+12-27 06:52:44.197   520  3077 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-27 06:52:44.197   520  3077 E ActivityManager: PID: 1086
+12-27 06:52:44.197   520  3077 E ActivityManager: Reason: Input dispatching timed out (Application does not have a focused window)
+12-27 06:52:44.197   520  3077 E ActivityManager: Parent: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+12-27 06:52:44.197   520  3077 E ActivityManager: ErrorId: 85bd3929-dcde-4d65-916f-4d8a09ce7860
+12-27 06:52:44.197   520  3077 E ActivityManager: Frozen: false
+12-27 06:52:44.197   520  3077 E ActivityManager: Load: 7.31 / 1.59 / 0.52
+12-27 06:52:44.197   520  3077 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-27 06:52:44.197   520  3077 E ActivityManager: some avg10=19.44 avg60=4.47 avg300=0.98 total=3046842
