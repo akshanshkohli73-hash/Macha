@@ -1,0 +1,5 @@
+mode=threebutton sdk=30
+rootHeightPx=2400.0 navigationBarBottomPx=126.0
+footer top=1790.0 bottom=1833.0
+mini   top=1875.0 bottom=2043.0
+gapFooterToMiniPx=42.0
