@@ -5,11 +5,14 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiSelector
 import com.luna.app.ui.ThemeViewModel
 import com.luna.core.data.settings.ThemeSettingsStore
 import com.luna.core.domain.model.ThemeMode
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +32,8 @@ class ThemeModesDeviceTest {
     private val store = ThemeSettingsStore(instrumentation.targetContext)
 
     companion object {
+        private const val BLACK = 0xFF000000.toInt()
+
         /** Settle time for the splash, the first frame and the theme cross-over. Screenshot-only. */
         private const val SETTLE_MS = 2500L
 
@@ -93,6 +98,50 @@ class ThemeModesDeviceTest {
             restoreDefault()
             device.unfreezeRotation()
         }
+    }
+
+    /**
+     * AC-V-07 for the three top-level tabs. One activity instance, no restart: AMOLED must paint pure
+     * black on each tab, and Macha dark must not. Now Playing is not covered here (needs a playing track).
+     */
+    @Test
+    fun changingTheThemeUpdatesEveryTopLevelTabWithoutRestart() {
+        runBlocking { store.writeMode(ThemeMode.MACHA_DARK) }
+        val device = UiDevice.getInstance(instrumentation)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                Thread.sleep(SETTLE_MS)
+                assertNotEquals("Library, Macha dark: root must not be black", BLACK, DeviceTestSupport.edgePixelArgb())
+
+                scenario.onActivity { viewModelOf(it).setMode(ThemeMode.AMOLED_BLACK) }
+                Thread.sleep(SETTLE_MS)
+                assertEquals("Library, AMOLED", BLACK, DeviceTestSupport.edgePixelArgb())
+
+                tapTab(device, "Liked")
+                assertEquals("Liked, AMOLED", BLACK, DeviceTestSupport.edgePixelArgb())
+
+                tapTab(device, "Playlists")
+                assertEquals("Playlists, AMOLED", BLACK, DeviceTestSupport.edgePixelArgb())
+
+                scenario.onActivity { viewModelOf(it).setMode(ThemeMode.MACHA_DARK) }
+                Thread.sleep(SETTLE_MS)
+                assertNotEquals("Playlists, Macha dark", BLACK, DeviceTestSupport.edgePixelArgb())
+
+                tapTab(device, "Library")
+                assertNotEquals("Library, Macha dark after return", BLACK, DeviceTestSupport.edgePixelArgb())
+            }
+            assertEquals(ThemeMode.MACHA_DARK, runBlocking { store.readMode() })
+        } finally {
+            restoreDefault()
+            device.unfreezeRotation()
+        }
+    }
+
+    private fun tapTab(device: UiDevice, label: String) {
+        val tab = device.findObject(UiSelector().text(label))
+        assertTrue("bottom tab '$label' not found", tab.waitForExists(3_000))
+        tab.click()
+        Thread.sleep(1_000)
     }
 
     @Test

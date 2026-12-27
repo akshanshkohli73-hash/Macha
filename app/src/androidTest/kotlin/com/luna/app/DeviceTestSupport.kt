@@ -119,6 +119,19 @@ object DeviceTestSupport {
             .joinToString("") { "%02x".format(it) }.take(12)
     }
 
+    /**
+     * ARGB of one pixel on the left edge at mid-height. The edge is the page margin on every top-level
+     * tab, so it shows the root background and not list content (AC-V-07 colour check).
+     */
+    fun edgePixelArgb(): Int {
+        val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: error("UiAutomation returned no bitmap")
+        try {
+            return bitmap.getPixel(2, bitmap.height / 2)
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
     fun screenshot(name: String) {
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
         if (bitmap == null) {

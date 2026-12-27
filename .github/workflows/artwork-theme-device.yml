@@ -69,7 +69,7 @@ jobs:
           import glob, os, xml.etree.ElementTree as ET
           files = glob.glob("**/build/outputs/androidTest-results/**/*.xml", recursive=True)
           WANTED = ["ArtworkThemeDeviceTest", "ThemeModesDeviceTest", "ThemeSettingsDeviceTest", "SettingsAppearanceDeviceTest", "SettingsSavedChoiceDeviceTest"]
-          EXPECTED = 15
+          EXPECTED = 16
           cases = []
           for path in files:
               root = ET.parse(path).getroot()
