@@ -50,8 +50,13 @@ jobs:
       - name: Build instrumented-test APKs
         run: ./gradlew --no-daemon :app:assembleDebugAndroidTest :core:design-system:assembleDebugAndroidTest
 
+      - name: Generate synthetic test tones (not copyrighted audio)
+        run: python3 tools/testdata/make_tones.py "$RUNNER_TEMP/tones"
+
       - name: Run theme device tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TONES_DIR: ${{ runner.temp }}/tones
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
@@ -59,6 +64,9 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: |
+            # The two Now Playing and Settings layering tests seed from the tones in /sdcard/Music (as in android.yml).
+            "$ANDROID_HOME/platform-tools/adb" shell mkdir -p /sdcard/Music || true
+            for wav in "$TONES_DIR"/*.wav; do "$ANDROID_HOME/platform-tools/adb" push "$wav" /sdcard/Music/; done
             ./gradlew --no-daemon --stacktrace :core:design-system:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.core.designsystem.ArtworkThemeDeviceTest > artwork-gradle.log 2>&1; echo "design-system gradle exit $?" >> artwork-gradle.log
             ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.ThemeModesDeviceTest,com.luna.app.ThemeSettingsDeviceTest,com.luna.app.SettingsAppearanceDeviceTest,com.luna.app.SettingsSavedChoiceDeviceTest,com.luna.app.NowPlayingThemeDeviceTest,com.luna.app.SettingsLayeringDeviceTest > app-theme-gradle.log 2>&1; echo "app gradle exit $?" >> app-theme-gradle.log
             ./gradlew --no-daemon :app:installDebug > install-debug.log 2>&1; echo "install exit $?" >> install-debug.log
