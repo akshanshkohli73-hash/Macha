@@ -1,0 +1,15 @@
+sdk=30 originalInsetPx=126.0 originalStyle=threebutton
+applying gesture (com.android.internal.systemui.navbar.gestural): 
+mode=gesture sdk=30
+rootHeightPx=2400.0 navigationBarBottomPx=42.0
+footer top=1874.0 bottom=1917.0
+mini   top=1959.0 bottom=2127.0
+gapFooterToMiniPx=42.0
+applying threebutton (com.android.internal.systemui.navbar.threebutton): 
+mode=threebutton sdk=30
+rootHeightPx=2400.0 navigationBarBottomPx=126.0
+footer top=1790.0 bottom=1833.0
+mini   top=1875.0 bottom=2043.0
+gapFooterToMiniPx=42.0
+restoring threebutton: 
+restored inset=126.0 original=126.0
