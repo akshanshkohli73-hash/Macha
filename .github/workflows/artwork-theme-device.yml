@@ -66,15 +66,8 @@ jobs:
           script: |
             # The two Now Playing and Settings layering tests seed from the tones in /sdcard/Music (as in android.yml).
             "$ANDROID_HOME/platform-tools/adb" shell mkdir -p /sdcard/Music || true
-            # Same retry as tools/ci/run-device-tests.sh: on API 30 the shared-storage provider sometimes refuses the second copy once.
-            for wav in "$TONES_DIR"/*.wav; do
-              pushed=0
-              for attempt in 1 2 3; do
-                if "$ANDROID_HOME/platform-tools/adb" push "$wav" /sdcard/Music/; then pushed=1; break; fi
-                echo "adb push attempt $attempt failed for $(basename "$wav"); retrying"; sleep 3
-              done
-              [ "$pushed" -eq 1 ] || { echo "adb push of $(basename "$wav") failed after 3 attempts"; exit 1; }
-            done
+            # Same retry as tools/ci/run-device-tests.sh (API 30 can refuse the second copy once). One line per command: the emulator runner runs each script line in its own shell.
+            for wav in "$TONES_DIR"/*.wav; do for a in 1 2 3; do "$ANDROID_HOME/platform-tools/adb" push "$wav" /sdcard/Music/ && break; sleep 3; done; done
             ./gradlew --no-daemon --stacktrace :core:design-system:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.core.designsystem.ArtworkThemeDeviceTest > artwork-gradle.log 2>&1; echo "design-system gradle exit $?" >> artwork-gradle.log
             ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.ThemeModesDeviceTest,com.luna.app.ThemeSettingsDeviceTest,com.luna.app.SettingsAppearanceDeviceTest,com.luna.app.SettingsSavedChoiceDeviceTest,com.luna.app.NowPlayingThemeDeviceTest,com.luna.app.SettingsLayeringDeviceTest > app-theme-gradle.log 2>&1; echo "app gradle exit $?" >> app-theme-gradle.log
             ./gradlew --no-daemon :app:installDebug > install-debug.log 2>&1; echo "install exit $?" >> install-debug.log
