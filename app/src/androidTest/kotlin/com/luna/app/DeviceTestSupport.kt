@@ -28,6 +28,7 @@ object DeviceTestSupport {
         val ui = instrumentation.uiAutomation
         val permissions = buildList {
             add(audioPermission())
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
         }
         for (permission in permissions) {
@@ -154,6 +155,18 @@ object DeviceTestSupport {
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
         if (bitmap == null) {
             android.util.Log.w("LunaEvidence", "screenshot $name: UiAutomation returned no bitmap")
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            // MediaStore.Downloads is API 29+. Below that, write the same folder directly.
+            val dir = File("/sdcard/$EVIDENCE_RELATIVE_PATH").apply { mkdirs() }
+            val ok = runCatching {
+                File(dir, "$name.png").outputStream().use {
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+            }.getOrDefault(false)
+            android.util.Log.i("LunaEvidence", "screenshot $name written=$ok file=${dir.path}/$name.png")
+            bitmap.recycle()
             return
         }
         val resolver = context.contentResolver
