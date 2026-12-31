@@ -92,14 +92,26 @@ jobs:
                       state = "PASSED"
                   cases.append(f"{case.get('name')} -> {state} ({case.get('time', '?')}s)")
           api = os.environ.get("API_LEVEL", "?")
-          lines = [f"API {api}: xml files {len(files)}; theme cases {len(cases)} (expected {EXPECTED})"] + cases
+          failed = [c for c in cases if "-> PASSED" not in c]
+          passed = [c for c in cases if "-> PASSED" in c]
+          head = f"API {api}: xml files {len(files)}; theme cases {len(cases)} (expected {EXPECTED}); passed {len(passed)}; not passed {len(failed)}"
+          # Failures come first, so they are never cut off. Annotations are capped at about 2000 characters,
+          # so the output is split into several notices, each kept well under that cap.
+          lines = [head] + [f"NOT PASSED: {c}" for c in failed] + [f"PASSED: {c}" for c in passed]
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a") as f:
                   f.write("\n".join(lines) + "\n")
-          # GitHub keeps only 10 notices per step, so every line goes into one notice (escaped newlines).
-          body = "\n".join(lines).replace("%", "%25").replace("\n", "%0A")
-          print(f"::notice title=Theme device tests::{body}")
+          chunks, current = [], ""
+          for line in lines:
+              if current and len(current) + len(line) + 1 > 1200:
+                  chunks.append(current)
+                  current = ""
+              current = f"{current}\n{line}" if current else line
+          chunks.append(current)
+          for chunk in chunks:
+              body = chunk.replace("%", "%25").replace("\n", "%0A")
+              print(f"::notice title=Theme device tests::{body}")
           if len(cases) != EXPECTED or any("-> PASSED" not in c for c in cases):
               print(f"::error title=Theme device tests::expected {EXPECTED} PASSED cases; see the notice above")
               raise SystemExit(1)
