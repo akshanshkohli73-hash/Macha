@@ -1,0 +1,11 @@
+12-31 10:35:14.518  2392  2392 D TelephonyProvider: getPreferredApnIdFromApn: for subId 1
+12-31 10:35:14.522  1920  1946 I ActivityManager: Done dumping
+12-31 10:35:14.523  1920  1946 E ActivityManager: ANR in com.google.android.googlequicksearchbox:search
+12-31 10:35:14.523  1920  1946 E ActivityManager: PID: 2861
+12-31 10:35:14.523  1920  1946 E ActivityManager: Reason: Broadcast of Intent { act=com.google.android.systemui.smartspace.EXPIRE_EVENT flg=0x10000010 pkg=com.google.android.googlequicksearchbox cmp=com.google.android.googlequicksearchbox/com.google.android.apps.gsa.broadcastreceiver.external.PixelLauncherBroadcastReceiver }
+12-31 10:35:14.523  1920  1946 E ActivityManager: Load: 0.0 / 0.0 / 0.0
+12-31 10:35:14.523  1920  1946 E ActivityManager: CPU usage from 15092ms to -1ms ago (2026-12-31 10:34:57.915 to 2026-12-31 10:35:13.008):
+12-31 10:35:14.523  1920  1946 E ActivityManager:   39% 1696/android.hardware.graphics.composer@2.1-service: 0.2% user + 38% kernel / faults: 33 minor
+12-31 10:35:14.523  1920  1946 E ActivityManager:   35% 1920/system_server: 10% user + 24% kernel / faults: 20074 minor 92 major
+12-31 10:35:14.523  1920  1946 E ActivityManager:   12% 2072/com.android.systemui: 5.7% user + 6.7% kernel / faults: 14755 minor 12 major
+12-31 10:35:14.523  1920  1946 E ActivityManager:   10% 2548/com.google.android.apps.nexuslauncher: 2.7% user + 8.2% kernel / faults: 22656 minor 52 major
