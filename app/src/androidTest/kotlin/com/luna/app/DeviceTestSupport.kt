@@ -26,9 +26,17 @@ object DeviceTestSupport {
     /** Grants the runtime permissions the app asks for, through UiAutomation (no UI prompt). */
     fun grantAppPermissions() {
         val ui = instrumentation.uiAutomation
-        ui.grantRuntimePermission(context.packageName, audioPermission())
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ui.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        val permissions = buildList {
+            add(audioPermission())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        for (permission in permissions) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ui.grantRuntimePermission(context.packageName, permission)
+            } else {
+                // UiAutomation.grantRuntimePermission is missing on API 26 to 28; pm grant does the same job.
+                ui.executeShellCommand("pm grant ${context.packageName} $permission").close()
+            }
         }
     }
 
