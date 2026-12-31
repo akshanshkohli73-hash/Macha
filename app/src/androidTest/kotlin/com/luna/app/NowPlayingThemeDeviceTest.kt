@@ -91,9 +91,10 @@ class NowPlayingThemeDeviceTest {
 
         onMain { viewModelOf(rule.activity).setMode(ThemeMode.AMOLED_BLACK) }
         Thread.sleep(SETTLE_MS)
+        // Captured before the check, so a failing run still leaves the screen as it was painted.
+        DeviceTestSupport.screenshot("nowplaying-theme-2-amoled-api$sdk")
         assertEquals("Now Playing, AMOLED: background must be black", BLACK, DeviceTestSupport.edgePixelArgb())
         rule.onNodeWithContentDescription("Close Now Playing").assertIsDisplayed()
-        DeviceTestSupport.screenshot("nowplaying-theme-2-amoled-api$sdk")
 
         onMain { viewModelOf(rule.activity).setMode(ThemeMode.MACHA_DARK) }
         Thread.sleep(SETTLE_MS)
