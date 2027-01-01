@@ -92,7 +92,8 @@ jobs:
                   if "NowPlayingThemeDiagnosticTest" in case.get("classname", ""):
                       # Temporary diagnostic: reported separately, never counted in the 18 gate.
                       dbad = case.find("failure") if case.find("failure") is not None else case.find("error")
-                      diag.append(((dbad.get("message") or "") if dbad is not None else "no failure").replace("\n", " ")[:1900])
+                      dtext = ((dbad.get("message") or "") + " " + (dbad.text or "")) if dbad is not None else "no failure"
+                      diag.append(" ".join(dtext.split())[:1500])
                   if not any(c in case.get("classname", "") for c in WANTED):
                       continue
                   bad = case.find("failure")
