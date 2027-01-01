@@ -21,7 +21,6 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -34,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -73,10 +71,6 @@ fun LunaApp(
     val playback by viewModel.playbackState.collectAsState()
     // The saved theme; null until loaded (MainActivity holds the splash until then), so Settings shows the default.
     val savedMode by theme.mode.collectAsState()
-    // A theme change must repaint the whole window, including an open Now Playing layer. On device evidence, with
-    // Now Playing open, the new colour was composed but the frame kept the old one until the window was invalidated.
-    val rootView = LocalView.current.rootView
-    LaunchedEffect(savedMode) { rootView.invalidate() }
     val hazeState = remember { HazeState() }
     // Chosen once per run: the API level does not change while the app is open.
     val tier = remember {
