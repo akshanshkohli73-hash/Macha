@@ -82,6 +82,7 @@ jobs:
           python3 - <<'EOF'
           import glob, os, xml.etree.ElementTree as ET
           files = glob.glob("**/build/outputs/androidTest-results/**/*.xml", recursive=True)
+          print("::warning title=DIAG probe::files=" + str(len(files)) + " " + " ".join(files)[:400])
           WANTED = ["ArtworkThemeDeviceTest", "ThemeModesDeviceTest", "ThemeSettingsDeviceTest", "SettingsAppearanceDeviceTest", "SettingsSavedChoiceDeviceTest", "NowPlayingThemeDeviceTest", "SettingsLayeringDeviceTest"]
           EXPECTED = 18
           cases = []
@@ -123,8 +124,9 @@ jobs:
               if os.path.exists(logname):
                   keep = [l.strip() for l in open(logname, errors="replace") if any(k in l for k in ("e: ", "What went wrong", "gradle exit", "FAILED", "Diagnostic", "tests completed", "BUILD"))]
                   print("::notice title=" + logname + "::" + " | ".join(keep[-12:])[:1900].replace("%", "%25"))
+          print("::warning title=DIAG count::" + str(len(diag)))
           for d in diag:
-              print("::notice title=DIAG Now Playing::" + d.replace("%", "%25"))
+              print("::warning title=DIAG Now Playing::" + d.replace("%", "%25"))
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a") as f:
