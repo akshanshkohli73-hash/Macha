@@ -127,6 +127,13 @@ class NowPlayingThemeDiagnosticTest {
             Thread.sleep(500)
         }
         out.append(frame("B-amoled-settled")).append(" probeB=${probe()} ")
+        // Does a forced redraw of the window change the pixel? Does waiting for Compose idle change it?
+        rule.activity.runOnUiThread { rule.activity.window.decorView.invalidate() }
+        Thread.sleep(1000)
+        out.append("B2-afterInvalidate-edge=${edge()} ")
+        rule.waitForIdle()
+        Thread.sleep(500)
+        out.append("B3-afterIdle-edge=${edge()} ")
 
         // Close Now Playing and look at the Library under it.
         rule.onNodeWithContentDescription("Close Now Playing").performClick()
