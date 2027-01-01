@@ -85,9 +85,14 @@ jobs:
           WANTED = ["ArtworkThemeDeviceTest", "ThemeModesDeviceTest", "ThemeSettingsDeviceTest", "SettingsAppearanceDeviceTest", "SettingsSavedChoiceDeviceTest", "NowPlayingThemeDeviceTest", "SettingsLayeringDeviceTest"]
           EXPECTED = 18
           cases = []
+          diag = []
           for path in files:
               root = ET.parse(path).getroot()
               for case in root.iter("testcase"):
+                  if "NowPlayingThemeDiagnosticTest" in case.get("classname", ""):
+                      # Temporary diagnostic: reported separately, never counted in the 18 gate.
+                      dbad = case.find("failure") if case.find("failure") is not None else case.find("error")
+                      diag.append(((dbad.get("message") or "") if dbad is not None else "no failure").replace("\n", " ")[:1900])
                   if not any(c in case.get("classname", "") for c in WANTED):
                       continue
                   bad = case.find("failure")
@@ -108,6 +113,8 @@ jobs:
           # Failures come first, so they are never cut off. Annotations are capped at about 2000 characters,
           # so the output is split into several notices, each kept well under that cap.
           lines = [head] + [f"NOT PASSED: {c}" for c in failed] + [f"PASSED: {c}" for c in passed]
+          for d in diag:
+              print("::notice title=DIAG Now Playing::" + d.replace("%", "%25"))
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a") as f:
