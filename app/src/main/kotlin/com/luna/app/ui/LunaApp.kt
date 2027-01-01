@@ -202,7 +202,8 @@ fun LunaApp(
             }
 
             if (nowPlayingOpen) {
-                NowPlayingRoute(onClose = { nowPlayingOpen = false })
+                // The theme background is read here, where it is known to repaint, and passed down as a value.
+                NowPlayingRoute(onClose = { nowPlayingOpen = false }, background = MaterialTheme.colorScheme.background)
             }
         }
     }
