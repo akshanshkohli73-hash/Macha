@@ -89,8 +89,8 @@ class NowPlayingThemeDiagnosticTest {
 
     private fun probe(): String {
         val node = rule.onNodeWithTag(NowPlayingTestTag).fetchSemanticsNode()
-        val values = node.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription]
-        return values.joinToString(";")
+        val values = node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)
+        return values?.joinToString(";") ?: "none"
     }
 
     private fun edge(): String {
