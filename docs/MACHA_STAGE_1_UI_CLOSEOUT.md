@@ -151,3 +151,60 @@ Main Android CI `52945241527` (`16292ce`): build, lint and unit tests **success*
 - Everything in section 6 that this round did not change still applies.
 
 Stage 1 formal closure: **still not possible** (see section 7).
+
+## 9. AC-V-07 Now Playing AMOLED failure: investigation (not resolved)
+
+**Status: AC-V-07 for Now Playing is NOT PASSED.** The root cause is only partly established. No fix has been verified. The failing assertion is unchanged. Product code under `app/src/main` is identical to `80b6da2`.
+
+### What the evidence establishes
+
+Diagnostic runs (temporary test `NowPlayingThemeDiagnosticTest`, always fails on purpose, reports through the failure text; removed in `84337a2`, restorable from `5882d12`). Pixel values are ARGB, sampled from `UiAutomation.takeScreenshot`.
+
+| Fact | Evidence |
+|---|---|
+| The Now Playing root is laid out inside the system-bar insets (`42,63,1038,2274` on a 1080×2400 screen), but its background is painted on the full-screen node. The sampled edge x=2 is inside the painted area. | Run `53121017362` |
+| Before the switch, Now Playing shows the Macha dark background (`0xFF141218`). This is the Material 3 default background, since `LunaDarkScheme` sets none. The window background is `0xFF0E0E12`, so the window is not what shows through. | Runs `53121017362`, `53124178848` |
+| After a live switch to AMOLED with Now Playing open, the frame keeps `0xFF141218` on every sampled point, across 2.5 s. The time series is flat, so this is not a transition. | Runs `53121017362`, `53126612321` |
+| After Now Playing closes, the Library edge is `0xFF000000`. A fresh open of Now Playing in AMOLED is `0xFF000000` on every point. | Runs `53121017362`, `53124178848` |
+| The Now Playing composition **does** receive the AMOLED background. A semantics probe on the root reads `ff000000` after the switch, while the frame still shows `0xFF141218`. So the composition is correct and the frame is stale. | Run `53124178848` |
+| The Library tests (`ThemeModesDeviceTest`) switch live, sleep 2.5 s, and read the pixel with no Compose sync, and they **pass** on all four APIs. The Library repaints on its own. | Existing tests, passing |
+| A main-thread sync (`rule.waitForIdle()`) after the switch changes the Now Playing edge to `0xFF000000`. A direct `decorView.invalidate()` sometimes does too (three APIs in run `53124178848`), but not in run `53126612321`. The outcome is not deterministic. | Runs `53124178848`, `53126612321` |
+
+### Hypotheses and results
+
+| Hypothesis | Result |
+|---|---|
+| Composition receives the old colour (stale state, theme not propagated) | **Rejected.** The probe shows the new colour is composed. |
+| Passing the background as a value forces a repaint | **Rejected.** Run `53121963629`: still `0xFF141218` on API 26, 29 and 30. Reverted. |
+| Invalidating the root view on theme change (`LaunchedEffect`) repaints Now Playing | **Rejected.** Run `53126612321`: stale for 2.5 s on all four APIs; black only after a later `waitForIdle`. Reverted. |
+| Transition or animation | **Rejected.** The value is flat for 2.5 s. |
+| Sampling the wrong pixel (inset or system region) | **Rejected** as the main cause. The sampled point is inside the painted Now Playing background. |
+
+### Open
+
+- **Mechanism not identified.** The evidence points to a frame that is not redrawn until a later main-thread sync, and only for the open Now Playing layer. The Library does not show this. Not yet tested: the glass and haze layers (`.haze()` source in `LunaApp.kt`, `NavigationBar` glass, `GlassTier`) that sit below Now Playing. Removing or isolating them would test this.
+- **Whether real devices show the same stale frame** is unknown. Only the CI emulators have been sampled.
+- **Screenshots not read.** The `theme-device-api*` artifacts cannot be downloaded from this sandbox (blob storage is unreachable). The pixel values above are the only evidence.
+
+### Other observations (not part of this issue)
+
+- **Main CI `52945241527`** (`16292ce`) and the manual runs are red on this branch because of this AC-V-07 test. This is expected, and the test is not weakened.
+- **API 29 tone seeding flake:** one run (`53124178848`, job `164506004983`) found 1 of 2 tones. The seeding step in `NowPlayingThemeDeviceTest` and the diagnostic does not retry, and the existing `run-device-tests.sh` retry is not shared.
+- **API 34 and API 29 intermittent timeouts** in other theme tests (`Liked` tab not found, Settings open timeout): seen in several runs, not fixed here, and recorded as intermittent.
+- **Workflow changes in this round** (all CI tooling): single-line tone push with retry, evidence pull, and gradle outcome lines in the report.
+
+### Commits in this investigation (branch `arena/b20fd95b-macha`)
+
+| Commit | Change |
+|---|---|
+| `552d936`, `3248f9c`, `f6c127e`, `9b292f9`, `6cb5f32`, `74d16c1`, `16292ce`, `cfc3f19` | Earlier CI and test fixes (section 8) |
+| `80b6da2` | Section 8 documentation |
+| `f3dffbd` | Diagnostic test (temporary) |
+| `0658507`, `8218395`, `46eefae`, `9f5aca6`, `6813249`, `d103038`, `da0a9b0`, `313f051`, `84cf9d2`, `29616ff`, `900e31f`, `072627f`, `5882d12`, `84337a2` | Diagnostic commits and experiments, some reverted (see above) |
+| `84337a2` | Removes the diagnostic from CI and from the repository |
+
+### Next steps (for owner decision)
+
+1. Decide whether to continue the investigation on the glass and haze layers. This needs one or two more diagnostic runs, with the glass layer disabled for a test build only.
+2. Or decide the AC-V-07 Now Playing requirement needs a real-device check before further CI work.
+3. AC-V-07 for Now Playing stays NOT PASSED until a fix is verified on all four APIs. Stage 1 formal closure stays blocked, as in section 7.
