@@ -116,6 +116,11 @@ jobs:
           lines = [head] + [f"NOT PASSED: {c}" for c in failed] + [f"PASSED: {c}" for c in passed]
           # Temporary Now Playing diagnostic: listed with the other lines, never counted in the gate.
           lines = lines + [f"DIAG: {d}" for d in diag]
+          # Gradle outcome lines, so a compile failure names itself in the annotations.
+          for logname in ["app-theme-gradle.log"]:
+              if os.path.exists(logname):
+                  keep = [l.strip() for l in open(logname, errors="replace") if any(k in l for k in ("e: ", "What went wrong", "gradle exit", "BUILD", "Unresolved"))]
+                  print("::notice title=" + logname + "::" + " | ".join(keep[-12:])[:1900].replace("%", "%25"))
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a") as f:

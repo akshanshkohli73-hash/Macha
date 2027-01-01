@@ -87,12 +87,6 @@ class NowPlayingThemeDiagnosticTest {
         }
     }
 
-    private fun probe(): String {
-        val node = rule.onNodeWithTag(NowPlayingTestTag).fetchSemanticsNode()
-        val values = node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)
-        return values?.joinToString(";") ?: "none"
-    }
-
     private fun edge(): String {
         val bmp = DeviceTestSupport.instrumentation.uiAutomation.takeScreenshot() ?: return "null"
         try {
@@ -117,7 +111,7 @@ class NowPlayingThemeDiagnosticTest {
 
         val root = rule.onNodeWithTag(NowPlayingTestTag).fetchSemanticsNode().boundsInRoot
         out.append("root=${root.left.toInt()},${root.top.toInt()},${root.right.toInt()},${root.bottom.toInt()} ")
-        out.append("mode0=${vm().mode.value} probe0=${probe()} ")
+        out.append("mode0=${vm().mode.value} ")
         out.append(frame("A-macha")).append(" ")
 
         DeviceTestSupport.instrumentation.runOnMainSync { vm().setMode(ThemeMode.AMOLED_BLACK) }
@@ -126,7 +120,7 @@ class NowPlayingThemeDiagnosticTest {
             out.append("t${t * 500}:mode=${vm().mode.value?.name?.take(4)},edge=${edge()} ")
             Thread.sleep(500)
         }
-        out.append(frame("B-amoled-settled")).append(" probeB=${probe()} ")
+        out.append(frame("B-amoled-settled")).append(" ")
         // Does a forced redraw of the window change the pixel? Does waiting for Compose idle change it?
         rule.activity.runOnUiThread { rule.activity.window.decorView.invalidate() }
         Thread.sleep(1000)
@@ -144,7 +138,7 @@ class NowPlayingThemeDiagnosticTest {
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performClick()
         rule.onNodeWithContentDescription("Close Now Playing").assertIsDisplayed()
         Thread.sleep(2500)
-        out.append(frame("D-reopen-amoled")).append(" probeD=${probe()} ")
+        out.append(frame("D-reopen-amoled")).append(" ")
 
         fail("DIAG $out")
     }
