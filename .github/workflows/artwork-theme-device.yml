@@ -69,7 +69,7 @@ jobs:
             # Same retry as tools/ci/run-device-tests.sh (API 30 can refuse the second copy once). One line per command: the emulator runner runs each script line in its own shell.
             for wav in "$TONES_DIR"/*.wav; do for a in 1 2 3; do "$ANDROID_HOME/platform-tools/adb" push "$wav" /sdcard/Music/ && break; sleep 3; done; done
             ./gradlew --no-daemon --stacktrace :core:design-system:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.core.designsystem.ArtworkThemeDeviceTest > artwork-gradle.log 2>&1; echo "design-system gradle exit $?" >> artwork-gradle.log
-            ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.ThemeModesDeviceTest,com.luna.app.ThemeSettingsDeviceTest,com.luna.app.SettingsAppearanceDeviceTest,com.luna.app.SettingsSavedChoiceDeviceTest,com.luna.app.NowPlayingThemeDeviceTest,com.luna.app.SettingsLayeringDeviceTest,com.luna.app.NowPlayingThemeDiagnosticTest > app-theme-gradle.log 2>&1; echo "app gradle exit $?" >> app-theme-gradle.log
+            ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.luna.app.ThemeModesDeviceTest,com.luna.app.ThemeSettingsDeviceTest,com.luna.app.SettingsAppearanceDeviceTest,com.luna.app.SettingsSavedChoiceDeviceTest,com.luna.app.NowPlayingThemeDeviceTest,com.luna.app.SettingsLayeringDeviceTest > app-theme-gradle.log 2>&1; echo "app gradle exit $?" >> app-theme-gradle.log
             ./gradlew --no-daemon :app:installDebug > install-debug.log 2>&1; echo "install exit $?" >> install-debug.log
             mkdir -p evidence/screens; "$ANDROID_HOME/platform-tools/adb" pull /sdcard/Download/luna-evidence/. evidence/screens/ || true
             bash tools/ci/measure-startup.sh "$ANDROID_HOME/platform-tools/adb" 10 > startup-timing.txt 2>&1; echo "measure exit $?" >> startup-timing.txt
@@ -85,15 +85,9 @@ jobs:
           WANTED = ["ArtworkThemeDeviceTest", "ThemeModesDeviceTest", "ThemeSettingsDeviceTest", "SettingsAppearanceDeviceTest", "SettingsSavedChoiceDeviceTest", "NowPlayingThemeDeviceTest", "SettingsLayeringDeviceTest"]
           EXPECTED = 18
           cases = []
-          diag = []
           for path in files:
               root = ET.parse(path).getroot()
               for case in root.iter("testcase"):
-                  if "NowPlayingThemeDiagnosticTest" in case.get("classname", ""):
-                      # Temporary diagnostic: reported separately, never counted in the 18 gate.
-                      dbad = case.find("failure") if case.find("failure") is not None else case.find("error")
-                      dtext = ((dbad.get("message") or "") + " " + (dbad.text or "")) if dbad is not None else "no failure"
-                      diag.append(" ".join(dtext.split())[:1500])
                   if not any(c in case.get("classname", "") for c in WANTED):
                       continue
                   bad = case.find("failure")
@@ -114,8 +108,6 @@ jobs:
           # Failures come first, so they are never cut off. Annotations are capped at about 2000 characters,
           # so the output is split into several notices, each kept well under that cap.
           lines = [head] + [f"NOT PASSED: {c}" for c in failed] + [f"PASSED: {c}" for c in passed]
-          # Temporary Now Playing diagnostic: listed with the other lines, never counted in the gate.
-          lines = lines + [f"DIAG: {d}" for d in diag]
           # Gradle outcome lines, so a compile failure names itself in the annotations.
           for logname in ["app-theme-gradle.log"]:
               if os.path.exists(logname):
