@@ -87,8 +87,11 @@ class NowPlayingThemeDiagnosticTest {
         }
     }
 
-    private fun probe(): String = rule.onNodeWithTag(NowPlayingTestTag).fetchSemanticsNode()
-        .config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString() ?: "none"
+    private fun probe(): String {
+        val node = rule.onNodeWithTag(NowPlayingTestTag).fetchSemanticsNode()
+        val values = node.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription]
+        return values.joinToString(";")
+    }
 
     private fun edge(): String {
         val bmp = DeviceTestSupport.instrumentation.uiAutomation.takeScreenshot() ?: return "null"

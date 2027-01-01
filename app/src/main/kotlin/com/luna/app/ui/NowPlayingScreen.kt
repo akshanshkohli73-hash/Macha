@@ -152,7 +152,7 @@ fun NowPlayingScreen(
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(horizontal = spacing.l)
             // TEMPORARY DIAGNOSTIC PROBE: the colour this composition was given, readable from semantics.
-            .semantics { contentDescription = "npprobe " + background.toArgb().toUInt().toString(16) }
+            .semantics { contentDescription = "npprobe " + Integer.toHexString(background.toArgb()) }
             .testTag(NowPlayingTestTag),
     ) {
         TopBar(onClose = onClose)
