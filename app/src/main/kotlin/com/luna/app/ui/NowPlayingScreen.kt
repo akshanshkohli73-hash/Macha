@@ -58,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -150,6 +151,8 @@ fun NowPlayingScreen(
             .background(background)
             .windowInsetsPadding(WindowInsets.systemBars)
             .padding(horizontal = spacing.l)
+            // TEMPORARY DIAGNOSTIC PROBE: the colour this composition was given, readable from semantics.
+            .semantics { contentDescription = "npprobe " + background.toArgb().toUInt().toString(16) }
             .testTag(NowPlayingTestTag),
     ) {
         TopBar(onClose = onClose)

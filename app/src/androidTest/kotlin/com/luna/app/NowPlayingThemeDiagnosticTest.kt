@@ -87,6 +87,9 @@ class NowPlayingThemeDiagnosticTest {
         }
     }
 
+    private fun probe(): String = rule.onNodeWithTag(NowPlayingTestTag).fetchSemanticsNode()
+        .config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString() ?: "none"
+
     private fun edge(): String {
         val bmp = DeviceTestSupport.instrumentation.uiAutomation.takeScreenshot() ?: return "null"
         try {
@@ -111,7 +114,7 @@ class NowPlayingThemeDiagnosticTest {
 
         val root = rule.onNodeWithTag(NowPlayingTestTag).fetchSemanticsNode().boundsInRoot
         out.append("root=${root.left.toInt()},${root.top.toInt()},${root.right.toInt()},${root.bottom.toInt()} ")
-        out.append("mode0=${vm().mode.value} ")
+        out.append("mode0=${vm().mode.value} probe0=${probe()} ")
         out.append(frame("A-macha")).append(" ")
 
         DeviceTestSupport.instrumentation.runOnMainSync { vm().setMode(ThemeMode.AMOLED_BLACK) }
@@ -120,7 +123,7 @@ class NowPlayingThemeDiagnosticTest {
             out.append("t${t * 500}:mode=${vm().mode.value?.name?.take(4)},edge=${edge()} ")
             Thread.sleep(500)
         }
-        out.append(frame("B-amoled-settled")).append(" ")
+        out.append(frame("B-amoled-settled")).append(" probeB=${probe()} ")
 
         // Close Now Playing and look at the Library under it.
         rule.onNodeWithContentDescription("Close Now Playing").performClick()
@@ -131,7 +134,7 @@ class NowPlayingThemeDiagnosticTest {
         rule.onNodeWithTag(LunaMiniPlayerTestTag).performClick()
         rule.onNodeWithContentDescription("Close Now Playing").assertIsDisplayed()
         Thread.sleep(2500)
-        out.append(frame("D-reopen-amoled")).append(" ")
+        out.append(frame("D-reopen-amoled")).append(" probeD=${probe()} ")
 
         fail("DIAG $out")
     }
