@@ -200,8 +200,15 @@ Diagnostic runs (temporary test `NowPlayingThemeDiagnosticTest`, always fails on
 | `552d936`, `3248f9c`, `f6c127e`, `9b292f9`, `6cb5f32`, `74d16c1`, `16292ce`, `cfc3f19` | Earlier CI and test fixes (section 8) |
 | `80b6da2` | Section 8 documentation |
 | `f3dffbd` | Diagnostic test (temporary) |
-| `0658507`, `8218395`, `46eefae`, `9f5aca6`, `6813249`, `d103038`, `da0a9b0`, `313f051`, `84cf9d2`, `29616ff`, `900e31f`, `072627f`, `5882d12`, `84337a2` | Diagnostic commits and experiments, some reverted (see above) |
-| `84337a2` | Removes the diagnostic from CI and from the repository |
+| `f3dffbd` | Diagnostic test added (temporary) |
+| `0658507`, `8218395`, `46eefae`, `6813249`, `d103038`, `9f5aca6` | CI reporter changes to show the diagnostic (temporary) |
+| `84cf9d2` | Experiment: background passed as a value (did not fix; superseded by `900e31f`) |
+| `da0a9b0`, `313f051`, `072627f` | Probe via semantics, then its encoding and helper (temporary) |
+| `29616ff` | Diagnostic: forced redraw and idle wait (temporary) |
+| `900e31f` | Candidate fix: root invalidate on theme change (did not fix) |
+| `777cd10` | Revert of `900e31f` (LunaApp restored to `80b6da2`) |
+| `5882d12` | Probe helper removed from the diagnostic |
+| `84337a2` | Diagnostic removed from CI and from the repository (restorable from `5882d12`) |
 
 ### Next steps (for owner decision)
 
