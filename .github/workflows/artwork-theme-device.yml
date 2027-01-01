@@ -113,10 +113,8 @@ jobs:
           # Failures come first, so they are never cut off. Annotations are capped at about 2000 characters,
           # so the output is split into several notices, each kept well under that cap.
           lines = [head] + [f"NOT PASSED: {c}" for c in failed] + [f"PASSED: {c}" for c in passed]
-          # Temporary diagnostic, printed first and in short chunks (annotations are capped per step).
-          for d in diag:
-              for i in range(0, len(d), 600):
-                  print("::warning title=DIAG Now Playing " + str(i // 600 + 1) + "::" + d[i:i + 600].replace("%", "%25"))
+          # Temporary Now Playing diagnostic: listed with the other lines, never counted in the gate.
+          lines = lines + [f"DIAG: {d}" for d in diag]
           summary = os.environ.get("GITHUB_STEP_SUMMARY")
           if summary:
               with open(summary, "a") as f:
